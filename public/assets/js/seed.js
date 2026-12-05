@@ -1,4 +1,7 @@
-export function makeSeed() {
+export function makeSeed(now=Date.now()) {
+  // Keep a newly opened/reset browser demo usable while keeping stored edits intact.
+  const localDay=new Date(now+11*60*60*1000);
+  const dateAt=offset=>new Date(Date.UTC(localDay.getUTCFullYear(),localDay.getUTCMonth(),localDay.getUTCDate()+offset)).toISOString().slice(0,10);
   const users = [
     {id:'t1',name:'Анна Миронова',email:'mironova@example.test',roles:['teacher','curator'],groupId:null},
     {id:'t2',name:'Денис Орлов',email:'orlov@example.test',roles:['curator'],groupId:null},
@@ -16,14 +19,14 @@ export function makeSeed() {
     {id:'g4',name:'ЮР-25-1',faculty:'Юриспруденция',curatorId:null,leaderId:null},
   ];
   users.find(u=>u.id==='s3').roles.push('leader');
-  const event = (id,title,type,day,start,end,limit,extra={}) => ({id,title,type,description:'Приглашаем студентов присоединиться к университетской команде. Познакомимся с задачами, распределим роли и подготовимся вместе. Опыт не требуется — всему научим на месте.',location:'Главный корпус · аудитория 204',startsAt:`2026-11-${day}T${start}:00+11:00`,endsAt:`2026-11-${day}T${end}:00+11:00`,limit,authorId:'t1',lifecycle:'active',audience:'selected',groupIds:['g1','g2','g3'],needsRefill:false,...extra});
+  const event = (id,title,type,day,start,end,limit,extra={}) => ({id,title,type,description:'Приглашаем студентов присоединиться к университетской команде. Познакомимся с задачами, распределим роли и подготовимся вместе. Опыт не требуется — всему научим на месте.',location:'Главный корпус · аудитория 204',startsAt:`${dateAt(Number(day))}T${start}:00+11:00`,endsAt:`${dateAt(Number(day))}T${end}:00+11:00`,limit,authorId:'t1',lifecycle:'active',audience:'selected',groupIds:['g1','g2','g3'],needsRefill:false,...extra});
   const requests = [
     event('e1','День открытых дверей','event','05','10:00','14:00',12,{description:'Поможем будущим студентам познакомиться с университетом. Встречаем гостей, проводим экскурсии по корпусу и рассказываем о студенческой жизни.',location:'Главный корпус · холл первого этажа'}),
     event('e2','Подготовка лаборатории к практикуму','help','07','14:00','16:00',2,{groupIds:['g1'],location:'Корпус Б · лаборатория 312'}),
     event('e3','Научный квиз «За пределами учебника»','event','12','17:00','19:00',null),
     event('e4','Оцифровка университетского архива','help','09','12:00','15:00',4,{needsRefill:true,groupIds:['g1','g3'],location:'Научная библиотека'}),
     event('e5','Встреча студенческого клуба','event','14','16:00','18:00',null,{lifecycle:'cancelled',groupIds:['g1']}),
-    event('e6','Команда осеннего форума','event','01','10:00','13:00',10,{lifecycle:'completed',startsAt:'2026-10-20T10:00:00+11:00',endsAt:'2026-10-20T13:00:00+11:00',groupIds:['g1']}),
+    event('e6','Команда осеннего форума','event','01','10:00','13:00',10,{lifecycle:'completed',startsAt:`${dateAt(-16)}T10:00:00+11:00`,endsAt:`${dateAt(-16)}T13:00:00+11:00`,groupIds:['g1']}),
   ];
   const approvals = [];
   for(const e of requests) for(const groupId of e.groupIds) {

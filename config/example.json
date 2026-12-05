@@ -8,5 +8,25 @@
     "name": "pokemon_local",
     "user": "pokemon_app",
     "password": "REPLACE_LOCALLY"
+  },
+  "mail": {
+    "enabled": false,
+    "dailyLimit": 300,
+    "host": "",
+    "port": 587,
+    "encryption": "starttls",
+    "username": "",
+    "password": "",
+    "fromAddress": "",
+    "fromName": "ПОКЕМОН",
+    "appUrl": "http://localhost:18080/"
+  },
+  "max": {
+    "enabled": false,
+    "apiBase": "https://platform-api2.max.ru",
+    "botUsername": "se15130999_bot",
+    "botToken": "",
+    "caFile": "config/certs/russian-trusted-root.pem",
+    "webhookSecret": ""
   }
 }

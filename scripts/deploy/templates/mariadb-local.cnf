@@ -1,0 +1,10 @@
+# Install in /etc/mysql/mariadb.conf.d/60-peopleproject.cnf.
+# Recheck existing server configuration before applying to an occupied server.
+[mysqld]
+bind-address = 127.0.0.1
+port = 3306
+skip-name-resolve
+innodb_buffer_pool_size = 256M
+max_connections = 25
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci

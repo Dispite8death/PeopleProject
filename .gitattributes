@@ -14,3 +14,10 @@
 *.webp binary
 *.zip binary
 *.pdf binary
+*.doc binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+
+# Preserve public certificate bytes; private key files are ignored.
+*.pem binary

@@ -1,0 +1,21 @@
+[Unit]
+Description=Renew the PeopleProject HTTPS certificate
+Wants=network-online.target
+After=network-online.target nginx.service
+ConditionPathExists=/etc/letsencrypt/renewal/@CERT_NAME@.conf
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/opt/certbot/bin/certbot renew --quiet --cert-name @CERT_NAME@ --deploy-hook /usr/local/sbin/peopleproject-certbot-deploy
+TimeoutStartSec=15min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+# nginx -t opens its existing PID file read/write, including from deploy-hook.
+ReadWritePaths=/etc/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt /var/log/nginx /run/nginx.pid
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,8 @@
+{
+  "name": "peopleproject-local-smtp",
+  "private": true,
+  "description": "Isolated outgoing SMTP runtime for PeopleProject",
+  "dependencies": {
+    "haraka": "3.4.1"
+  }
+}

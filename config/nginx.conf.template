@@ -22,7 +22,12 @@ http {
       fastcgi_pass 127.0.0.1:@FCGI@;
     }
     location / { try_files $uri $uri/ /index.php?$query_string; }
-    location ^~ /api/ { default_type application/json; return 501 '{"error":{"code":"NOT_IMPLEMENTED","message":"Backend is not connected"}}'; }
+    location ^~ /api/ {
+      include "@NGINX@/conf/fastcgi_params";
+      fastcgi_param SCRIPT_FILENAME "@ROOT@/API/engine.php";
+      fastcgi_param HTTP_PROXY "";
+      fastcgi_pass 127.0.0.1:@FCGI@;
+    }
     location ~ ^/(config|app|scripts|docs|templates|tests|runtime|logs)(/|$) { return 404; }
     location ~ (^|/)\. { return 404; }
     location ~* \.(php|phtml|phar|ini|sql|log|env|json|ps1|bak|conf)$ { return 404; }

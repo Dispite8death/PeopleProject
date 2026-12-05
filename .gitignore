@@ -2,8 +2,42 @@
 .idea/
 config/local.json
 node_modules/
+/vendor/
 *.log
 .env
 dumps/
 tests/artifacts/
 !.env.example
+
+__pycache__/
+*.pyc
+
+# Private credentials and environment variants
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# Database exports and local backup archives
+/backup/
+/backups/
+*.sql.gz
+*.sql.bz2
+*.sql.xz
+*.sql.zip
+*.dump
+*.backup
+*.bak
+backup*.sql
+dump*.sql
+*backup*.tar
+*backup*.tar.gz
+
+# Original submitted report contains account passwords; retain locally only.
+/docs/item/sendMaterials/ПОКЕМОН_промежуточный_отчет_25_11_2026.docx

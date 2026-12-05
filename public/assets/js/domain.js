@@ -16,4 +16,4 @@ export function validateRequest(input) {
 }
 export const roleNames={teacher:'Преподаватель',curator:'Куратор',leader:'Староста',student:'Студент',admin:'Администратор'};
 export const statusNames={awaiting_approvals:'Ожидает согласований',open:'Идёт набор',full:'Места заполнены',refill:'Нужен добор',cancelled:'Отменено',completed:'Завершено'};
-export const responseNames={pending:'Ожидает ответа',accepted:'Участие подтверждено',declined:'Отказ',withdrawn:'Участие отменено',full:'Мест больше нет',cancelled:'Мероприятие отменено',completed:'Мероприятие завершено'};
+export const responseNames={pending:'Ожидает ответа',accepted:'Участие подтверждено',reserved:'В резерве',declined:'Отказ',withdrawn:'Участие отменено',full:'Основные места заняты',cancelled:'Мероприятие отменено',completed:'Мероприятие завершено'};

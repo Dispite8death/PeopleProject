@@ -1,0 +1,28 @@
+[Unit]
+Description=Deliver queued PeopleProject MAX messages (Webhook mode)
+Wants=network-online.target mariadb.service
+After=network-online.target mariadb.service
+ConditionPathExists=/etc/peopleproject/config.json
+
+[Service]
+Type=oneshot
+User=peopleproject
+Group=peopleproject
+WorkingDirectory=@APP_ROOT@
+Environment=POKEMON_CONFIG=/etc/peopleproject/config.json
+ExecStart=/usr/bin/php -d session.save_path=/var/lib/peopleproject/sessions @APP_ROOT@/scripts/max-worker.php --deliver-only
+TimeoutStartSec=8min
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/peopleproject
+StandardOutput=journal
+StandardError=journal

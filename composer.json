@@ -1,0 +1,15 @@
+{
+    "name": "peopleproject/backend",
+    "description": "PHP backend for the PeopleProject event platform",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "phpmailer/phpmailer": "^7.2.0"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}
