@@ -9694,18 +9694,18 @@
       ]
     },
     {
-      "summary": "Проверяет, настроен ли условный CAS-адаптер. Название университетской системы ещё уточняется.",
+      "summary": "Проверяет настройки адаптера подтверждённого университетом CAS-входа.\nВерсия CAS, URL сервера, регистрация service и формат principal ещё согласуются.",
       "params": [],
       "returns": "bool Есть ли разрешённые serverUrl/serviceUrl/provider и enabled=true.\nПароли вуза не запрашиваются и не передаются нашему сайту.",
       "throws": [],
-      "text": "Проверяет, настроен ли условный CAS-адаптер. Название университетской системы ещё уточняется.\n@return bool Есть ли разрешённые serverUrl/serviceUrl/provider и enabled=true.\nПароли вуза не запрашиваются и не передаются нашему сайту.",
+      "text": "Проверяет настройки адаптера подтверждённого университетом CAS-входа.\nВерсия CAS, URL сервера, регистрация service и формат principal ещё согласуются.\n@return bool Есть ли разрешённые serverUrl/serviceUrl/provider и enabled=true.\nПароли вуза не запрашиваются и не передаются нашему сайту.",
       "language": "php",
       "name": "cas_configured",
       "container": "",
       "symbol": "cas_configured",
       "file": "app/integrations/cas/settings.php",
-      "line": 10,
-      "endLine": 22,
+      "line": 11,
+      "endLine": 23,
       "lines": 13,
       "signature": "function cas_configured(): bool",
       "tables": [],
@@ -9722,16 +9722,16 @@
       "params": [],
       "returns": "string Утверждённый URL /login CAS, который контроллер выдаёт как redirect.",
       "throws": [
-        "ApiProblem 503 при выключенном или неподтверждённом подключении.\nСохраняет state и точный service в сессии на 120 секунд; не выполняет сетевых вызовов."
+        "ApiProblem 503 при выключенном подключении или незаполненных настройках.\nСохраняет state и точный service в сессии на 120 секунд; не выполняет сетевых вызовов."
       ],
-      "text": "Начинает вход через CAS и связывает service-ticket с текущей браузерной сессией.\n@return string Утверждённый URL /login CAS, который контроллер выдаёт как redirect.\n@throws ApiProblem 503 при выключенном или неподтверждённом подключении.\nСохраняет state и точный service в сессии на 120 секунд; не выполняет сетевых вызовов.",
+      "text": "Начинает вход через CAS и связывает service-ticket с текущей браузерной сессией.\n@return string Утверждённый URL /login CAS, который контроллер выдаёт как redirect.\n@throws ApiProblem 503 при выключенном подключении или незаполненных настройках.\nСохраняет state и точный service в сессии на 120 секунд; не выполняет сетевых вызовов.",
       "language": "php",
       "name": "cas_begin_login",
       "container": "",
       "symbol": "cas_begin_login",
       "file": "app/integrations/cas/settings.php",
-      "line": 30,
-      "endLine": 38,
+      "line": 31,
+      "endLine": 39,
       "lines": 9,
       "signature": "function cas_begin_login(): string",
       "tables": [],
@@ -9747,7 +9747,7 @@
       ]
     },
     {
-      "summary": "Извлекает единственную успешно подтверждённую личность из CAS 2/3 XML.",
+      "summary": "Извлекает единственную подтверждённую личность из XML serviceValidate CAS.\nТекущий клиент вызывает CAS 2 endpoint; атрибуты и CAS 3 endpoint здесь не реализованы.",
       "params": [
         "string $xml Ответ server-side serviceValidate, уже полученный по проверенному TLS."
       ],
@@ -9755,14 +9755,14 @@
       "throws": [
         "ApiProblem 403 при ошибке/двусмысленном ответе, 503 при отсутствии DOM.\nDTD, сущности и сетевые обращения XML-парсера запрещены."
       ],
-      "text": "Извлекает единственную успешно подтверждённую личность из CAS 2/3 XML.\n@param string $xml Ответ server-side serviceValidate, уже полученный по проверенному TLS.\n@return string CAS-login; для привязки нужен directory_users.login_id, не email.\n@throws ApiProblem 403 при ошибке/двусмысленном ответе, 503 при отсутствии DOM.\nDTD, сущности и сетевые обращения XML-парсера запрещены.",
+      "text": "Извлекает единственную подтверждённую личность из XML serviceValidate CAS.\nТекущий клиент вызывает CAS 2 endpoint; атрибуты и CAS 3 endpoint здесь не реализованы.\n@param string $xml Ответ server-side serviceValidate, уже полученный по проверенному TLS.\n@return string CAS-login; для привязки нужен directory_users.login_id, не email.\n@throws ApiProblem 403 при ошибке/двусмысленном ответе, 503 при отсутствии DOM.\nDTD, сущности и сетевые обращения XML-парсера запрещены.",
       "language": "php",
       "name": "cas_parse_principal",
       "container": "",
       "symbol": "cas_parse_principal",
       "file": "app/integrations/cas/validate.php",
-      "line": 12,
-      "endLine": 33,
+      "line": 13,
+      "endLine": 34,
       "lines": 22,
       "signature": "function cas_parse_principal(string $xml): string",
       "tables": [],
@@ -9798,8 +9798,8 @@
       "container": "",
       "symbol": "cas_consume_callback",
       "file": "app/integrations/cas/validate.php",
-      "line": 42,
-      "endLine": 55,
+      "line": 43,
+      "endLine": 56,
       "lines": 14,
       "signature": "function cas_consume_callback(array $query): array",
       "tables": [],
@@ -10128,13 +10128,13 @@
         "string $provider Источник личности.",
         "string $external Внешний устойчивый ID человека.",
         "string $local Существующий user_id.",
-        "mixed $login Подтверждённый администратором логин; CAS - только один возможный потребитель."
+        "mixed $login Согласованный principal CAS; не пароль и не доказательство полноты каталога."
       ],
       "returns": "void Записывает только связь; уникальность защищена и SQL-ограничением.",
       "throws": [
         "ApiProblem 409, если login принадлежит другой учётке."
       ],
-      "text": "Записывает однозначную привязку внешнего логина существующей учётки.\n@param PDO $db БД под общей блокировкой.\n@param string $provider Источник личности.\n@param string $external Внешний устойчивый ID человека.\n@param string $local Существующий user_id.\n@param mixed $login Подтверждённый администратором логин; CAS - только один возможный потребитель.\n@return void Записывает только связь; уникальность защищена и SQL-ограничением.\n@throws ApiProblem 409, если login принадлежит другой учётке.",
+      "text": "Записывает однозначную привязку внешнего логина существующей учётки.\n@param PDO $db БД под общей блокировкой.\n@param string $provider Источник личности.\n@param string $external Внешний устойчивый ID человека.\n@param string $local Существующий user_id.\n@param mixed $login Согласованный principal CAS; не пароль и не доказательство полноты каталога.\n@return void Записывает только связь; уникальность защищена и SQL-ограничением.\n@throws ApiProblem 409, если login принадлежит другой учётке.",
       "language": "php",
       "name": "directory_bind_user",
       "container": "",
@@ -38564,6 +38564,44 @@
     "composerDevPackages": 0,
     "npmRuntimeDependencies": 0,
     "phpConstraint": "~8.5.0"
+  },
+  "institutionalStatus": {
+    "asOf": "2026-12-06",
+    "sourceKind": "user_report",
+    "source": "Пользователь сообщил подтверждение Копченко Вадима Константиновича; подключения к вузу не выполнялись.",
+    "confirmed": {
+      "ssoTechnology": "CAS",
+      "requestSystem": "1С:Университет ПРОФ"
+    },
+    "unknown": [
+      "Версия CAS",
+      "CAS server URL",
+      "Зарегистрированный service URL",
+      "Формат principal и атрибутов",
+      "Продукт центрального каталога и API выгрузки",
+      "Релиз и метаданные 1С",
+      "Связь внешних ID преподавателя, каталога и CAS principal"
+    ],
+    "adapterDefaults": {
+      "casEnabled": false,
+      "onecEnabled": false,
+      "directoryEnabled": false
+    },
+    "casImplementation": {
+      "validationEndpoint": "/serviceValidate",
+      "identityElement": "cas:user",
+      "notImplemented": [
+        "/p3/serviceValidate",
+        "Атрибуты",
+        "JIT",
+        "Single Logout",
+        "Proxy tickets"
+      ]
+    },
+    "boundaries": [
+      "Наличие CAS не определяет место хранения учёток и не предоставляет само по себе API полного каталога.",
+      "Новые импортированные профили active=0; политика активации и канал итогов преподавателю ещё согласуются."
+    ]
   },
   "branch": "sdo"
 }

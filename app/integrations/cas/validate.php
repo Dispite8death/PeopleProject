@@ -3,7 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/settings.php';
 
 /**
- * Извлекает единственную успешно подтверждённую личность из CAS 2/3 XML.
+ * Извлекает единственную подтверждённую личность из XML serviceValidate CAS.
+ * Текущий клиент вызывает CAS 2 endpoint; атрибуты и CAS 3 endpoint здесь не реализованы.
  * @param string $xml Ответ server-side serviceValidate, уже полученный по проверенному TLS.
  * @return string CAS-login; для привязки нужен directory_users.login_id, не email.
  * @throws ApiProblem 403 при ошибке/двусмысленном ответе, 503 при отсутствии DOM.

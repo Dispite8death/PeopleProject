@@ -3,7 +3,8 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/common/http.php';
 
 /**
- * Проверяет, настроен ли условный CAS-адаптер. Название университетской системы ещё уточняется.
+ * Проверяет настройки адаптера подтверждённого университетом CAS-входа.
+ * Версия CAS, URL сервера, регистрация service и формат principal ещё согласуются.
  * @return bool Есть ли разрешённые serverUrl/serviceUrl/provider и enabled=true.
  * Пароли вуза не запрашиваются и не передаются нашему сайту.
  */
@@ -24,7 +25,7 @@ function cas_configured(): bool
 /**
  * Начинает вход через CAS и связывает service-ticket с текущей браузерной сессией.
  * @return string Утверждённый URL /login CAS, который контроллер выдаёт как redirect.
- * @throws ApiProblem 503 при выключенном или неподтверждённом подключении.
+ * @throws ApiProblem 503 при выключенном подключении или незаполненных настройках.
  * Сохраняет state и точный service в сессии на 120 секунд; не выполняет сетевых вызовов.
  */
 function cas_begin_login(): string

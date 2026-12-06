@@ -42,7 +42,7 @@ function directory_bind(WorkspaceService $service, array $input): array
  * @param string $provider Источник личности.
  * @param string $external Внешний устойчивый ID человека.
  * @param string $local Существующий user_id.
- * @param mixed $login Подтверждённый администратором логин; CAS - только один возможный потребитель.
+ * @param mixed $login Согласованный principal CAS; не пароль и не доказательство полноты каталога.
  * @return void Записывает только связь; уникальность защищена и SQL-ограничением.
  * @throws ApiProblem 409, если login принадлежит другой учётке.
  */

@@ -43,7 +43,22 @@ def load_catalog():
     return {'version': 1, 'profile': 'sdo', 'metadataOnly': True, 'containsSecrets': False, 'scope': 'PHP приложения/API/worker/SDO CLI, все JS-модули frontend, Python scripts/sdo. Без tests/private/legacy deployment tooling.',
             'php': php, 'javascript': frontend['symbols'], 'python': python_symbols(), 'backend': manifest,
             'frontendChains': frontend['chains'], 'frontendDirectories': frontend['directories'],
-            'dependencyEvidence': dependencies(), 'branch': 'sdo'}
+            'dependencyEvidence': dependencies(), 'institutionalStatus': institutional_status(), 'branch': 'sdo'}
+
+
+def institutional_status():
+    """Фиксирует источник подтверждения технологий отдельно от ещё неизвестных настроек."""
+    return {'asOf': '2026-12-06', 'sourceKind': 'user_report',
+            'source': 'Пользователь сообщил подтверждение Копченко Вадима Константиновича; подключения к вузу не выполнялись.',
+            'confirmed': {'ssoTechnology': 'CAS', 'requestSystem': '1С:Университет ПРОФ'},
+            'unknown': ['Версия CAS', 'CAS server URL', 'Зарегистрированный service URL',
+                        'Формат principal и атрибутов', 'Продукт центрального каталога и API выгрузки',
+                        'Релиз и метаданные 1С', 'Связь внешних ID преподавателя, каталога и CAS principal'],
+            'adapterDefaults': {'casEnabled': False, 'onecEnabled': False, 'directoryEnabled': False},
+            'casImplementation': {'validationEndpoint': '/serviceValidate', 'identityElement': 'cas:user',
+                                  'notImplemented': ['/p3/serviceValidate', 'Атрибуты', 'JIT', 'Single Logout', 'Proxy tickets']},
+            'boundaries': ['Наличие CAS не определяет место хранения учёток и не предоставляет само по себе API полного каталога.',
+                           'Новые импортированные профили active=0; политика активации и канал итогов преподавателю ещё согласуются.']}
 
 
 def dependencies():
