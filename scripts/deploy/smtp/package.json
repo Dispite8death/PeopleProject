@@ -1,8 +1,0 @@
-{
-  "name": "peopleproject-vps-smtp",
-  "private": true,
-  "dependencies": {
-    "haraka": "3.4.1",
-    "haraka-plugin-dkim": "1.3.1"
-  }
-}

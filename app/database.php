@@ -2,6 +2,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
+/**
+ * Открывает соединение только с БД приложения из серверного конфига.
+ * @return PDO UTF-8 соединение с native prepares, UTC и изоляцией READ COMMITTED.
+ * @throws PDOException При ошибке соединения или настройки; текст не возвращается браузеру.
+ * @throws RuntimeException Когда локальный конфиг отсутствует или некорректен.
+ * Не открывает БД 1С/университетского каталога и не выполняет миграции.
+ */
 function database(): PDO
 {
     $db = app_config()['database'];

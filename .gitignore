@@ -41,3 +41,10 @@ dump*.sql
 
 # Original submitted report contains account passwords; retain locally only.
 /docs/item/sendMaterials/ПОКЕМОН_промежуточный_отчет_25_11_2026.docx
+
+# Content-addressed native ESM build output (npm run build).
+/public/assets/js/build/
+/public/assets/js/build-manifest.json
+
+# Intermediate PDF renders and QA output; final documents live in output/pdf.
+/tmp/

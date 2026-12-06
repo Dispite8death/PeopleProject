@@ -2,7 +2,15 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 
-/** Проверка данных отзыва отдельно от записи: используется и в тестах. */
+/**
+ * Проверяет вид, оценку, текст и контекст отзыва; собирает независимые ошибки формы вместе.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param array $input Объект kind/rating/message/context; оценка и контекст проверяются согласно виду обратной связи.
+ * @return array{kind:string,rating:?int,message:string,context:string} Проверенные поля отзыва для INSERT.
+ * @throws ApiProblem Нарушены права, состояние либо контракт входных данных.
+ */
 function feedback_validate(array $input): array
 {
     reject_unknown_fields($input, ['kind', 'rating', 'message', 'context']);
@@ -37,6 +45,14 @@ function feedback_validate(array $input): array
     ]);
 }
 
+/**
+ * Преобразует запись отзыва в публичное представление без внутренних технических полей.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param array $record Строка внутреннего SELECT/агрегации; ожидаемые столбцы читаются по явным ключам ниже. Читаемые ключи: context, created_at, id, kind, message, rating.
+ * @return array{id:string,kind:string,rating:?int,message:string,context:string,createdAt:string} Безопасная карточка отзыва без внутренних данных автора.
+ */
 function feedback_view(array $record): array
 {
     return [
@@ -49,7 +65,17 @@ function feedback_view(array $record): array
     ];
 }
 
-/** Вызывается только внутри общей command()-транзакции маршрутизатора. */
+/**
+ * Сохраняет отзыв текущего пользователя для последующего рассмотрения администратором.
+ *
+ * Читает: feedback. Изменяет: feedback.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param array $viewer Проверенная учётка: id, name, email, roles, groupId и active; роли не берутся из тела запроса.
+ * @param array $input Поля входного объекта; разрешённые ключи проверяются валидатором этой операции.
+ * @return array Сохранённый отзыв в формате feedback_view().
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function feedback_submit(PDO $db, array $viewer, array $input): array
 {
     $value = feedback_validate($input);
@@ -60,6 +86,17 @@ function feedback_submit(PDO $db, array $viewer, array $input): array
     return feedback_view(row($db, 'SELECT * FROM feedback WHERE id = ?', [$id]));
 }
 
+/**
+ * Возвращает администратору последние отзывы и предложения с именами авторов.
+ *
+ * Читает: feedback, users.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param array $viewer Проверенная учётка: id, name, email, roles, groupId и active; роли не берутся из тела запроса.
+ * @return list<array> Последние 100 отзывов в формате feedback_view().
+ * @throws ApiProblem Нарушены права, состояние либо контракт входных данных.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function feedback_list(PDO $db, array $viewer): array
 {
     require_role($viewer, 'admin');

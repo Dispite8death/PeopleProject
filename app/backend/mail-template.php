@@ -1,7 +1,14 @@
 <?php
 declare(strict_types=1);
 
-/** Публичный адрес кабинета задаётся администратором, а не из HTTP Host. */
+/**
+ * Принимает только безопасный адрес приложения для ссылок из писем: HTTP(S), без встроенного логина и пароля.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param mixed $value Значение до проверки; не приводится молча к требуемому типу.
+ * @return ?string Строка результата либо null, если применимого значения нет.
+ */
 function mail_public_app_url(mixed $value): ?string
 {
     if (!is_string($value) || $value === '' || preg_match('/[\x00-\x20\x7f]/', $value)) return null;
@@ -12,7 +19,17 @@ function mail_public_app_url(mixed $value): ?string
     return $value;
 }
 
-/** Только данные уже существующего личного уведомления, без чужих ответов/причин отказа. */
+/**
+ * Строит текстовую и HTML-версию письма из уведомления, экранируя пользовательские данные и формируя ссылку на сайт.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param array $notification Запись личного уведомления: id, user_id, request_id, event_key, title и text.
+ * @param array $recipient Получатель письма: name и email; перед отправкой принадлежность сверяется с БД.
+ * @param array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+ * @return array{subject:string,text:string,html:string} Тема без управляющих символов и эквивалентные текстовая/HTML-версии; HTML пользовательских полей экранирован.
+ * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function mail_render_notification(array $notification, array $recipient, array $settings): array
 {
     $appUrl = mail_public_app_url($settings['appUrl'] ?? null);

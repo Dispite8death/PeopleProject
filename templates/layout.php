@@ -1,9 +1,22 @@
 <?php
+/**
+ * Возвращает адрес собственного ресурса с версией содержимого.
+ * @param string $relative Путь относительно public, начинающийся с /.
+ * @return string Путь с параметром версии; секреты в URL не добавляются.
+ */
 $assetUrl = static function (string $relative): string {
     $file = dirname(__DIR__) . '/public' . $relative;
     $version = is_file($file) ? substr(hash_file('sha256', $file), 0, 16) : 'missing';
     return $relative . '?v=' . $version;
 };
+// Манифест содержит только путь и хеш собственной ESM-сборки.
+$moduleEntry = '/assets/js/app.js';
+$manifestPath = dirname(__DIR__) . '/public/assets/js/build-manifest.json';
+$manifest = is_file($manifestPath) ? json_decode(file_get_contents($manifestPath), true) : null;
+if (is_array($manifest) && preg_match('/^[a-f0-9]{16}$/D', $manifest['revision'] ?? '') === 1) {
+    $candidate = '/assets/js/build/' . $manifest['revision'] . '/app.js';
+    if (is_file(dirname(__DIR__) . '/public' . $candidate)) $moduleEntry = $candidate;
+}
 ?>
 <!doctype html>
 <html lang="ru">
@@ -18,7 +31,7 @@ $assetUrl = static function (string $relative): string {
   <link rel="stylesheet" href="<?= $assetUrl('/assets/css/schedule.css') ?>">
   <link rel="stylesheet" href="<?= $assetUrl('/assets/css/email-queue.css') ?>">
   <link rel="stylesheet" href="<?= $assetUrl('/assets/css/participation-profiles.css') ?>">
-  <script defer src="<?= $assetUrl('/assets/js/startup.js') ?>" data-app-src="<?= $assetUrl('/assets/js/app.bundle.js') ?>"></script>
+  <script defer src="<?= $assetUrl('/assets/js/startup.js') ?>" data-app-src="<?= $assetUrl($moduleEntry) ?>"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержимому</a>

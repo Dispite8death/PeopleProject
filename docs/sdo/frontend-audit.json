@@ -1,0 +1,38 @@
+{
+  "sourceFiles": 91,
+  "namedFunctions": 420,
+  "allFunctions": 699,
+  "maxFunctionLines": 50,
+  "maxFileLines": 238,
+  "functionsOver54": [],
+  "functionsOver42": [
+    {
+      "file": "public/assets/js/application/auth.js",
+      "line": 147,
+      "name": "submitAccess",
+      "lines": 43
+    },
+    {
+      "file": "public/assets/js/reports/analytics.js",
+      "line": 79,
+      "name": "renderAnalytics",
+      "lines": 43
+    },
+    {
+      "file": "public/assets/js/schedule/views-groups.js",
+      "line": 32,
+      "name": "renderSchedule",
+      "lines": 50
+    },
+    {
+      "file": "public/assets/js/startup.js",
+      "line": 117,
+      "name": "startLoader",
+      "lines": 46
+    }
+  ],
+  "filesOver300": [],
+  "undocumented": [],
+  "runtimeThirdPartyDependencies": [],
+  "buildDependencies": []
+}

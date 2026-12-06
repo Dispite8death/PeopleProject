@@ -2,7 +2,16 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 
-/** Операция с секретом не проходит через command(): её ответ нельзя сохранять. */
+/**
+ * Выполняет операцию со ссылкой доступа под общей блокировкой; при отсутствии внешней транзакции открывает и завершает свою.
+ *
+ * Читает: command_mutex.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param callable $operation Операция без аргументов; её результат возвращается, исключение откатывает собственную транзакцию.
+ * @return mixed Результат переданной операции без дополнительного преобразования.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function account_access_atomic(PDO $db, callable $operation): mixed
 {
     if ($db->inTransaction()) return $operation();
@@ -18,7 +27,18 @@ function account_access_atomic(PDO $db, callable $operation): mixed
     }
 }
 
-/** Raw token показываем только один раз администратору, без почты и сообщений. */
+/**
+ * Выдаёт администратору новый одноразовый секрет активации на 24 часа либо восстановления на 1 час, отменяя прежнюю ссылку без рассылки.
+ *
+ * Читает: account_access_tokens, users. Изменяет: account_access_tokens. Работает с текущей PHP-сессией.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param string $userId Внутренний идентификатор пользователя платформы, не MAX-id и не внешний логин.
+ * @param array $input Пустой объект {}; клиент не задаёт пароль, срок или владельца ссылки.
+ * @return array{token:string,expiresAt:string,purpose:string} Новый секрет для однократного показа администратору; purpose activation или reset.
+ * @throws ApiProblem Нарушены права, состояние либо контракт входных данных.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function account_access_issue(PDO $db, string $userId, array $input): array
 {
     return account_access_atomic($db, function () use ($db, $userId, $input) {
@@ -42,7 +62,15 @@ function account_access_issue(PDO $db, string $userId, array $input): array
     });
 }
 
-/** Не обрезаем пароль: пробелы тоже могут быть его частью. Bcrypt учитывает 72 байта. */
+/**
+ * Проверяет пароль: минимум 12 Unicode-символов, максимум 72 байта, без нулевого символа; пробелы не обрезает.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param array $input Объект с password; строка минимум 12 символов Unicode, максимум 72 байта.
+ * @return string Проверенная строка результата, описанного в назначении функции.
+ * @throws ApiProblem Нарушены права, состояние либо контракт входных данных.
+ */
 function account_access_password_field(#[SensitiveParameter] array $input): string
 {
     $password = $input['password'] ?? null;
@@ -52,6 +80,14 @@ function account_access_password_field(#[SensitiveParameter] array $input): stri
     return $password;
 }
 
+/**
+ * Завершает обработку одинаковой ошибкой для неизвестной, использованной и просроченной ссылки, не раскрывая наличие профиля.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @return never Не возвращается: выдаёт ошибку либо завершает HTTP-ответ.
+ * @throws ApiProblem Нарушены права, состояние либо контракт входных данных.
+ */
 function account_access_invalid(): never
 {
     // Одинаковая ошибка для неизвестной, просроченной и уже использованной ссылки.
@@ -59,7 +95,16 @@ function account_access_invalid(): never
     problem(422, 'INVALID_ACCESS_TOKEN', $message, ['token' => $message]);
 }
 
-/** Резервируем попытку до хеширования, включая выполняемые параллельные проверки. */
+/**
+ * Резервирует одну попытку использования ссылки в 15-минутном лимите адреса источника до дорогого хеширования.
+ *
+ * Читает: account_access_attempts. Изменяет: account_access_attempts.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @return array{bucket:string,windowStarted:int} Собственный резерв IP-попытки и начало окна для безопасного освобождения.
+ * @throws ApiProblem Нарушены права, состояние либо контракт входных данных.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function account_access_reserve_attempt(PDO $db): array
 {
     $bucket = hash('sha256', 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''));
@@ -84,7 +129,16 @@ function account_access_reserve_attempt(PDO $db): array
     }
 }
 
-/** Ссылка даёт право только установить пароль, но не создаёт вошедшую сессию. */
+/**
+ * Однократно погашает ссылку, устанавливает хеш пароля, активирует профиль и отзывает прежние сессии и коды MAX.
+ *
+ * Читает: account_access_tokens, max_link_codes, users. Изменяет: account_access_attempts, account_access_tokens, max_link_codes, users. Работает с текущей PHP-сессией.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param array $input Объект {token:string,password:string}: token — raw одноразовый 64-символьный hex секрет, password — минимум12 символов Unicode и максимум72байта UTF-8. Оба чувствительны; неизвестные поля запрещены. После успеха ссылка потреблена, старые сессии отозваны; автоматического входа нет.
+ * @return array{csrfToken:string} Новый CSRF анонимной сессии; автоматического входа после задания пароля нет.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function account_access_redeem(PDO $db, #[SensitiveParameter] array $input): array
 {
     reject_unknown_fields($input, ['token', 'password']);
@@ -93,7 +147,7 @@ function account_access_redeem(PDO $db, #[SensitiveParameter] array $input): arr
     $token = $input['token'] ?? null;
     if (!is_string($token) || !preg_match('/^[a-fA-F0-9]{64}$/D', $token)) account_access_invalid();
     $tokenHash = hash('sha256', strtolower($token));
-    $select = 'SELECT t.user_id FROM account_access_tokens t JOIN users u ON u.id = t.user_id AND u.session_version = t.session_version WHERE t.token_hash = ? AND t.expires_at > UTC_TIMESTAMP()';
+    $select = 'SELECT t.user_id FROM account_access_tokens t JOIN users u ON u.id = t.user_id AND u.session_version = t.session_version AND u.directory_enabled = 1 WHERE t.token_hash = ? AND t.expires_at > UTC_TIMESTAMP()';
     $candidate = row($db, $select, [$tokenHash]);
     // Не держим общую блокировку на дорогом хешировании. Правильно оформленная
     // неизвестная ссылка проходит тот же шаг, не раскрывая существование учётки.

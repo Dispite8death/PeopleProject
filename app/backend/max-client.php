@@ -4,6 +4,15 @@ require_once dirname(__DIR__) . '/bootstrap.php';
 
 final class MaxApiException extends RuntimeException
 {
+    /**
+     * Создаёт безопасное исключение API MAX без сырого ответа, токена и пользовательских сообщений.
+     *
+     * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+     *
+     * @param int $httpStatus HTTP-статус внешнего ответа; 0 означает отсутствие подтверждённого ответа.
+     * @param string $apiCode Безопасный код ошибки внешнего API без полного тела ответа.
+     * @return void Не возвращает значение; результат выражается указанными побочными эффектами.
+     */
     public function __construct(public readonly int $httpStatus, public readonly string $apiCode)
     {
         // Не включаем заголовки, токен или сырое тело ответа в исключения/логи.
@@ -13,9 +22,27 @@ final class MaxApiException extends RuntimeException
 
 interface MaxTransport
 {
+    /**
+     * Передаёт один запрос MAX и возвращает разобранный JSON-объект ответа.
+     *
+     * @param string $method HTTP-метод API.
+     * @param string $path Путь API относительно разрешённого origin.
+     * @param array $query Параметры URL, кодируемые транспортом.
+     * @param ?array $body JSON-объект запроса либо null.
+     * @param int $timeout Ограничение времени операции в секундах.
+     * @return array JSON-объект без HTTP-заголовков и секрета авторизации.
+     * @throws MaxApiException Не удалось получить пригодный подтверждённый ответ.
+     */
     public function request(string $method, string $path, array $query = [], ?array $body = null, int $timeout = 40): array;
 }
 
+/**
+ * Объединяет параметры MAX из конфигурации со значениями по умолчанию; секрет остаётся только на сервере.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @return array{enabled:bool,botToken:string,botUsername:string,apiBase:string,caFile:string,webhookSecret:string} Серверная конфигурация; botToken/webhookSecret секретны и не выдаются клиенту.
+ */
 function max_settings(): array
 {
     $config = app_config()['max'] ?? [];
@@ -28,6 +55,13 @@ function max_settings(): array
     return $config;
 }
 
+/**
+ * Проверяет наличие включённой и пригодной для обращения к API MAX конфигурации.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @return bool true означает успешную проверку/обработку; false — отсутствие разрешённого результата.
+ */
 function max_configured(): bool
 {
     $settings = max_settings();
@@ -37,8 +71,29 @@ function max_configured(): bool
 
 final class MaxApiClient implements MaxTransport
 {
+    /**
+     * Сохраняет проверенные серверные настройки API MAX для последующих HTTPS-запросов.
+     *
+     * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+     *
+     * @param array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+     * @return void Не возвращает значение; результат выражается указанными побочными эффектами.
+     */
     public function __construct(private readonly array $settings) {}
 
+    /**
+     * Выполняет HTTPS-запрос к API MAX с проверкой сертификата, тайм-аутом и безопасной классификацией ответа.
+     *
+     * Может выполнить внешний сетевой запрос с ограничением времени.
+     *
+     * @param string $method Разрешённый HTTP-метод обращения к внешнему API.
+     * @param string $path Путь поля для сообщения валидации либо проверенный внутренний путь операции.
+     * @param array $query Параметры строки запроса/административного фильтра; не произвольный фрагмент URL.
+     * @param ?array $body Объект JSON запроса внешнему API либо null при отсутствии тела.
+     * @param int $timeout Предельное время сетевой операции в секундах.
+     * @return array<string,mixed> Декодированный объект JSON официального API MAX; контракт ключей зависит от method/path.
+     * @throws MaxApiException Операция не может быть выполнена по проверенному внутреннему контракту.
+     */
     public function request(string $method, string $path, array $query = [], ?array $body = null, int $timeout = 40): array
     {
         // Единственный разрешённый origin. Не перенаправляем секрет на другой host.

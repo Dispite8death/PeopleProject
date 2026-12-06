@@ -4,11 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "npm run build && node --check public/assets/js/app.js && node --check public/assets/js/startup.js && node --check public/assets/js/app.bundle.js",
+    "check": "npm run build",
     "build": "node scripts/build-frontend.mjs",
     "pretest": "npm run build"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2"
   }
 }

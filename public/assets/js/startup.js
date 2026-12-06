@@ -1,93 +1,164 @@
-(function (window, document) {
+/**
+ * Собственный модуль интерфейса без сторонних runtime-зависимостей.
+ * @module startup.js
+ */
+
+{
   'use strict';
-
-  var owner = document.currentScript;
-  var source = owner ? owner.getAttribute('data-app-src') : null;
-  var app = document.getElementById('app');
-  var bundle = null;
-  var watchdog = null;
-  var state = 'pending';
-
+  const owner = document.currentScript;
+  const loader = {
+    source: owner ? owner.getAttribute('data-app-src') : null,
+    app: document.getElementById('app'),
+    module: null,
+    watchdog: null,
+    state: 'pending'
+  };
+  /**
+   * Снимает наблюдение за запуском и при необходимости обработчики готовности.
+   * @param {boolean} removeReady Нужно ли снять также обработчики готовности.
+   * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
   function stopWatching(removeReady) {
-    if (watchdog !== null) {
-      window.clearTimeout(watchdog);
-      watchdog = null;
-    }
+    if (loader.watchdog !== null) window.clearTimeout(loader.watchdog);
+    loader.watchdog = null;
     window.removeEventListener('error', runtimeError);
     window.removeEventListener('unhandledrejection', rejectedPromise);
     if (removeReady) {
       document.removeEventListener('pokemon:ready', ready);
       window.removeEventListener('pokemon:ready', ready);
     }
-    if (bundle) {
-      bundle.onerror = null;
-      bundle.onload = null;
+    if (loader.module) {
+      loader.module.onerror = null;
+      loader.module.onload = null;
     }
   }
-
+  /**
+   * Фиксирует готовность приложения и защищает уже открытую форму от поздних ошибок.
+   * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
   function ready() {
-    state = 'ready';
+    loader.state = 'ready';
     stopWatching(true);
-    if (app) app.removeAttribute('data-startup-error');
+    if (loader.app) loader.app.removeAttribute('data-startup-error');
   }
-
+  /**
+   * Добавляет элемент с безопасным textContent вместо HTML ошибки.
+   * @param {HTMLElement} parent Родитель добавляемого элемента.
+   * @param {string} tag Известное имя создаваемого HTML-элемента.
+   * @param {string} text Текст поля либо безопасного уведомления.
+   * @returns {HTMLElement} Созданный и добавленный элемент с безопасным текстом.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
   function appendText(parent, tag, text) {
-    var element = document.createElement(tag);
+    const element = document.createElement(tag);
     element.textContent = text;
     parent.appendChild(element);
     return element;
   }
-
+  /**
+   * Показывает фиксированную ошибку запуска, не раскрывая техническое содержимое.
+   * @param {string} code Безопасный код состояния, не секрет доступа.
+   * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
   function fail(code) {
-    if (state !== 'pending') return;
-    // A rendered form must survive even if its ready event was missed.
-    if (!app || !app.querySelector('.initial-loading[aria-busy="true"]')) {
+    if (loader.state !== 'pending') return;
+    // Уже открытая форма сохраняется, даже если событие готовности запоздало.
+    if (!loader.app || !loader.app.querySelector('.initial-loading[aria-busy="true"]')) {
       ready();
       return;
     }
-    state = 'failed';
-    // Retain only ready: a slow bundle may still finish and render normally.
+    loader.state = 'failed';
     stopWatching(false);
-    app.setAttribute('data-startup-error', code);
-    while (app.firstChild) app.removeChild(app.firstChild);
-    var main = document.createElement('main');
+    loader.app.setAttribute('data-startup-error', code);
+    while (loader.app.firstChild) loader.app.removeChild(loader.app.firstChild);
+    const main = document.createElement('main');
     main.className = 'initial-loading';
     main.setAttribute('role', 'alert');
     appendText(main, 'h1', 'Не удалось загрузить приложение');
     appendText(main, 'p', 'Проверьте подключение к интернету и попробуйте обновить страницу.');
-    var retry = appendText(main, 'button', 'Обновить страницу');
+    const retry = appendText(main, 'button', 'Обновить страницу');
     retry.type = 'button';
     retry.className = 'button primary';
-    retry.addEventListener('click', function () { window.location.reload(); });
-    app.appendChild(main);
+    retry.addEventListener('click',
+    /**
+     * Перезагружает страницу после явно выбранной повторной попытки запуска.
+     * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+     * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+     */
+    function reloadPage() {
+      window.location.reload();
+    });
+    loader.app.appendChild(main);
   }
-
-  function runtimeError() { fail('script-runtime'); }
-  function rejectedPromise() { fail('promise-rejection'); }
-
-  document.addEventListener('pokemon:ready', ready);
-  window.addEventListener('pokemon:ready', ready);
-  window.addEventListener('error', runtimeError);
-  window.addEventListener('unhandledrejection', rejectedPromise);
-
-  // A literal same-origin asset path supplied by the server, never location,
-  // fragment or arbitrary query parameters. The optional query is a build id.
-  if (!source || !/^\/assets\/js\/app\.bundle\.js(?:\?v(?:=[A-Za-z0-9._-]+)?)?$/.test(source)) {
-    fail('configuration');
-    return;
+  /**
+   * Преобразует раннюю ошибку скрипта в безопасное состояние запуска.
+   * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
+  function runtimeError() {
+    fail('script-runtime');
   }
-
-  bundle = document.createElement('script');
-  bundle.type = 'text/javascript';
-  bundle.async = true;
-  bundle.src = source;
-  bundle.onerror = function () { fail('script-load'); };
-  // Download/evaluation completion is earlier than asynchronous app readiness.
-  bundle.onload = function () {};
-  watchdog = window.setTimeout(function () { fail('timeout'); }, 20000);
-  try {
-    (document.head || document.body).appendChild(bundle);
-  } catch (error) {
-    fail('script-load');
+  /**
+   * Обрабатывает отклонение Promise до готовности приложения.
+   * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
+  function rejectedPromise() {
+    fail('promise-rejection');
   }
-}(window, document));
+  /**
+   * Подключает только собственный entry ESM и наблюдает за его готовностью.
+   * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+   * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+   */
+  function startLoader() {
+    document.addEventListener('pokemon:ready', ready);
+    window.addEventListener('pokemon:ready', ready);
+    window.addEventListener('error', runtimeError);
+    window.addEventListener('unhandledrejection', rejectedPromise);
+    // Разрешены только собственные entry-модули; адресная строка не используется.
+    const allowed = /^\/assets\/js\/(?:build\/[a-f0-9]{16}\/)?app\.js(?:\?v(?:=[A-Za-z0-9._-]+)?)?$/;
+    if (!loader.source || !allowed.test(loader.source)) {
+      fail('configuration');
+      return;
+    }
+    loader.module = document.createElement('script');
+    loader.module.type = 'module';
+    loader.module.async = true;
+    loader.module.src = loader.source;
+    loader.module.onerror =
+    /**
+     * Показывает безопасное пояснение ошибки загрузки собственного ESM-графа.
+     * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+     * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+     */
+    function moduleError() {
+      fail('script-load');
+    };
+    loader.module.onload =
+    /**
+     * Сохраняет ожидание pokemon:ready после события load; асинхронный вход ещё может выполняться.
+     * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+     * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+     */
+    function moduleEvaluated() {};
+    loader.watchdog = window.setTimeout(
+    /**
+     * Показывает безопасную ошибку, если приложение не объявило готовность за 20 секунд.
+     * @returns {void} Отдельного результата нет; завершение и побочные эффекты описаны выше.
+     * @remarks Работает только с DOM, таймером и событиями запуска; учётные данные и адрес страницы не читает.
+     */
+    function startupTimeout() {
+      fail('timeout');
+    }, 20000);
+    try {
+      (document.head || document.body).appendChild(loader.module);
+    } catch {
+      fail('script-load');
+    }
+  }
+  startLoader();
+}

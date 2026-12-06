@@ -30,7 +30,7 @@ class Element extends Target {
  }
 }
 
-function harness(asset='/assets/js/app.bundle.js?v=20261125'){
+function harness(asset='/assets/js/app.js?v=20261125'){
  const app=new Element('div'),spinner=new Element('main');spinner.className='initial-loading';spinner.setAttribute('aria-busy','true');spinner.textContent='Готовим ваше рабочее пространство…';app.appendChild(spinner);
  const document=new Target();document.head=new Element('head');document.body=new Element('body');document.currentScript=new Element('script');
  if(asset!==null)document.currentScript.setAttribute('data-app-src',asset);
@@ -60,10 +60,10 @@ function assertFallback(h,code){
  assertStopped(h);
 }
 
-test('loads only the server-selected ordinary bundle; load completion still waits for explicit readiness',()=>{
+test('loads only the server-selected native ESM entry; load completion still waits for explicit readiness',()=>{
  const h=harness();
- assert.equal(h.bundle.src,'/assets/js/app.bundle.js?v=20261125');
- assert.equal(h.bundle.type,'text/javascript');assert.equal(h.bundle.async,true);
+ assert.equal(h.bundle.src,'/assets/js/app.js?v=20261125');
+ assert.equal(h.bundle.type,'module');assert.equal(h.bundle.async,true);
  assert.equal(h.timers.size,1);assert.equal(h.window.count('error'),1);
  h.bundle.onload();
  assert.equal(h.timers.size,1,'bundle onload is not completion of async app bootstrap');
@@ -116,7 +116,17 @@ test('watchdog does not replace a form that has already rendered even when ready
  assertStopped(h);assert.equal(h.document.count('pokemon:ready'),0);
 });
 
-for(const asset of [null,'https://evil.invalid/app.bundle.js','//evil.invalid/assets/js/app.bundle.js','/assets/js/app.js','/assets/js/app.bundle.js#access=SECRET','/assets/js/app.bundle.js?token=SECRET','/assets/js/app.bundle.js?v=x&next=SECRET'])test(`rejects an unexpected bundle source: ${String(asset)}`,()=>{
+for(const asset of [null,'https://evil.invalid/app.bundle.js','//evil.invalid/assets/js/app.js','/assets/js/foreign.js','/assets/js/app.js#access=SECRET','/assets/js/app.js?token=SECRET','/assets/js/app.js?v=x&next=SECRET'])test(`rejects an unexpected bundle source: ${String(asset)}`,()=>{
  const h=harness(asset);assert.equal(h.bundle,undefined);assertFallback(h,'configuration');
  assert.doesNotMatch(h.app.textContent,/evil\.invalid|SECRET/);
+});
+
+test('accepts a content-addressed native module graph and retains its same-origin URL',()=>{
+ const h=harness('/assets/js/build/0123456789abcdef/app.js?v=stable');
+ assert.equal(h.bundle.type,'module');
+ assert.equal(h.bundle.src,'/assets/js/build/0123456789abcdef/app.js?v=stable');
+ h.document.fire('pokemon:ready');assertStopped(h);
+});
+for(const asset of ['/assets/js/build/not-a-hash/app.js','/assets/js/build/0123456789abcdef/../app.js','/assets/js/build/0123456789abcdef/app.js?next=SECRET'])test(`rejects an unexpected ESM graph path: ${asset}`,()=>{
+ const h=harness(asset);assert.equal(h.bundle,undefined);assertFallback(h,'configuration');
 });

@@ -51,7 +51,7 @@ foreach ([['RCPT TO', 450, false, true, false, 'SMTP_TEMPORARY_FAILURE'], ['RCPT
     mail_test($error->retryable === $retry && $error->uncertain === $uncertain && $error->codeKey === $key, 'SMTP retry classification');
     mail_test($error->getMessage() === $key && $error->getPrevious() === null, 'safe error without raw provider exception');
 }
-if (extension_loaded('ctype') && class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
+if (extension_loaded('openssl') && extension_loaded('mbstring')) {
     $transport = new SmtpMailTransport($settings);
     try {
         $transport->send(['toEmail' => 'test@example.test']);

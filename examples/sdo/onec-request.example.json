@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "externalId": "event-example-20261207-001",
+  "instructorExternalId": "teacher-example-01",
+  "request": {
+    "title": "Пример заявки из 1С:Университет",
+    "description": "Синтетический пример для отдельной тестовой базы, не настоящее мероприятие.",
+    "type": "event",
+    "location": "Учебная аудитория",
+    "startsAt": "2026-12-07T16:00:00+11:00",
+    "endsAt": "2026-12-07T18:00:00+11:00",
+    "audience": "selected",
+    "limit": 10,
+    "groupExternalIds": ["group-example-01"]
+  }
+}

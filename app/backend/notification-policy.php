@@ -2,7 +2,19 @@
 declare(strict_types=1);
 require_once __DIR__ . '/support.php';
 
-/** Delivery is based on the event's purpose, not just a user's list of roles. */
+/**
+ * Определяет разрешённость внешнего события для канала и получателя по чистой политике без обращения к БД.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param string $channel Один канал email, max или none; параллельная доставка в два канала не выполняется.
+ * @param string $eventKey Устойчивый ключ доменного события для дедупликации и проверки политики.
+ * @param ?string $requestId Внутренний идентификатор заявки, а не идентификатор HTTP-запроса.
+ * @param string $recipientId Внутренний идентификатор получателя.
+ * @param ?string $authorId Идентификатор автора заявки либо null для уведомления без заявки.
+ * @param bool $responsible Признак текущего назначения ответственным за согласование группы.
+ * @return bool true означает успешную проверку/обработку; false — отсутствие разрешённого результата.
+ */
 function notification_external_policy(string $channel, string $eventKey, ?string $requestId, string $recipientId, ?string $authorId, bool $responsible = false): bool
 {
     if (!in_array($channel, ['email', 'max'], true)) return false;
@@ -10,17 +22,29 @@ function notification_external_policy(string $channel, string $eventKey, ?string
     if (str_starts_with($eventKey, 'approval:')) return $responsible;
     if (str_starts_with($eventKey, 'invitation:')) return true;
     if (str_starts_with($eventKey, 'full:')) return $recipientId === $authorId;
-    // An author sees decisions and individual replies in the cabinet, without pushes.
+    // Автор видит решения и отдельные ответы в кабинете; внешняя рассылка по каждому ответу не нужна.
     if ($recipientId === $authorId) return false;
     if (str_starts_with($eventKey, 'plans-updated:')) return true;
     if (str_starts_with($eventKey, 'lifecycle:' . $requestId . ':cancel')) return $eventKey === 'lifecycle:' . $requestId . ':cancel';
     if ($eventKey === 'lifecycle:' . $requestId . ':complete') return $channel === 'max' || $responsible;
-    // These are system changes, not confirmations of the student's own click.
+    // Автоматическое изменение нужно сообщить: студент сам его не выполнял.
     if (str_starts_with($eventKey, 'reservation-promoted:') || str_starts_with($eventKey, 'reservation-unavailable:')) return true;
     return false;
 }
 
-/** Reused at enqueue, dispatch and manual retry, including pre-policy queue rows. */
+/**
+ * Повторно проверяет актуальное состояние заявки, ответа, роли и назначения перед внешней отправкой.
+ *
+ * Читает: group_approvals, invitations, requests, study_groups.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param string $userId Внутренний идентификатор пользователя платформы, не MAX-id и не внешний логин.
+ * @param ?string $requestId Внутренний идентификатор заявки, а не идентификатор HTTP-запроса.
+ * @param string $eventKey Устойчивый ключ доменного события для дедупликации и проверки политики.
+ * @param string $channel Один канал email, max или none; параллельная доставка в два канала не выполняется.
+ * @return bool true означает успешную проверку/обработку; false — отсутствие разрешённого результата.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function notification_external_allowed(PDO $db, string $userId, ?string $requestId, string $eventKey, string $channel): bool
 {
     if ($requestId === null) return notification_external_policy($channel, $eventKey, null, $userId, null);
@@ -36,7 +60,7 @@ function notification_external_allowed(PDO $db, string $userId, ?string $request
     if (str_starts_with($eventKey, 'invitation:')) return ($invitation['response'] ?? null) === 'pending';
     if (str_starts_with($eventKey, 'reservation-promoted:')) return $invitation !== null
         && $eventKey === 'reservation-promoted:' . $invitation['id'] && $invitation['response'] === 'accepted';
-    // A single explanation of an automatic removal is allowed after it becomes declined.
+    // После автоматического отказа разрешено одно объяснение причины исключения.
     if (str_starts_with($eventKey, 'reservation-unavailable:')) return $invitation !== null
         && $eventKey === 'reservation-unavailable:' . $invitation['id'] && $invitation['response'] === 'declined';
     if ($invitation && in_array($invitation['response'], ['declined', 'withdrawn'], true)) return false;
@@ -45,7 +69,15 @@ function notification_external_allowed(PDO $db, string $userId, ?string $request
     return $responsible || ($invitation !== null && in_array($invitation['response'], ['pending', 'accepted', 'reserved'], true));
 }
 
-/** Cancel only unsent domain messages; bot replies/ACK have no notification_id. */
+/**
+ * Отменяет ожидающие email/MAX-задания, запрещённые действующей политикой, не трогая историю и уже доставленные сообщения.
+ *
+ * Читает: command_mutex, notifications.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @return array{email:int,max:int} Количество отменённых pending-заданий каждого канала; история уведомлений сохраняется.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function notification_cancel_disallowed_pending(PDO $db): array
 {
     $owned = !$db->inTransaction();

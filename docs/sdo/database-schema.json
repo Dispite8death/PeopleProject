@@ -1,0 +1,4126 @@
+{
+    "schema": "peopleproject_sdo",
+    "profile": "sdo",
+    "generatedAtUtc": "2026-12-06T03:19:59+00:00",
+    "metadataOnly": true,
+    "containsPersonalData": false,
+    "containsSecrets": false,
+    "tables": [
+        {
+            "name": "account_access_attempts",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "bucket",
+                    "position": 1,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempts",
+                    "position": 2,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "window_started",
+                    "position": 3,
+                    "type": "bigint(20)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "bucket",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "account_access_tokens",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "token_hash",
+                    "position": 2,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "purpose",
+                    "position": 3,
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "session_version",
+                    "position": 4,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "expires_at",
+                    "position": 5,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 6,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "token_hash",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "token_hash",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`purpose` in ('activation','reset')"
+                }
+            ]
+        },
+        {
+            "name": "command_mutex",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "directory_groups",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "provider_id",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "external_id",
+                    "position": 2,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "group_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "source_hash",
+                    "position": 4,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "last_seen_at",
+                    "position": 5,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "group_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "external_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "directory_sources",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "label",
+                    "position": 2,
+                    "type": "varchar(160)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 3,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "directory_sync_runs",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "provider_id",
+                    "position": 2,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "snapshot_id",
+                    "position": 3,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "payload_hash",
+                    "position": 4,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "summary_json",
+                    "position": 5,
+                    "type": "text",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_by",
+                    "position": 6,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 7,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "generated_at",
+                    "position": 8,
+                    "type": "datetime",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "created_by",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "created_by",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "provider_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "snapshot_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "json_valid(`summary_json`)"
+                }
+            ]
+        },
+        {
+            "name": "directory_users",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "provider_id",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "external_id",
+                    "position": 2,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "login_id",
+                    "position": 4,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "source_hash",
+                    "position": 5,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "last_seen_at",
+                    "position": 6,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "external_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "provider_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "login_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "email_outbox",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "dispatch_order",
+                    "position": 2,
+                    "type": "bigint(20) unsigned",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "auto_increment",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "event_key",
+                    "position": 3,
+                    "type": "varchar(180)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "notification_id",
+                    "position": 5,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "recipient_email",
+                    "position": 6,
+                    "type": "varchar(254)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "state",
+                    "position": 7,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": "'pending'",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempts",
+                    "position": 8,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "available_at",
+                    "position": 9,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "lease_until",
+                    "position": 10,
+                    "type": "datetime",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "last_error",
+                    "position": 11,
+                    "type": "varchar(80)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 12,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "sent_at",
+                    "position": 13,
+                    "type": "datetime",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "dispatch_order",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "dispatch_order",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "event_key",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "event_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "notification_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "notification_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "state",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "state",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "available_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "dispatch_order",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`state` in ('pending','sending','sent','failed','cancelled','uncertain')"
+                }
+            ]
+        },
+        {
+            "name": "email_quota_accounts",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "account_key",
+                    "position": 1,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 2,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "account_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "email_quota_usage",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "account_key",
+                    "position": 2,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempt_key",
+                    "position": 3,
+                    "type": "varchar(180)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "outbox_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempt_number",
+                    "position": 5,
+                    "type": "int(11)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "state",
+                    "position": 6,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "counted_at",
+                    "position": 7,
+                    "type": "datetime(6)",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp(6)",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "finalized_at",
+                    "position": 8,
+                    "type": "datetime(6)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "account_key",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "account_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "attempt_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "account_key_2",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "account_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "state",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "counted_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "outbox_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "outbox_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "state",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`state` in ('reserved','accepted','uncertain','released')"
+                },
+                {
+                    "name": "CONSTRAINT_2",
+                    "clause": "`attempt_number` is null or `attempt_number` > 0"
+                }
+            ]
+        },
+        {
+            "name": "feedback",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "kind",
+                    "position": 3,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "rating",
+                    "position": 4,
+                    "type": "tinyint(4)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "message",
+                    "position": 5,
+                    "type": "text",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "context",
+                    "position": 6,
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "defaultValue": "''",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 7,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "created_at",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "created_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "created_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`kind` in ('issue','suggestion','review')"
+                },
+                {
+                    "name": "CONSTRAINT_2",
+                    "clause": "`rating` is null or `rating` between 1 and 5"
+                }
+            ]
+        },
+        {
+            "name": "group_approvals",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "request_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "group_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "decision",
+                    "position": 4,
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "defaultValue": "'pending'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "decided_by",
+                    "position": 5,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "decided_role",
+                    "position": 6,
+                    "type": "varchar(8)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "decided_at",
+                    "position": 7,
+                    "type": "datetime",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "decided_by",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "decided_by",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "group_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "request_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "request_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`decision` in ('pending','approved','rejected')"
+                }
+            ]
+        },
+        {
+            "name": "group_memberships",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "group_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "group_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "group_schedules",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "group_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "revision",
+                    "position": 2,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "status",
+                    "position": 3,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "valid_from",
+                    "position": 4,
+                    "type": "date",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "valid_to",
+                    "position": 5,
+                    "type": "date",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "document_json",
+                    "position": 6,
+                    "type": "mediumtext",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "updated_by",
+                    "position": 7,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "updated_at",
+                    "position": 8,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "status",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "status",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "valid_from",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "valid_to",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "updated_by",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "updated_by",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`status` in ('draft','published')"
+                },
+                {
+                    "name": "CONSTRAINT_2",
+                    "clause": "`valid_to` >= `valid_from`"
+                },
+                {
+                    "name": "CONSTRAINT_3",
+                    "clause": "json_valid(`document_json`)"
+                }
+            ]
+        },
+        {
+            "name": "idempotency_results",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "operation_key",
+                    "position": 2,
+                    "type": "varchar(128)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "signature",
+                    "position": 3,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "http_status",
+                    "position": 4,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "result_json",
+                    "position": 5,
+                    "type": "mediumtext",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 6,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "operation_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "integration_receipts",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "provider_id",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "operation_key",
+                    "position": 2,
+                    "type": "varchar(128)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "external_id",
+                    "position": 3,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "payload_hash",
+                    "position": 4,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 5,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "operation_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "provider_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "external_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "integration_requests",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "provider_id",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "external_id",
+                    "position": 2,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "payload_hash",
+                    "position": 3,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "request_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "instructor_external_id",
+                    "position": 5,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 6,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "provider_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "external_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "request_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "request_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "invitations",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "request_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "group_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "response",
+                    "position": 5,
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "defaultValue": "'pending'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "reserved_at",
+                    "position": 6,
+                    "type": "datetime(6)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "group_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "invitations_reserve_fifo",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "request_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "response",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "reserved_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "request_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "request_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "response",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "invitations_response",
+                    "clause": "`response` in ('pending','accepted','declined','withdrawn','reserved')"
+                }
+            ]
+        },
+        {
+            "name": "login_attempts",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "bucket",
+                    "position": 1,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempts",
+                    "position": 2,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "window_started",
+                    "position": 3,
+                    "type": "bigint(20)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "bucket",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "max_bot_confirmations",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "max_user_id",
+                    "position": 1,
+                    "type": "varchar(32)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "expires_at",
+                    "position": 3,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "max_user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "max_links",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "max_user_id",
+                    "position": 2,
+                    "type": "varchar(32)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "enabled",
+                    "position": 3,
+                    "type": "tinyint(1)",
+                    "nullable": false,
+                    "defaultValue": "1",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "linked_at",
+                    "position": 4,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "max_user_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "max_user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "max_link_codes",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "code_hash",
+                    "position": 2,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "expires_at",
+                    "position": 3,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 4,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "code_hash",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "code_hash",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "max_outbox",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "event_key",
+                    "position": 2,
+                    "type": "varchar(128)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "notification_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "max_user_id",
+                    "position": 5,
+                    "type": "varchar(32)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "text",
+                    "position": 6,
+                    "type": "text",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "state",
+                    "position": 7,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": "'pending'",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempts",
+                    "position": 8,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "available_at",
+                    "position": 9,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "lease_until",
+                    "position": 10,
+                    "type": "datetime",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "last_error",
+                    "position": 11,
+                    "type": "varchar(80)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 12,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "sent_at",
+                    "position": 13,
+                    "type": "datetime",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "attachments_json",
+                    "position": 14,
+                    "type": "longtext",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "dispatch_order",
+                    "position": 15,
+                    "type": "bigint(20) unsigned",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "auto_increment",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "dispatch_order",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "dispatch_order",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "event_key",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "event_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "notification_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "notification_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "state",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "state",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "available_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "attachments_json",
+                    "clause": "json_valid(`attachments_json`)"
+                },
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`state` in ('pending','sending','sent','failed','cancelled','uncertain')"
+                }
+            ]
+        },
+        {
+            "name": "max_processed_updates",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "event_key",
+                    "position": 1,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "processed_at",
+                    "position": 2,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "event_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "max_rate_limits",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "bucket",
+                    "position": 1,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "attempts",
+                    "position": 2,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "window_started",
+                    "position": 3,
+                    "type": "bigint(20)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "bucket",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "max_worker_state",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "name",
+                    "position": 1,
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "value",
+                    "position": 2,
+                    "type": "varchar(128)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "name",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "notifications",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "request_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "event_key",
+                    "position": 4,
+                    "type": "varchar(128)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "title",
+                    "position": 5,
+                    "type": "varchar(160)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "text",
+                    "position": 6,
+                    "type": "text",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 7,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "request_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "request_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "event_key",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id_2",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "created_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "notification_preferences",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "channel",
+                    "position": 2,
+                    "type": "varchar(8)",
+                    "nullable": false,
+                    "defaultValue": "'email'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "updated_at",
+                    "position": 3,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`channel` in ('email','max','none')"
+                }
+            ]
+        },
+        {
+            "name": "requests",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "author_id",
+                    "position": 2,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "title",
+                    "position": 3,
+                    "type": "varchar(160)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "description",
+                    "position": 4,
+                    "type": "text",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "type",
+                    "position": 5,
+                    "type": "varchar(8)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "location",
+                    "position": 6,
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "starts_at",
+                    "position": 7,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "ends_at",
+                    "position": 8,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "audience",
+                    "position": 9,
+                    "type": "varchar(8)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "participant_limit",
+                    "position": 10,
+                    "type": "int(11)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "lifecycle",
+                    "position": 11,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": "'active'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "needs_refill",
+                    "position": 12,
+                    "type": "tinyint(1)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 13,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "updated_at",
+                    "position": 14,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "author_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "author_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "created_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "starts_at",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "starts_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "ends_at",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`type` in ('help','event')"
+                },
+                {
+                    "name": "CONSTRAINT_2",
+                    "clause": "`audience` in ('selected','all','free')"
+                },
+                {
+                    "name": "CONSTRAINT_3",
+                    "clause": "`lifecycle` in ('active','cancelled','completed')"
+                },
+                {
+                    "name": "CONSTRAINT_4",
+                    "clause": "`ends_at` > `starts_at`"
+                },
+                {
+                    "name": "CONSTRAINT_5",
+                    "clause": "`participant_limit` is null or `participant_limit` > 0"
+                }
+            ]
+        },
+        {
+            "name": "schedule_settings",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "revision",
+                    "position": 2,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "settings_json",
+                    "position": 3,
+                    "type": "mediumtext",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "updated_by",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "updated_at",
+                    "position": 5,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "updated_by",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "updated_by",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`id` = 1"
+                },
+                {
+                    "name": "CONSTRAINT_2",
+                    "clause": "json_valid(`settings_json`)"
+                }
+            ]
+        },
+        {
+            "name": "schema_migrations",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_unicode_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "version",
+                    "position": 1,
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "checksum",
+                    "position": 2,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_unicode_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "applied_at",
+                    "position": 3,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "version",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "study_groups",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "name",
+                    "position": 2,
+                    "type": "varchar(60)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "faculty",
+                    "position": 3,
+                    "type": "varchar(160)",
+                    "nullable": false,
+                    "defaultValue": "''",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "curator_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "leader_id",
+                    "position": 5,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "status",
+                    "position": 6,
+                    "type": "varchar(8)",
+                    "nullable": false,
+                    "defaultValue": "'draft'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "curator_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "curator_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "leader_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "leader_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "name",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "name",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "active_group_has_leader",
+                    "clause": "`status` <> 'active' or `leader_id` is not null"
+                },
+                {
+                    "name": "study_group_status",
+                    "clause": "`status` in ('draft','active')"
+                }
+            ]
+        },
+        {
+            "name": "users",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "name",
+                    "position": 2,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "email",
+                    "position": 3,
+                    "type": "varchar(254)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "password_hash",
+                    "position": 4,
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "active",
+                    "position": 5,
+                    "type": "tinyint(1)",
+                    "nullable": false,
+                    "defaultValue": "1",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 6,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "session_version",
+                    "position": 7,
+                    "type": "int(11)",
+                    "nullable": false,
+                    "defaultValue": "1",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "directory_enabled",
+                    "position": 8,
+                    "type": "tinyint(1)",
+                    "nullable": false,
+                    "defaultValue": "1",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "email",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "email",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
+            "name": "user_roles",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "user_id",
+                    "position": 1,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "role",
+                    "position": 2,
+                    "type": "varchar(16)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "role",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`role` in ('teacher','curator','leader','student','admin')"
+                }
+            ]
+        }
+    ],
+    "relations": [
+        {
+            "table": "account_access_tokens",
+            "name": "account_access_tokens_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "directory_groups",
+            "name": "directory_groups_ibfk_1",
+            "columns": [
+                "provider_id"
+            ],
+            "targetTable": "directory_sources",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "directory_groups",
+            "name": "directory_groups_ibfk_2",
+            "columns": [
+                "group_id"
+            ],
+            "targetTable": "study_groups",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "directory_sync_runs",
+            "name": "directory_sync_runs_ibfk_1",
+            "columns": [
+                "provider_id"
+            ],
+            "targetTable": "directory_sources",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "directory_sync_runs",
+            "name": "directory_sync_runs_ibfk_2",
+            "columns": [
+                "created_by"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "directory_users",
+            "name": "directory_users_ibfk_1",
+            "columns": [
+                "provider_id"
+            ],
+            "targetTable": "directory_sources",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "directory_users",
+            "name": "directory_users_ibfk_2",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "email_outbox",
+            "name": "email_outbox_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "email_outbox",
+            "name": "email_outbox_ibfk_2",
+            "columns": [
+                "notification_id"
+            ],
+            "targetTable": "notifications",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "feedback",
+            "name": "feedback_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_approvals",
+            "name": "group_approvals_ibfk_1",
+            "columns": [
+                "request_id"
+            ],
+            "targetTable": "requests",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_approvals",
+            "name": "group_approvals_ibfk_2",
+            "columns": [
+                "group_id"
+            ],
+            "targetTable": "study_groups",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_approvals",
+            "name": "group_approvals_ibfk_3",
+            "columns": [
+                "decided_by"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_memberships",
+            "name": "group_memberships_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_memberships",
+            "name": "group_memberships_ibfk_2",
+            "columns": [
+                "group_id"
+            ],
+            "targetTable": "study_groups",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_schedules",
+            "name": "group_schedules_ibfk_1",
+            "columns": [
+                "group_id"
+            ],
+            "targetTable": "study_groups",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "group_schedules",
+            "name": "group_schedules_ibfk_2",
+            "columns": [
+                "updated_by"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "idempotency_results",
+            "name": "idempotency_results_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "integration_receipts",
+            "name": "integration_receipts_ibfk_1",
+            "columns": [
+                "provider_id",
+                "external_id"
+            ],
+            "targetTable": "integration_requests",
+            "targetColumns": [
+                "provider_id",
+                "external_id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "integration_requests",
+            "name": "integration_requests_ibfk_1",
+            "columns": [
+                "request_id"
+            ],
+            "targetTable": "requests",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "invitations",
+            "name": "invitations_ibfk_1",
+            "columns": [
+                "request_id"
+            ],
+            "targetTable": "requests",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "invitations",
+            "name": "invitations_ibfk_2",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "invitations",
+            "name": "invitations_ibfk_3",
+            "columns": [
+                "group_id"
+            ],
+            "targetTable": "study_groups",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "max_bot_confirmations",
+            "name": "max_bot_confirmations_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "max_links",
+            "name": "max_links_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "max_link_codes",
+            "name": "max_link_codes_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "max_outbox",
+            "name": "max_outbox_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "max_outbox",
+            "name": "max_outbox_ibfk_2",
+            "columns": [
+                "notification_id"
+            ],
+            "targetTable": "notifications",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "notifications",
+            "name": "notifications_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "notifications",
+            "name": "notifications_ibfk_2",
+            "columns": [
+                "request_id"
+            ],
+            "targetTable": "requests",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "notification_preferences",
+            "name": "notification_preferences_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "requests",
+            "name": "requests_ibfk_1",
+            "columns": [
+                "author_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "schedule_settings",
+            "name": "schedule_settings_ibfk_1",
+            "columns": [
+                "updated_by"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "study_groups",
+            "name": "study_groups_ibfk_1",
+            "columns": [
+                "curator_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "study_groups",
+            "name": "study_groups_ibfk_2",
+            "columns": [
+                "leader_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "user_roles",
+            "name": "user_roles_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        }
+    ]
+}

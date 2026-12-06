@@ -3,7 +3,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/support.php';
 require_once __DIR__ . '/mail-transport.php';
 
-/** A rolling window avoids depending on the provider's midnight/timezone. */
+/**
+ * Читает политику скользящей почтовой квоты и ограничивает суточный предел диапазоном 1–300 писем.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param ?array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+ * @return array{limit:int,windowHours:int,windowSeconds:int} Лимит 1–300, окно 24 часа/86400 секунд.
+ * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function email_quota_policy(?array $settings = null): array
 {
     $settings ??= mail_settings();
@@ -14,7 +22,14 @@ function email_quota_policy(?array $settings = null): array
     return ['limit' => $limit, 'windowHours' => 24, 'windowSeconds' => 86400];
 }
 
-/** No password, port or From alias: those changes must not reset the allowance. */
+/**
+ * Получает непубличный идентификатор SMTP-аккаунта из хоста и логина без включения пароля в журнал квоты.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+ * @return string Проверенная строка результата, описанного в назначении функции.
+ */
 function email_quota_account_key(array $settings): string
 {
     $host = strtolower(rtrim(trim((string)($settings['host'] ?? '')), '.'));
@@ -22,14 +37,32 @@ function email_quota_account_key(array $settings): string
     return hash('sha256', $host . "\0" . $login);
 }
 
+/**
+ * Преобразует nullable UTC-время из MariaDB в ISO 8601 для административного интерфейса.
+ *
+ * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
+ *
+ * @param ?string $value Значение до проверки; не приводится молча к требуемому типу.
+ * @return ?string Строка результата либо null, если применимого значения нет.
+ */
 function email_quota_iso(?string $value): ?string
 {
     if ($value === null) return null;
-    // Milliseconds are the browser Date ISO format, including Safari.
+    // Миллисекунды нужны для совместимого браузерного ISO-формата, включая Safari.
     return (new DateTimeImmutable($value, new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z');
 }
 
-/** Caller owns the transaction; the row serializes all reservations for an account. */
+/**
+ * Создаёт при необходимости строку почтового аккаунта и блокирует её для атомарного расхода квоты.
+ *
+ * Читает: email_quota_accounts. Изменяет: email_quota_accounts.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param string $accountKey Хеш SMTP-хоста и логина; не содержит пароль аккаунта.
+ * @return void Не возвращает значение; результат выражается указанными побочными эффектами.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ * @throws LogicException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function email_quota_lock_account(PDO $db, string $accountKey): void
 {
     if (!$db->inTransaction()) throw new LogicException('Резерв квоты требует транзакцию.');
@@ -37,7 +70,16 @@ function email_quota_lock_account(PDO $db, string $accountKey): void
     row($db, 'SELECT account_key FROM email_quota_accounts WHERE account_key = ? FOR UPDATE', [$accountKey]);
 }
 
-/** Read-only status; reserved attempts remain counted until crash recovery resolves them. */
+/**
+ * Считает принятые, неопределённые и выполняемые отправки за последние 24 часа и ближайшее освобождение слота.
+ *
+ * Читает: email_outbox, email_quota_usage.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param ?array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+ * @return array{limit:int,windowHours:int,windowSeconds:int,used:int,remaining:int,reserved:int,accepted:int,uncertain:int,pending:int,deferred:int,nextAvailableAt:?string,configured:bool} Расход скользящей квоты, очередь и ближайший срок освобождения слота; неопределённые отправки также расходуют квоту.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ */
 function email_quota_status(PDO $db, ?array $settings = null): array
 {
     $settings ??= mail_settings();
@@ -53,7 +95,7 @@ function email_quota_status(PDO $db, ?array $settings = null): array
     $used = $reserved + (int)$counts['accepted'] + (int)$counts['uncertain'];
     $next = null;
     if ($used >= $policy['limit'] && $reserved < $policy['limit']) {
-        // A lowered limit or imported prior sends can require several expirations.
+        // После снижения лимита или учёта прежних отправок может понадобиться освобождение нескольких слотов.
         $offset = $used - $policy['limit'];
         $expires = row($db, "SELECT DATE_ADD(counted_at, INTERVAL 86400 SECOND) AS expires
             FROM email_quota_usage WHERE account_key = ? AND state IN ('accepted','uncertain')
@@ -72,7 +114,20 @@ function email_quota_status(PDO $db, ?array $settings = null): array
     ];
 }
 
-/** Returns null without changing attempts/outbox when the account is full. */
+/**
+ * Атомарно занимает слот для конкретной попытки отправки; при исчерпании квоты возвращает null без вызова SMTP.
+ *
+ * Читает: email_quota_usage. Изменяет: email_quota_usage.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+ * @param string $outboxId Идентификатор конкретного задания доставки.
+ * @param int $attempt Номер попытки отправки, начиная с единицы.
+ * @return ?string Строка результата либо null, если применимого значения нет.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
+ * @throws LogicException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function email_quota_reserve(PDO $db, array $settings, string $outboxId, int $attempt): ?string
 {
     if ($attempt < 1) throw new InvalidArgumentException('Некорректная попытка доставки.');
@@ -89,7 +144,19 @@ function email_quota_reserve(PDO $db, array $settings, string $outboxId, int $at
     return $id;
 }
 
-/** Finalize alongside the outbox change; accepted/unknown sends start their 24h now. */
+/**
+ * Завершает резерв слота как accepted, uncertain либо released, не освобождая уже принятые письма.
+ *
+ * Изменяет: email_quota_usage.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param string $id Идентификатор заявки или предмета операции, выбранный маршрутом API.
+ * @param string $state Новое разрешённое состояние записи; значение выбирает обработчик, а не произвольный клиент.
+ * @return void Не возвращает значение; результат выражается указанными побочными эффектами.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
+ * @throws LogicException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function email_quota_finish(PDO $db, string $id, string $state): void
 {
     if (!$db->inTransaction()) throw new LogicException('Завершение квоты требует транзакцию.');
@@ -99,7 +166,16 @@ function email_quota_finish(PDO $db, string $id, string $state): void
         finalized_at = UTC_TIMESTAMP(6) WHERE id = ? AND state = 'reserved'", [$state, $state, $id]);
 }
 
-/** A crashed attempt is never silently freed or resent. No FK to disposable outbox. */
+/**
+ * Помечает незавершённые просроченные попытки неопределёнными: письмо могло быть принято внешним сервером.
+ *
+ * Читает: email_outbox. Изменяет: email_quota_usage.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @return void Не возвращает значение; результат выражается указанными побочными эффектами.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ * @throws LogicException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function email_quota_recover(PDO $db): void
 {
     if (!$db->inTransaction()) throw new LogicException('Восстановление квоты требует транзакцию.');
@@ -109,7 +185,20 @@ function email_quota_recover(PDO $db): void
         OR o.lease_until IS NULL OR o.lease_until <= UTC_TIMESTAMP())");
 }
 
-/** Account for a known already-sent technical/manual message, without sending it. */
+/**
+ * Идемпотентно учитывает отдельную техническую отправку в общей почтовой квоте, не создавая письмо повторно.
+ *
+ * Изменяет: email_quota_usage.
+ *
+ * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
+ * @param array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
+ * @param string $externalKey Устойчивый идентификатор отдельной технической отправки для дедупликации учёта.
+ * @param string $sentAtUtc Время подтверждённой технической отправки в UTC.
+ * @param string $state Новое разрешённое состояние записи; значение выбирает обработчик, а не произвольный клиент.
+ * @return array Актуальный email_quota_status() после однократного учёта внешней технической отправки.
+ * @throws PDOException Не удалось прочитать или изменить БД.
+ * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
+ */
 function email_quota_record_external(PDO $db, array $settings, string $externalKey, string $sentAtUtc, string $state = 'accepted'): array
 {
     if ($externalKey === '' || strlen($externalKey) > 512 || preg_match('/[\x00-\x1f\x7f]/', $externalKey)

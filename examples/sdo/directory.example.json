@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "provider": "svgu-directory",
+  "snapshotId": "example-2026-12-06-001",
+  "generatedAt": "2026-12-06T12:00:00+11:00",
+  "complete": true,
+  "groups": [
+    {"externalId": "group-example-01", "name": "ПРИМЕР-01", "faculty": "Учебный пример"}
+  ],
+  "users": [
+    {"externalId": "teacher-example-01", "login": "teacher-example-01", "name": "Преподаватель для проверки интеграции", "email": "teacher.sdo@example.test", "roles": ["teacher"], "groupExternalId": null, "enabled": true},
+    {"externalId": "student-example-01", "login": "student-example-01", "name": "Студент для проверки интеграции", "email": "student.sdo@example.test", "roles": ["student"], "groupExternalId": "group-example-01", "enabled": true}
+  ]
+}
