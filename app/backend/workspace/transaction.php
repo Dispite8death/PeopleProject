@@ -26,7 +26,7 @@ trait WorkspaceTransaction
         try {
             row($this->db, 'SELECT id FROM command_mutex WHERE id = 1 FOR UPDATE');
             // Пока запрос ждал блокировку, права или сессия могли быть отозваны.
-            $this->viewer = current_user($this->db);
+            $this->viewer = $this->refreshViewer();
             $saved = row($this->db, 'SELECT * FROM idempotency_results WHERE user_id = ? AND operation_key = ?', [$this->viewer['id'], $key]);
             if ($saved) {
                 if (!hash_equals($saved['signature'], $signature)) {

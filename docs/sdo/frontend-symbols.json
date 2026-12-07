@@ -10517,6 +10517,451 @@
     "kind": "FunctionDeclaration"
   },
   {
+    "symbol": "formValues",
+    "qualifiedSymbol": "formValues",
+    "file": "public/assets/js/portal-events/forms.js",
+    "line": 9,
+    "endLine": 19,
+    "purpose": "Читает только именованные поля собственной формы; checkbox передаётся как boolean.",
+    "parameters": [
+      {
+        "name": "form",
+        "type": "HTMLFormElement",
+        "description": "Форма внутри контейнера модуля; файловых полей в контракте нет."
+      },
+      {
+        "name": "submitter",
+        "type": "HTMLElement|null",
+        "description": "Нажатая кнопка: её name/value определяет действие участия."
+      }
+    ],
+    "signature": [
+      "form",
+      "submitter"
+    ],
+    "returnType": "Object",
+    "returns": "Новый краткоживущий объект запроса; пароль не сохраняется в storage/истории.",
+    "effects": [],
+    "calls": [
+      "/^\\d+$/.test",
+      "Array.from",
+      "Boolean",
+      "Number",
+      "Object.create",
+      "String",
+      "['submit','button','reset','file'].includes"
+    ],
+    "projectCalls": [],
+    "lines": 11,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "formTarget",
+    "qualifiedSymbol": "formTarget",
+    "file": "public/assets/js/portal-events/forms.js",
+    "line": 27,
+    "endLine": 29,
+    "purpose": "Выбирает действие кнопки проверки либо обычный action формы, не обращаясь к сети.",
+    "parameters": [
+      {
+        "name": "form",
+        "type": "HTMLFormElement",
+        "description": "Проверенная форма модуля."
+      },
+      {
+        "name": "submitter",
+        "type": "HTMLElement|null",
+        "description": "Кнопка с необязательным formaction."
+      }
+    ],
+    "signature": [
+      "form",
+      "submitter"
+    ],
+    "returnType": "string",
+    "returns": "Исходный адрес; допустимость same-origin проверяет navigation.localURL.",
+    "effects": [],
+    "calls": [
+      "form.getAttribute"
+    ],
+    "projectCalls": [],
+    "lines": 3,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "lockForm",
+    "qualifiedSymbol": "lockForm",
+    "file": "public/assets/js/portal-events/forms.js",
+    "line": 36,
+    "endLine": 41,
+    "purpose": "Временно блокирует submit-кнопки одной формы, сохраняя исходное disabled-состояние.",
+    "parameters": [
+      {
+        "name": "form",
+        "type": "HTMLFormElement",
+        "description": "Форма выполняемого запроса."
+      }
+    ],
+    "signature": [
+      "form"
+    ],
+    "returnType": "()=>void",
+    "returns": "Восстановление кнопок без изменения значений или жизненного цикла ЛК.",
+    "effects": [],
+    "calls": [
+      "Array.from",
+      "Array.from(form.elements||[]).filter",
+      "buttons.forEach",
+      "buttons.map"
+    ],
+    "projectCalls": [
+      "Array.from(form.elements||[]).filter"
+    ],
+    "lines": 6,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "mount",
+    "qualifiedSymbol": "mount",
+    "file": "public/assets/js/portal-events/index.js",
+    "line": 17,
+    "endLine": 25,
+    "purpose": "Подключает один обработчик к собственному контейнеру; повторный mount не удваивает запросы.",
+    "parameters": [
+      {
+        "name": "root",
+        "type": "HTMLElement",
+        "description": "Элемент data-events-module; не document/body оболочки."
+      },
+      {
+        "name": "options",
+        "type": "Object",
+        "description": "Необязательные fetch и navigate(url), переданные доверенным кодом движка."
+      }
+    ],
+    "signature": [
+      "root",
+      "options={}"
+    ],
+    "returnType": "()=>void",
+    "returns": "Функция отключения данного экземпляра, включая текущие запросы.",
+    "effects": [],
+    "calls": [
+      "instances.get",
+      "instances.has",
+      "instances.set",
+      "new AbortController",
+      "new Map",
+      "new TypeError",
+      "root.addEventListener"
+    ],
+    "projectCalls": [],
+    "lines": 9,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "unmount",
+    "qualifiedSymbol": "unmount",
+    "file": "public/assets/js/portal-events/index.js",
+    "line": 32,
+    "endLine": 43,
+    "purpose": "Освобождает только собственные обработчики/запросы; сессия, другие разделы и значения форм не меняются.",
+    "parameters": [
+      {
+        "name": "root",
+        "type": "HTMLElement",
+        "description": "Ранее подключённый контейнер."
+      }
+    ],
+    "signature": [
+      "root"
+    ],
+    "returnType": "boolean",
+    "returns": "Был ли найден и освобождён экземпляр.",
+    "effects": [],
+    "calls": [
+      "instances.delete",
+      "instances.get",
+      "state.controller.abort",
+      "state.pending.values",
+      "task.abort",
+      "task.restore"
+    ],
+    "projectCalls": [],
+    "lines": 12,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "handleSubmit",
+    "qualifiedSymbol": "handleSubmit",
+    "file": "public/assets/js/portal-events/index.js",
+    "line": 51,
+    "endLine": 68,
+    "purpose": "Обрабатывает только POST собственной формы; обычный POST остаётся fallback при отсутствии fetch.",
+    "parameters": [
+      {
+        "name": "state",
+        "type": "Object",
+        "description": "Внутренний экземпляр данного контейнера."
+      },
+      {
+        "name": "event",
+        "type": "SubmitEvent",
+        "description": "Событие собственной формы; чужое событие не перехватывается."
+      }
+    ],
+    "signature": [
+      "state",
+      "event"
+    ],
+    "returnType": "void",
+    "returns": "При поддержке улучшения останавливает штатный submit и запускает один запрос.",
+    "effects": [],
+    "calls": [
+      "String",
+      "String(form.method).toUpperCase",
+      "event.preventDefault",
+      "formTarget",
+      "formValues",
+      "localURL",
+      "lockForm",
+      "new AbortController",
+      "perform",
+      "perform(state,request,target,values,controller).finally",
+      "setStatus",
+      "state.pending.has",
+      "state.pending.set",
+      "state.root.contains"
+    ],
+    "projectCalls": [
+      "formTarget",
+      "formValues",
+      "localURL",
+      "lockForm",
+      "perform",
+      "setStatus"
+    ],
+    "lines": 18,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "perform",
+    "qualifiedSymbol": "perform",
+    "file": "public/assets/js/portal-events/index.js",
+    "line": 79,
+    "endLine": 95,
+    "purpose": "Отправляет JSON без повторов/кеша и принимает только согласованный результат контроллера.",
+    "parameters": [
+      {
+        "name": "state",
+        "type": "Object",
+        "description": "Экземпляр; alive проверяется после каждого асинхронного этапа."
+      },
+      {
+        "name": "request",
+        "type": "Function",
+        "description": "Реальный fetch либо тестовый транспорт без сети."
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Проверенный модульный путь."
+      },
+      {
+        "name": "values",
+        "type": "Object",
+        "description": "Поля формы с CSRF и стабильным operationKey; не сохраняются после запроса."
+      },
+      {
+        "name": "controller",
+        "type": "AbortController",
+        "description": "Сигнал отмены запроса при закрытии раздела."
+      }
+    ],
+    "signature": [
+      "state",
+      "request",
+      "target",
+      "values",
+      "controller"
+    ],
+    "returnType": "Promise<void>",
+    "returns": "Обновляет текст ошибки либо выполняет разрешённую навигацию.",
+    "effects": [],
+    "calls": [
+      "JSON.stringify",
+      "errorMessage",
+      "localURL",
+      "navigate",
+      "request",
+      "response.json",
+      "setStatus"
+    ],
+    "projectCalls": [
+      "errorMessage",
+      "localURL",
+      "request",
+      "setStatus"
+    ],
+    "lines": 17,
+    "async": true,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "localURL",
+    "qualifiedSymbol": "localURL",
+    "file": "public/assets/js/portal-events/navigation.js",
+    "line": 9,
+    "endLine": 24,
+    "purpose": "Разрешает same-origin URL только внутри серверного basePath модуля.",
+    "parameters": [
+      {
+        "name": "root",
+        "type": "HTMLElement",
+        "description": "Собственный контейнер с data-base-path и ownerDocument.baseURI."
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Адрес из action формы либо проверенного ответа контроллера."
+      }
+    ],
+    "signature": [
+      "root",
+      "target"
+    ],
+    "returnType": "string|null",
+    "returns": "Корневой путь с query/hash либо null; внешнего перехода не выполняет.",
+    "effects": [],
+    "calls": [
+      "/(?:^|\\/)\\.\\.(?:\\/|$)/.test",
+      "/[\\x00-\\x20\\\\]/.test",
+      "/^\\/(?!\\/)/.test",
+      "String",
+      "String(root.dataset.basePath||'').replace",
+      "decodeURIComponent",
+      "decoded.startsWith",
+      "new URL"
+    ],
+    "projectCalls": [],
+    "lines": 16,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "browserNavigate",
+    "qualifiedSymbol": "browserNavigate",
+    "file": "public/assets/js/portal-events/navigation.js",
+    "line": 32,
+    "endLine": 34,
+    "purpose": "Выполняет стандартную навигацию в том же окне; хост может передать свой navigate в mount().",
+    "parameters": [
+      {
+        "name": "root",
+        "type": "HTMLElement",
+        "description": "Контейнер с собственным document; глобальный router не подменяется."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Уже разрешённый localURL корневой путь раздела."
+      }
+    ],
+    "signature": [
+      "root",
+      "url"
+    ],
+    "returnType": "void",
+    "returns": "Передаёт переход обычному location.assign браузера.",
+    "effects": [],
+    "calls": [
+      "root.ownerDocument.defaultView.location.assign"
+    ],
+    "projectCalls": [],
+    "lines": 3,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "setStatus",
+    "qualifiedSymbol": "setStatus",
+    "file": "public/assets/js/portal-events/status.js",
+    "line": 10,
+    "endLine": 16,
+    "purpose": "Обновляет только предусмотренную строку состояния внутри данного модуля.",
+    "parameters": [
+      {
+        "name": "root",
+        "type": "HTMLElement",
+        "description": "Контейнер, за пределы которого поиск не выходит."
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "description": "Безопасный пользовательский текст; даже HTML-подобная строка выводится буквально."
+      },
+      {
+        "name": "error",
+        "type": "boolean",
+        "description": "Установить alert для ошибки, иначе status."
+      }
+    ],
+    "signature": [
+      "root",
+      "message",
+      "error=false"
+    ],
+    "returnType": "void",
+    "returns": "Изменяет textContent/hidden/role только найденного элемента.",
+    "effects": [],
+    "calls": [
+      "root.querySelector",
+      "status.setAttribute"
+    ],
+    "projectCalls": [],
+    "lines": 7,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
+    "symbol": "errorMessage",
+    "qualifiedSymbol": "errorMessage",
+    "file": "public/assets/js/portal-events/status.js",
+    "line": 23,
+    "endLine": 27,
+    "purpose": "Формирует понятное сообщение из согласованной ошибки JSON, не показывая тело HTML/исключение сети.",
+    "parameters": [
+      {
+        "name": "payload",
+        "type": "Object|null",
+        "description": "Ответ {ok:false,error:{message,fields}}."
+      }
+    ],
+    "signature": [
+      "payload"
+    ],
+    "returnType": "string",
+    "returns": "Текст без интерпретации HTML; исходный пароль/запрос сюда не передаётся.",
+    "effects": [],
+    "calls": [
+      "Object.values",
+      "Object.values(payload?.error?.fields||{}).filter",
+      "[message,...fields].join"
+    ],
+    "projectCalls": [
+      "Object.values(payload?.error?.fields||{}).filter"
+    ],
+    "lines": 5,
+    "async": false,
+    "kind": "FunctionDeclaration"
+  },
+  {
     "symbol": "requestCard",
     "qualifiedSymbol": "requestCard",
     "file": "public/assets/js/reports/analytics.js",

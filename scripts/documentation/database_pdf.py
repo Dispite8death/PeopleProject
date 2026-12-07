@@ -14,6 +14,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, 
 
 from database_content import TABLES, DOMAINS, column_meaning, table_domain
 from database_diagrams import RelationPanel, GREEN, INK
+from database_mvc import mvc_data_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'docs/sdo/database-schema.json'
@@ -87,14 +88,15 @@ def cover(schema: dict) -> list:
     Ошибки: отсутствие обязательных metadata. Дисковые и сетевые операции отсутствуют."""
     count = sum(len(t['columns']) for t in schema['tables'])
     story = [Spacer(1,32),text('АРХИТЕКТУРА ДАННЫХ / ВЕТКА SDO','label'),text('Карта базы данных','title'),
-        text('ПОКЕМОН: сайт студентов, кураторов и администраторов. Для заявок преподавателей предусмотрен обмен с «1С:Университет ПРОФ».'),
+        text('ПОКЕМОН: локальная подготовка MVC-раздела существующего ЛК студента. Приглашения ожидаются из отдельного плагина «1С:Университет ПРОФ» без изменения типовой конфигурации.'),
         Spacer(1,12),text(f"{len(schema['tables'])} таблицы • {count} полей • {len(schema['relations'])} внешних ключей",'h1'),
-        text('PHP 8.5 / MariaDB / миграции 001-014. Подготовлено 6 декабря 2026 года.'),
+        text('PHP 8.5 / MariaDB / миграции 001-014. Обновлено7 декабря 2026; MVC-заготовка не меняет SQL-схему.'),
         text('Документ построен по information_schema отдельной локальной БД peopleproject_sdo на 127.0.0.1:13327. Это снимок структуры, а не выгрузка пользовательских записей. Пароли, Bearer-токены и настоящие персональные данные в PDF отсутствуют.'),
         Spacer(1,12),text('Как читать','h2'),
-        text('1. Сначала обзор доменов и цепочка 1С / справочник / CAS. 2. Затем карты FK: каждая связь показана отдельно, без пересечений. 3. В словаре - все поля, типы, NULL, ключи, SQL defaults, индексы, CHECK и правила удаления.'),
-        text('Использование CAS и «1С:Университет ПРОФ» подтверждено пользователем. Версия CAS, договор обмена и источник полного справочника людей ещё уточняются. CAS сам по себе не является API перечисления всех студентов и групп.'),PageBreak(),
-        text('Что меняется в SDO','h1')]
+        text('Сначала актуальные границы MVC и справочный внешний lkstudent. Затем существующие домены/карты FK/полный словарь локальной БД. Внешний источник не добавлен в локальные FK и не объявлен копией пользователей.'),
+        text('Настоящий обезличенный движок ещё не получен. Вход, общая сессия и CSRF принадлежат ЛК; самостоятельный CAS-адаптер модулем не включается. Предложение ID+группа остаётся обсуждением, миграция не выполнялась.'),PageBreak(),
+        text('Существующая самостоятельная схема: контекст','h1'),
+        text('Ниже перечислены ранее реализованные механики. Новые границы7 декабря не подтверждают их готовность как контрактов настоящего ЛК/1С. В частности, прежний POST создания заявки нельзя считать договором приёма персональных приглашений.')]
     items = [
         ('Справочник людей и групп','Авторитетный общий каталог вуза, точный продукт которого ещё уточняется, предоставляет согласованный JSON или файл с устойчивыми внешними ID. Карточки могут заполняться из «1С:Университет ПРОФ» и других систем. Синхронизация сохраняет локальные проекции; отсутствие человека в снимке не означает удаление.'),
         ('Локальная привязка','directory_users связывает provider + external_id и CAS login_id с users.id. Совпадение email не доказывает тождество: коллизия требует ручного решения. Совпавшее название группы также нельзя автоматически считать устойчивым ID. Справочник не назначает admin.'),
@@ -239,7 +241,8 @@ def main() -> None:
             column_meaning(table['name'],column['name'])
     typography()
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
-    story = cover(schema) + catalog(schema) + diagrams(schema) + dictionary(schema)
+    story = cover(schema) + mvc_data_pages(text, grid, WIDTH, PageBreak, Spacer)
+    story += catalog(schema) + diagrams(schema) + dictionary(schema)
     doc = SimpleDocTemplate(str(OUTPUT),pagesize=PAGE,rightMargin=40,leftMargin=40,topMargin=48,bottomMargin=39,
         title='ПОКЕМОН SDO - полная карта базы данных',author='Проект ПОКЕМОН',pageCompression=1)
     doc.build(story,onFirstPage=footer,onLaterPages=footer)

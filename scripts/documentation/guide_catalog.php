@@ -11,7 +11,8 @@ function guide_source_paths(string $root): array
         foreach ($files as $file) if ($file->isFile() && $file->getExtension() === 'php') $paths[] = $file->getPathname();
     }
     foreach (['public/index.php', 'router.php', 'scripts/sdo/directory.php', 'scripts/email-worker.php',
-        'scripts/max-worker.php', 'scripts/migrate.php', 'config/sdo.example.php', 'config/integrations/sdo.example.php'] as $path) {
+        'scripts/max-worker.php', 'scripts/migrate.php', 'config/sdo.example.php', 'config/integrations/sdo.example.php',
+        'config/modules/events.example.php'] as $path) {
         if (is_file($root . '/' . $path)) $paths[] = $root . '/' . $path;
     }
     sort($paths, SORT_STRING);
@@ -87,7 +88,8 @@ function guide_function_range(array $tokens, int $i): ?array
 {
     $j = $i + 1;
     while (isset($tokens[$j]) && in_array($tokens[$j]['id'], [T_WHITESPACE, T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG], true)) $j++;
-    if (($tokens[$j]['id'] ?? null) !== T_STRING) return null;
+    // PHP разрешает ключевое слово match в имени метода; token_get_all сохраняет T_MATCH.
+    if (!in_array($tokens[$j]['id'] ?? null, [T_STRING, T_MATCH], true)) return null;
     $name = $tokens[$j]['text']; $paren = 0; $opened = false;
     for ($j++; $j < count($tokens); $j++) {
         if ($tokens[$j]['text'] === '(') { $paren++; $opened = true; }

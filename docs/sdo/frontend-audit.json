@@ -1,7 +1,7 @@
 {
-  "sourceFiles": 91,
-  "namedFunctions": 420,
-  "allFunctions": 699,
+  "sourceFiles": 95,
+  "namedFunctions": 431,
+  "allFunctions": 721,
   "maxFunctionLines": 50,
   "maxFileLines": 238,
   "functionsOver54": [],
