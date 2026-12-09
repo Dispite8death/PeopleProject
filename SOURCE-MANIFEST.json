@@ -33,7 +33,7 @@
   },
   {
     "path": "deploy/nginx-https.conf",
-    "sha256": "6cf7006359930ce5107fb8390b263c8b609dea7e547657eb249af58c8c4983a1"
+    "sha256": "1363c7305bf76a1f1b960eaab45479e4c47ef72d81a0743ea056f580af2f324e"
   },
   {
     "path": "deploy/nginx-maintenance.conf",
