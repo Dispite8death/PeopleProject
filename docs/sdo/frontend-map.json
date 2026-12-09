@@ -1,8 +1,9 @@
 {
   "version": 2,
-  "asOf": "2026-12-07",
+  "asOf": "2026-12-09",
   "mvcEntry": "public/assets/js/portal-events/index.js",
-  "hostEngineKnown": false,
+  "hostEngineKnown": true,
+  "hostIdentityContractKnown": false,
   "profile": "sdo",
   "description": "Каталог MVC-среза и прежних собственных frontend-модулей и именованных функций с контрактами и прямыми вызовами. Прямой вызов через this или реестр может иметь несколько реализаций; цепочки ниже поясняют маршрутизацию.",
   "entry": "public/assets/js/app.js",
@@ -129,7 +130,7 @@
     "deployment": "Собрать перед публикацией; доставить build и манифест вместе. Исходный app.js остаётся резервным входом при отсутствии сборки."
   },
   "audit": {
-    "sourceFiles": 95,
+    "sourceFiles": 96,
     "namedFunctions": 431,
     "allFunctions": 721,
     "maxFunctionLines": 50,
@@ -4991,6 +4992,23 @@
           ]
         }
       ]
+    },
+    {
+      "file": "integrations/portal/svgu/public/mount.js",
+      "purpose": "Монтирует только собственный контейнер в полной нативной странице ЛК.",
+      "lines": 10,
+      "imports": [
+        {
+          "source": "/assets/js/portal-events/index.js",
+          "names": [
+            {
+              "local": "mount",
+              "imported": "mount"
+            }
+          ]
+        }
+      ],
+      "exports": []
     }
   ],
   "symbols": [

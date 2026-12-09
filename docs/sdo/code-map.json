@@ -10950,6 +10950,551 @@
       ]
     },
     {
+      "summary": "Контракт результата: void Создаёт исключение; файлов, БД и сети не меняет.",
+      "params": [
+        "string $reason Стабильный машинный код.",
+        "string $message Заранее заданное объяснение без значений конфигурации.",
+        "int $exitStatus 2 — параметры, 3 — выключено/нет схемы, 4 — несовместимость, 5 — соединение.",
+        "array $details Только известные имена таблиц/полей и счётчики; отсутствующее поле не равно null."
+      ],
+      "returns": "void Создаёт исключение; файлов, БД и сети не меняет.",
+      "throws": [],
+      "text": "@param string $reason Стабильный машинный код.\n@param string $message Заранее заданное объяснение без значений конфигурации.\n@param int $exitStatus 2 — параметры, 3 — выключено/нет схемы, 4 — несовместимость, 5 — соединение.\n@param array $details Только известные имена таблиц/полей и счётчики; отсутствующее поле не равно null.\n@return void Создаёт исключение; файлов, БД и сети не меняет.",
+      "language": "php",
+      "name": "__construct",
+      "container": "CheckFailure",
+      "symbol": "CheckFailure::__construct",
+      "file": "app/integrations/portal/source-check/CheckFailure.php",
+      "line": 15,
+      "endLine": 22,
+      "lines": 8,
+      "signature": "function __construct( public readonly string $reason, string $message, public readonly int $exitStatus = 2, public readonly array $details = [] )",
+      "tables": [],
+      "calls": [
+        "__construct"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array{output:string,exit:int} Готовый безопасный отчёт без паролей/DSN/исключений.\nКоманда не меняет конфиги/БД; --help и неверные аргументы вообще не читают конфиг.",
+      "params": [
+        "array<string> $arguments Аргументы без имени файла: профиль и необязательный --text/--json.",
+        "string|false $configPath EVENTS_PORTAL_CONFIG, не query/header/cookie; false/пусто — нет конфига."
+      ],
+      "returns": "array{output:string,exit:int} Готовый безопасный отчёт без паролей/DSN/исключений.\nКоманда не меняет конфиги/БД; --help и неверные аргументы вообще не читают конфиг.",
+      "throws": [],
+      "text": "@param array<string> $arguments Аргументы без имени файла: профиль и необязательный --text/--json.\n@param string|false $configPath EVENTS_PORTAL_CONFIG, не query/header/cookie; false/пусто — нет конфига.\n@return array{output:string,exit:int} Готовый безопасный отчёт без паролей/DSN/исключений.\nКоманда не меняет конфиги/БД; --help и неверные аргументы вообще не читают конфиг.",
+      "language": "php",
+      "name": "execute",
+      "container": "CliCommand",
+      "symbol": "CliCommand::execute",
+      "file": "app/integrations/portal/source-check/CliCommand.php",
+      "line": 15,
+      "endLine": 36,
+      "lines": 22,
+      "signature": "function execute(array $arguments, string|false $configPath): array",
+      "tables": [],
+      "calls": [
+        "help",
+        "assertProfile",
+        "count",
+        "in_array",
+        "CheckFailure",
+        "privateFile",
+        "load",
+        "run",
+        "failure",
+        "getMessage",
+        "text",
+        "json_encode"
+      ]
+    },
+    {
+      "summary": "Контракт результата: string Справка без секретных параметров; CLI не принимает пароль через аргументы.",
+      "params": [],
+      "returns": "string Справка без секретных параметров; CLI не принимает пароль через аргументы.",
+      "throws": [],
+      "text": "@return string Справка без секретных параметров; CLI не принимает пароль через аргументы.",
+      "language": "php",
+      "name": "help",
+      "container": "CliCommand",
+      "symbol": "CliCommand::help",
+      "file": "app/integrations/portal/source-check/CliCommand.php",
+      "line": 39,
+      "endLine": 44,
+      "lines": 6,
+      "signature": "function help(): string",
+      "tables": [],
+      "calls": []
+    },
+    {
+      "summary": "Контракт результата: string Понятное объяснение и те же metadata, что в JSON.",
+      "params": [
+        "array $result Безопасный DTO probe."
+      ],
+      "returns": "string Понятное объяснение и те же metadata, что в JSON.",
+      "throws": [],
+      "text": "@param array $result Безопасный DTO probe. @return string Понятное объяснение и те же metadata, что в JSON.",
+      "language": "php",
+      "name": "text",
+      "container": "CliCommand",
+      "symbol": "CliCommand::text",
+      "file": "app/integrations/portal/source-check/CliCommand.php",
+      "line": 47,
+      "endLine": 52,
+      "lines": 6,
+      "signature": "function text(array $result): string",
+      "tables": [],
+      "calls": [
+        "json_encode"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Безопасный отказ без данных настроек; побочных эффектов нет.",
+      "params": [
+        "string $profile Имя профиля; неизвестное значение заменяется null.",
+        "string $code Фиксированный код.",
+        "string $message Заранее заданное объяснение.",
+        "int $exit Код завершения."
+      ],
+      "returns": "array Безопасный отказ без данных настроек; побочных эффектов нет.",
+      "throws": [],
+      "text": "@param string $profile Имя профиля; неизвестное значение заменяется null.\n@param string $code Фиксированный код. @param string $message Заранее заданное объяснение.\n@param int $exit Код завершения. @return array Безопасный отказ без данных настроек; побочных эффектов нет.",
+      "language": "php",
+      "name": "failure",
+      "container": "CliCommand",
+      "symbol": "CliCommand::failure",
+      "file": "app/integrations/portal/source-check/CliCommand.php",
+      "line": 59,
+      "endLine": 63,
+      "lines": 5,
+      "signature": "function failure(string $profile, string $code, string $message, int $exit): array",
+      "tables": [],
+      "calls": [
+        "in_array"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array{result:array,exit:int} Безопасный результат, пригодный для JSON и текста.\nВсе исключения преобразуются без SQL/пароля/стека; БД и файлы не изменяются.",
+      "params": [
+        "array $config Доверенные серверные настройки; отключённый профиль не читает settingsFile.",
+        "string $profile Только students/lk/schedule; прочее отклоняется до сети.",
+        "?callable $connector Подмена PDO исключительно для локальных тестов; null — native PDO."
+      ],
+      "returns": "array{result:array,exit:int} Безопасный результат, пригодный для JSON и текста.\nВсе исключения преобразуются без SQL/пароля/стека; БД и файлы не изменяются.",
+      "throws": [],
+      "text": "@param array $config Доверенные серверные настройки; отключённый профиль не читает settingsFile.\n@param string $profile Только students/lk/schedule; прочее отклоняется до сети.\n@param ?callable $connector Подмена PDO исключительно для локальных тестов; null — native PDO.\n@return array{result:array,exit:int} Безопасный результат, пригодный для JSON и текста.\nВсе исключения преобразуются без SQL/пароля/стека; БД и файлы не изменяются.",
+      "language": "php",
+      "name": "run",
+      "container": "DatabaseProbe",
+      "symbol": "DatabaseProbe::run",
+      "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+      "line": 18,
+      "endLine": 44,
+      "lines": 27,
+      "signature": "function run(array $config, string $profile, ?callable $connector = null): array",
+      "tables": [],
+      "calls": [
+        "assertProfile",
+        "profile",
+        "CheckFailure",
+        "documentRoot",
+        "read",
+        "SourceConnectionFactory",
+        "SourceConnectionPolicy",
+        "connect",
+        "query",
+        "fetchColumn",
+        "version",
+        "VERSION",
+        "inspect",
+        "response",
+        "getMessage",
+        "moduleError"
+      ]
+    },
+    {
+      "summary": "Контракт результата: void Не читает файлы/сеть.",
+      "params": [
+        "string $profile Имя CLI-профиля."
+      ],
+      "returns": "void Не читает файлы/сеть.",
+      "throws": [
+        "CheckFailure При неизвестном имени."
+      ],
+      "text": "@param string $profile Имя CLI-профиля. @return void Не читает файлы/сеть. @throws CheckFailure При неизвестном имени.",
+      "language": "php",
+      "name": "assertProfile",
+      "container": "DatabaseProbe",
+      "symbol": "DatabaseProbe::assertProfile",
+      "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+      "line": 47,
+      "endLine": 50,
+      "lines": 4,
+      "signature": "function assertProfile(string $profile): void",
+      "tables": [],
+      "calls": [
+        "in_array",
+        "CheckFailure"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Профиль с явными типами; отсутствие/null settingsFile означает ненастроенный источник.",
+      "params": [
+        "array $config Серверная композиция.",
+        "string $profile Проверенный enum."
+      ],
+      "returns": "array Профиль с явными типами; отсутствие/null settingsFile означает ненастроенный источник.",
+      "throws": [
+        "CheckFailure При выключенном профиле/неверных типах; соединений нет."
+      ],
+      "text": "@param array $config Серверная композиция. @param string $profile Проверенный enum.\n@return array Профиль с явными типами; отсутствие/null settingsFile означает ненастроенный источник.\n@throws CheckFailure При выключенном профиле/неверных типах; соединений нет.",
+      "language": "php",
+      "name": "profile",
+      "container": "DatabaseProbe",
+      "symbol": "DatabaseProbe::profile",
+      "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+      "line": 57,
+      "endLine": 73,
+      "lines": 17,
+      "signature": "function profile(array $config, string $profile): array",
+      "tables": [],
+      "calls": [
+        "is_array",
+        "CheckFailure",
+        "is_string",
+        "array_is_list",
+        "is_bool"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Только семейство и числовая версия без сборочных/host-данных.",
+      "params": [
+        "string $raw Версия сервера, не возвращаемая целиком."
+      ],
+      "returns": "array Только семейство и числовая версия без сборочных/host-данных.",
+      "throws": [],
+      "text": "@param string $raw Версия сервера, не возвращаемая целиком. @return array Только семейство и числовая версия без сборочных/host-данных.",
+      "language": "php",
+      "name": "version",
+      "container": "DatabaseProbe",
+      "symbol": "DatabaseProbe::version",
+      "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+      "line": 76,
+      "endLine": 80,
+      "lines": 5,
+      "signature": "function version(string $raw): array",
+      "tables": [],
+      "calls": [
+        "preg_match",
+        "stripos"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Результат без исходных полей/значений исключения.",
+      "params": [
+        "string $profile Проверенный профиль.",
+        "ModuleProblem $error Безопасная ошибка общего адаптера."
+      ],
+      "returns": "array Результат без исходных полей/значений исключения.",
+      "throws": [],
+      "text": "@param string $profile Проверенный профиль. @param ModuleProblem $error Безопасная ошибка общего адаптера. @return array Результат без исходных полей/значений исключения.",
+      "language": "php",
+      "name": "moduleError",
+      "container": "DatabaseProbe",
+      "symbol": "DatabaseProbe::moduleError",
+      "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+      "line": 83,
+      "endLine": 94,
+      "lines": 12,
+      "signature": "function moduleError(string $profile, ModuleProblem $error): array",
+      "tables": [],
+      "calls": [
+        "in_array",
+        "response"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array JSON-safe DTO; не пишет в сеть/файлы и не раскрывает реквизиты.",
+      "params": [
+        "string $profile Проверенный enum.",
+        "string $code Фиксированный машинный код.",
+        "string $message Заранее заданный безопасный текст.",
+        "int $exit Код завершения.",
+        "array $details Только известные поля/счётчики; null и отсутствие сохраняют свой смысл."
+      ],
+      "returns": "array JSON-safe DTO; не пишет в сеть/файлы и не раскрывает реквизиты.",
+      "throws": [],
+      "text": "@param string $profile Проверенный enum. @param string $code Фиксированный машинный код.\n@param string $message Заранее заданный безопасный текст. @param int $exit Код завершения.\n@param array $details Только известные поля/счётчики; null и отсутствие сохраняют свой смысл.\n@return array JSON-safe DTO; не пишет в сеть/файлы и не раскрывает реквизиты.",
+      "language": "php",
+      "name": "response",
+      "container": "DatabaseProbe",
+      "symbol": "DatabaseProbe::response",
+      "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+      "line": 102,
+      "endLine": 105,
+      "lines": 4,
+      "signature": "function response(string $profile, string $code, string $message, int $exit, array $details = []): array",
+      "tables": [],
+      "calls": []
+    },
+    {
+      "summary": "Контракт результата: array Проверенные settings version=1; null/неизвестные поля отклоняются SourceConfig.",
+      "params": [
+        "string $path Абсолютный файл оператора; URL, symlink и публичный файл запрещены.",
+        "string $documentRoot Реальный HTTP-корень ЛК, а не предполагаемый каталог public."
+      ],
+      "returns": "array Проверенные settings version=1; null/неизвестные поля отклоняются SourceConfig.",
+      "throws": [
+        "CheckFailure При неверном формате/правах; значения и путь не включаются в ошибку."
+      ],
+      "text": "@param string $path Абсолютный файл оператора; URL, symlink и публичный файл запрещены.\n@param string $documentRoot Реальный HTTP-корень ЛК, а не предполагаемый каталог public.\n@return array Проверенные settings version=1; null/неизвестные поля отклоняются SourceConfig.\n@throws CheckFailure При неверном формате/правах; значения и путь не включаются в ошибку.",
+      "language": "php",
+      "name": "read",
+      "container": "PrivateSettings",
+      "symbol": "PrivateSettings::read",
+      "file": "app/integrations/portal/source-check/PrivateSettings.php",
+      "line": 16,
+      "endLine": 44,
+      "lines": 29,
+      "signature": "function read(string $path, string $documentRoot): array",
+      "tables": [],
+      "calls": [
+        "privateFile",
+        "outsideRoot",
+        "invalid",
+        "lstat",
+        "fopen",
+        "flock",
+        "fstat",
+        "stream_get_contents",
+        "json_decode",
+        "is_array",
+        "array_diff",
+        "array_keys",
+        "candidate",
+        "defaults",
+        "fclose"
+      ]
+    },
+    {
+      "summary": "Контракт результата: void Проверяет только метаданные; сам файл не выполняется и не читается.",
+      "params": [
+        "string $path Явный локальный абсолютный путь к приватному обычному файлу."
+      ],
+      "returns": "void Проверяет только метаданные; сам файл не выполняется и не читается.",
+      "throws": [
+        "CheckFailure При доступе группы/остальных, symlink, URL или размере более 32 КиБ."
+      ],
+      "text": "@param string $path Явный локальный абсолютный путь к приватному обычному файлу.\n@return void Проверяет только метаданные; сам файл не выполняется и не читается.\n@throws CheckFailure При доступе группы/остальных, symlink, URL или размере более 32 КиБ.",
+      "language": "php",
+      "name": "privateFile",
+      "container": "PrivateSettings",
+      "symbol": "PrivateSettings::privateFile",
+      "file": "app/integrations/portal/source-check/PrivateSettings.php",
+      "line": 51,
+      "endLine": 57,
+      "lines": 7,
+      "signature": "function privateFile(string $path): void",
+      "tables": [],
+      "calls": [
+        "str_starts_with",
+        "str_contains",
+        "is_link",
+        "invalid",
+        "lstat",
+        "is_readable"
+      ]
+    },
+    {
+      "summary": "Контракт результата: never Всегда безопасный отказ; не раскрывает содержимое/имя файла и ничего не изменяет.",
+      "params": [],
+      "returns": "never Всегда безопасный отказ; не раскрывает содержимое/имя файла и ничего не изменяет.",
+      "throws": [],
+      "text": "@return never Всегда безопасный отказ; не раскрывает содержимое/имя файла и ничего не изменяет.",
+      "language": "php",
+      "name": "invalid",
+      "container": "PrivateSettings",
+      "symbol": "PrivateSettings::invalid",
+      "file": "app/integrations/portal/source-check/PrivateSettings.php",
+      "line": 60,
+      "endLine": 63,
+      "lines": 4,
+      "signature": "function invalid(): never",
+      "tables": [],
+      "calls": [
+        "CheckFailure"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array<string,array<string,string>> Таблица → обязательное поле → SQL-тип, без строк людей.",
+      "params": [
+        "string $profile students или lk; расписание намеренно не имеет схемы."
+      ],
+      "returns": "array<string,array<string,string>> Таблица → обязательное поле → SQL-тип, без строк людей.",
+      "throws": [
+        "CheckFailure Если схема не предоставлена или reference повреждён."
+      ],
+      "text": "@param string $profile students или lk; расписание намеренно не имеет схемы.\n@return array<string,array<string,string>> Таблица → обязательное поле → SQL-тип, без строк людей.\n@throws CheckFailure Если схема не предоставлена или reference повреждён.",
+      "language": "php",
+      "name": "required",
+      "container": "SchemaCatalog",
+      "symbol": "SchemaCatalog::required",
+      "file": "app/integrations/portal/source-check/SchemaCatalog.php",
+      "line": 13,
+      "endLine": 27,
+      "lines": 15,
+      "signature": "function required(string $profile): array",
+      "tables": [],
+      "calls": [
+        "varchar",
+        "CheckFailure",
+        "dirname",
+        "json_decode",
+        "file_get_contents",
+        "count",
+        "array_sum",
+        "array_map"
+      ]
+    },
+    {
+      "summary": "Контракт результата: string Нормализованный тип; int display width не меняет совместимость чтения.\nНикаких пользовательских SQL-идентификаторов этот метод не строит.",
+      "params": [
+        "string $type SQL-тип из системного каталога/подтверждённого reference."
+      ],
+      "returns": "string Нормализованный тип; int display width не меняет совместимость чтения.\nНикаких пользовательских SQL-идентификаторов этот метод не строит.",
+      "throws": [],
+      "text": "@param string $type SQL-тип из системного каталога/подтверждённого reference.\n@return string Нормализованный тип; int display width не меняет совместимость чтения.\nНикаких пользовательских SQL-идентификаторов этот метод не строит.",
+      "language": "php",
+      "name": "normalizeType",
+      "container": "SchemaCatalog",
+      "symbol": "SchemaCatalog::normalizeType",
+      "file": "app/integrations/portal/source-check/SchemaCatalog.php",
+      "line": 34,
+      "endLine": 38,
+      "lines": 5,
+      "signature": "function normalizeType(string $type): string",
+      "tables": [],
+      "calls": [
+        "strtolower",
+        "trim",
+        "return",
+        "preg_replace",
+        "b"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Счётчики, известные optional поля/ограничения; никаких значений записей.",
+      "params": [
+        "\\PDO $pdo Отдельное соединение с правами SELECT, без legacy bootstrap.",
+        "string $profile Проверенный enum students/lk."
+      ],
+      "returns": "array Счётчики, известные optional поля/ограничения; никаких значений записей.",
+      "throws": [
+        "CheckFailure При несовместимой схеме. Ошибки PDO преобразует вызывающий probe."
+      ],
+      "text": "@param \\PDO $pdo Отдельное соединение с правами SELECT, без legacy bootstrap.\n@param string $profile Проверенный enum students/lk.\n@return array Счётчики, известные optional поля/ограничения; никаких значений записей.\n@throws CheckFailure При несовместимой схеме. Ошибки PDO преобразует вызывающий probe.",
+      "language": "php",
+      "name": "inspect",
+      "container": "SchemaInspector",
+      "symbol": "SchemaInspector::inspect",
+      "file": "app/integrations/portal/source-check/SchemaInspector.php",
+      "line": 14,
+      "endLine": 31,
+      "lines": 18,
+      "signature": "function inspect(\\PDO $pdo, string $profile): array",
+      "tables": [],
+      "calls": [
+        "required",
+        "columns",
+        "array_keys",
+        "differences",
+        "CheckFailure",
+        "array_map",
+        "fn",
+        "query",
+        "implode",
+        "count",
+        "array_sum",
+        "identity"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Системные типы полей; не читает строки прикладных таблиц, максимум 5000 записей metadata.",
+      "params": [
+        "\\PDO $pdo Проверенное соединение.",
+        "array<string> $tables Только фиксированные имена reference."
+      ],
+      "returns": "array Системные типы полей; не читает строки прикладных таблиц, максимум 5000 записей metadata.",
+      "throws": [
+        "CheckFailure При неожиданном объёме системного каталога."
+      ],
+      "text": "@param \\PDO $pdo Проверенное соединение. @param array<string> $tables Только фиксированные имена reference.\n@return array Системные типы полей; не читает строки прикладных таблиц, максимум 5000 записей metadata.\n@throws CheckFailure При неожиданном объёме системного каталога.",
+      "language": "php",
+      "name": "columns",
+      "container": "SchemaInspector",
+      "symbol": "SchemaInspector::columns",
+      "file": "app/integrations/portal/source-check/SchemaInspector.php",
+      "line": 38,
+      "endLine": 51,
+      "lines": 14,
+      "signature": "function columns(\\PDO $pdo, array $tables): array",
+      "tables": [],
+      "calls": [
+        "implode",
+        "array_fill",
+        "count",
+        "prepare",
+        "DATABASE",
+        "IN",
+        "execute",
+        "fetch",
+        "CheckFailure"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array{array,array,array} Отсутствующие/несовместимые фиксированные имена и предупреждения.\nJSON alias MariaDB допускается только для чтения и явно отражается предупреждением.",
+      "params": [
+        "array $required Подтверждённые таблицы/поля/типы.",
+        "array $available Системные метаданные."
+      ],
+      "returns": "array{array,array,array} Отсутствующие/несовместимые фиксированные имена и предупреждения.\nJSON alias MariaDB допускается только для чтения и явно отражается предупреждением.",
+      "throws": [],
+      "text": "@param array $required Подтверждённые таблицы/поля/типы. @param array $available Системные метаданные.\n@return array{array,array,array} Отсутствующие/несовместимые фиксированные имена и предупреждения.\nJSON alias MariaDB допускается только для чтения и явно отражается предупреждением.",
+      "language": "php",
+      "name": "differences",
+      "container": "SchemaInspector",
+      "symbol": "SchemaInspector::differences",
+      "file": "app/integrations/portal/source-check/SchemaInspector.php",
+      "line": 58,
+      "endLine": 76,
+      "lines": 19,
+      "signature": "function differences(array $required, array $available): array",
+      "tables": [],
+      "calls": [
+        "normalizeType"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Наличие альтернативных ID отдельно от неустановленного смысла/связи с личностью ЛК.",
+      "params": [
+        "array $columns Поля lkstudent и их типы из metadata, без значений."
+      ],
+      "returns": "array Наличие альтернативных ID отдельно от неустановленного смысла/связи с личностью ЛК.",
+      "throws": [],
+      "text": "@param array $columns Поля lkstudent и их типы из metadata, без значений.\n@return array Наличие альтернативных ID отдельно от неустановленного смысла/связи с личностью ЛК.",
+      "language": "php",
+      "name": "identity",
+      "container": "SchemaInspector",
+      "symbol": "SchemaInspector::identity",
+      "file": "app/integrations/portal/source-check/SchemaInspector.php",
+      "line": 82,
+      "endLine": 87,
+      "lines": 6,
+      "signature": "function identity(array $columns): array",
+      "tables": [],
+      "calls": []
+    },
+    {
       "summary": "Выбирает приглашения только текущего проверенного пользователя хоста.",
       "params": [],
       "returns": "list<array<string,mixed>> Приглашения с request; общий каталог/чужие записи недопустимы.",
@@ -13612,6 +14157,1096 @@
         "preg_match",
         "rawurldecode",
         "parse_url"
+      ]
+    },
+    {
+      "summary": "Принимает точную сигнатуру родного Router, обходя конструктор с автоматическим созданием чужой модели.",
+      "params": [
+        "array<string,mixed> $route controller/action и lowercase-захваты родного маршрутизатора."
+      ],
+      "returns": "void Создаёт только настоящий View для собственного partial; сессию/БД/конфиг не открывает.",
+      "throws": [],
+      "text": "Принимает точную сигнатуру родного Router, обходя конструктор с автоматическим созданием чужой модели.\n@param array<string,mixed> $route controller/action и lowercase-захваты родного маршрутизатора.\n@return void Создаёт только настоящий View для собственного partial; сессию/БД/конфиг не открывает.",
+      "language": "php",
+      "name": "__construct",
+      "container": "EventsController",
+      "symbol": "EventsController::__construct",
+      "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+      "line": 24,
+      "endLine": 28,
+      "lines": 5,
+      "signature": "function __construct($route)",
+      "tables": [],
+      "calls": [
+        "View"
+      ]
+    },
+    {
+      "summary": "Вход родного Router без аргументов; методы/CSRF/личность проверяются собственным мостом.",
+      "params": [],
+      "returns": "void Отправляет status/headers/body; успешный HTML оборачивает настоящим View/layout ЛК.\nСеть и доменная БД возможны только после явных callbacks; приватные ошибки браузеру не выводятся.",
+      "throws": [],
+      "text": "Вход родного Router без аргументов; методы/CSRF/личность проверяются собственным мостом.\n@return void Отправляет status/headers/body; успешный HTML оборачивает настоящим View/layout ЛК.\nСеть и доменная БД возможны только после явных callbacks; приватные ошибки браузеру не выводятся.",
+      "language": "php",
+      "name": "dispatchAction",
+      "container": "EventsController",
+      "symbol": "EventsController::dispatchAction",
+      "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+      "line": 35,
+      "endLine": 56,
+      "lines": 22,
+      "signature": "function dispatchAction()",
+      "tables": [],
+      "calls": [
+        "kernel",
+        "file_get_contents",
+        "request",
+        "handle",
+        "str_starts_with",
+        "layoutReady",
+        "RuntimeException",
+        "http_response_code",
+        "header",
+        "render",
+        "assets",
+        "failedInput",
+        "unavailable"
+      ]
+    },
+    {
+      "summary": "Завершает неподключённый вход безопасным ответом, не вызывая общий layout с отсутствующим профилем.",
+      "params": [],
+      "returns": "void HTTP 503 без файловых путей/секретов и без попытки авторизации по session.authorized.",
+      "throws": [],
+      "text": "Завершает неподключённый вход безопасным ответом, не вызывая общий layout с отсутствующим профилем.\n@return void HTTP 503 без файловых путей/секретов и без попытки авторизации по session.authorized.",
+      "language": "php",
+      "name": "unavailable",
+      "container": "EventsController",
+      "symbol": "EventsController::unavailable",
+      "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+      "line": 62,
+      "endLine": 74,
+      "lines": 13,
+      "signature": "function unavailable(): void",
+      "tables": [],
+      "calls": [
+        "http_response_code",
+        "header",
+        "stripos"
+      ]
+    },
+    {
+      "summary": "Возвращает только безопасную ошибку разбора собственного HTTP-входа.",
+      "params": [
+        "ModuleProblem $error 400/413/415 от HttpInput; текст не содержит тело запроса или настройки."
+      ],
+      "returns": "void Не выполняет callbacks/БД; без JSON выводит экранированное сообщение.",
+      "throws": [],
+      "text": "Возвращает только безопасную ошибку разбора собственного HTTP-входа.\n@param ModuleProblem $error 400/413/415 от HttpInput; текст не содержит тело запроса или настройки.\n@return void Не выполняет callbacks/БД; без JSON выводит экранированное сообщение.",
+      "language": "php",
+      "name": "failedInput",
+      "container": "EventsController",
+      "symbol": "EventsController::failedInput",
+      "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+      "line": 81,
+      "endLine": 93,
+      "lines": 13,
+      "signature": "function failedInput(ModuleProblem $error): void",
+      "tables": [],
+      "calls": [
+        "http_response_code",
+        "header",
+        "stripos",
+        "json_encode",
+        "getMessage",
+        "htmlspecialchars"
+      ]
+    },
+    {
+      "summary": "Принимает настройки оператора и необязательный порт только для отдельного синтетического стенда.",
+      "params": [
+        "array<string,mixed> $config Серверные настройки; enabled=false закрывает вход.",
+        "?EventsGateway $gateway null требует явную legacy-проекцию users, а не угадывает guid."
+      ],
+      "returns": "void Не выполняет callbacks/SQL/сетевых обращений и не запускает сессию.",
+      "throws": [],
+      "text": "Принимает настройки оператора и необязательный порт только для отдельного синтетического стенда.\n@param array<string,mixed> $config Серверные настройки; enabled=false закрывает вход.\n@param ?EventsGateway $gateway null требует явную legacy-проекцию users, а не угадывает guid.\n@return void Не выполняет callbacks/SQL/сетевых обращений и не запускает сессию.",
+      "language": "php",
+      "name": "__construct",
+      "container": "BridgeKernel",
+      "symbol": "BridgeKernel::__construct",
+      "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+      "line": 24,
+      "endLine": 27,
+      "lines": 4,
+      "signature": "function __construct(array $config, private readonly ?EventsGateway $gateway = null)",
+      "tables": [],
+      "calls": [
+        "normalize"
+      ]
+    },
+    {
+      "summary": "Выполняет только три персональных маршрута; административные пути отсутствуют независимо от роли.",
+      "params": [
+        "string $uri REQUEST_URI с необязательной query.",
+        "Request $request Собственный HTTP-вход."
+      ],
+      "returns": "Response HTML-fragment/JSON/303; все ошибки без реквизитов, исключений движка и ПДн.",
+      "throws": [],
+      "text": "Выполняет только три персональных маршрута; административные пути отсутствуют независимо от роли.\n@param string $uri REQUEST_URI с необязательной query. @param Request $request Собственный HTTP-вход.\n@return Response HTML-fragment/JSON/303; все ошибки без реквизитов, исключений движка и ПДн.",
+      "language": "php",
+      "name": "handle",
+      "container": "BridgeKernel",
+      "symbol": "BridgeKernel::handle",
+      "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+      "line": 34,
+      "endLine": 57,
+      "lines": 24,
+      "signature": "function handle(string $uri, Request $request): Response",
+      "tables": [],
+      "calls": [
+        "path",
+        "personalPath",
+        "failure",
+        "str_ends_with",
+        "Response",
+        "TrustedHost",
+        "SessionCsrf",
+        "viewer",
+        "hasPermission",
+        "raise",
+        "create",
+        "compose",
+        "DisabledSettings",
+        "handle",
+        "getMessage",
+        "error_log",
+        "get_class"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array<string,string> Только проверенные локальные пути собственных ресурсов; приватный конфиг не передаётся в View.",
+      "params": [],
+      "returns": "array<string,string> Только проверенные локальные пути собственных ресурсов; приватный конфиг не передаётся в View.",
+      "throws": [],
+      "text": "@return array<string,string> Только проверенные локальные пути собственных ресурсов; приватный конфиг не передаётся в View.",
+      "language": "php",
+      "name": "assets",
+      "container": "BridgeKernel",
+      "symbol": "BridgeKernel::assets",
+      "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+      "line": 60,
+      "endLine": 70,
+      "lines": 11,
+      "signature": "function assets(): array",
+      "tables": [],
+      "calls": [
+        "is_string",
+        "preg_match",
+        "str_contains",
+        "str_starts_with"
+      ]
+    },
+    {
+      "summary": "Просит владельца ЛК подтвердить готовность родного layout до передачи ему успешного HTML.",
+      "params": [],
+      "returns": "bool Только явное true callback; null/false/неверный тип оставляют оболочку недоступной.\nНе является авторизацией, не читает/не заполняет session.user и не требуется для JSON/303.",
+      "throws": [],
+      "text": "Просит владельца ЛК подтвердить готовность родного layout до передачи ему успешного HTML.\n@return bool Только явное true callback; null/false/неверный тип оставляют оболочку недоступной.\nНе является авторизацией, не читает/не заполняет session.user и не требуется для JSON/303.",
+      "language": "php",
+      "name": "layoutReady",
+      "container": "BridgeKernel",
+      "symbol": "BridgeKernel::layoutReady",
+      "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+      "line": 77,
+      "endLine": 81,
+      "lines": 5,
+      "signature": "function layoutReady(): bool",
+      "tables": [],
+      "calls": [
+        "is_callable",
+        "resolver"
+      ]
+    },
+    {
+      "summary": "Контракт результата: bool Только index/detail/respond, без нативных административных маршрутов.",
+      "params": [
+        "string $path URI без query."
+      ],
+      "returns": "bool Только index/detail/respond, без нативных административных маршрутов.",
+      "throws": [],
+      "text": "@param string $path URI без query. @return bool Только index/detail/respond, без нативных административных маршрутов.",
+      "language": "php",
+      "name": "personalPath",
+      "container": "BridgeKernel",
+      "symbol": "BridgeKernel::personalPath",
+      "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+      "line": 84,
+      "endLine": 88,
+      "lines": 5,
+      "signature": "function personalPath(string $path): bool",
+      "tables": [],
+      "calls": [
+        "preg_quote",
+        "return",
+        "preg_match"
+      ]
+    },
+    {
+      "summary": "Формирует безопасную ошибку, не вызывая общий layout, которому может требоваться готовый профиль.",
+      "params": [
+        "Request $request Формат Accept.",
+        "int $status HTTP-код.",
+        "string $code Стабильный код.",
+        "string $message Безопасный текст."
+      ],
+      "returns": "Response Без реквизитов/стека/чужих session-данных.",
+      "throws": [],
+      "text": "Формирует безопасную ошибку, не вызывая общий layout, которому может требоваться готовый профиль.\n@param Request $request Формат Accept. @param int $status HTTP-код. @param string $code Стабильный код.\n@param string $message Безопасный текст. @return Response Без реквизитов/стека/чужих session-данных.",
+      "language": "php",
+      "name": "failure",
+      "container": "BridgeKernel",
+      "symbol": "BridgeKernel::failure",
+      "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+      "line": 95,
+      "endLine": 99,
+      "lines": 5,
+      "signature": "function failure(Request $request, int $status, string $code, string $message): Response",
+      "tables": [],
+      "calls": [
+        "wantsJson",
+        "json",
+        "html",
+        "htmlspecialchars"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Не возвращает настройки.",
+      "params": [],
+      "returns": "array Не возвращает настройки.",
+      "throws": [
+        "ModuleProblem 403, без файловой системы/сети."
+      ],
+      "text": "@return array Не возвращает настройки. @throws ModuleProblem 403, без файловой системы/сети.",
+      "language": "php",
+      "name": "publicSettings",
+      "container": "DisabledSettings",
+      "symbol": "DisabledSettings::publicSettings",
+      "file": "integrations/portal/svgu/bridge/DisabledSettings.php",
+      "line": 13,
+      "endLine": 16,
+      "lines": 4,
+      "signature": "function publicSettings(): array",
+      "tables": [],
+      "calls": [
+        "raise"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Не возвращает результат.",
+      "params": [
+        "array $input Игнорируется без сохранения."
+      ],
+      "returns": "array Не возвращает результат.",
+      "throws": [
+        "ModuleProblem 403."
+      ],
+      "text": "@param array $input Игнорируется без сохранения. @return array Не возвращает результат. @throws ModuleProblem 403.",
+      "language": "php",
+      "name": "save",
+      "container": "DisabledSettings",
+      "symbol": "DisabledSettings::save",
+      "file": "integrations/portal/svgu/bridge/DisabledSettings.php",
+      "line": 19,
+      "endLine": 22,
+      "lines": 4,
+      "signature": "function save(array $input): array",
+      "tables": [],
+      "calls": [
+        "publicSettings"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array Не возвращает результат.",
+      "params": [
+        "array $input Игнорируется без сети."
+      ],
+      "returns": "array Не возвращает результат.",
+      "throws": [
+        "ModuleProblem 403."
+      ],
+      "text": "@param array $input Игнорируется без сети. @return array Не возвращает результат. @throws ModuleProblem 403.",
+      "language": "php",
+      "name": "test",
+      "container": "DisabledSettings",
+      "symbol": "DisabledSettings::test",
+      "file": "integrations/portal/svgu/bridge/DisabledSettings.php",
+      "line": 25,
+      "endLine": 28,
+      "lines": 4,
+      "signature": "function test(array $input): array",
+      "tables": [],
+      "calls": [
+        "publicSettings"
+      ]
+    },
+    {
+      "summary": "Отделяет query, не декодируя закодированные разделители в маршруты.",
+      "params": [
+        "string $uri REQUEST_URI, который родной Router сопоставляет целиком."
+      ],
+      "returns": "string Только локальный path без query; admin/config-пути далее не разрешаются.",
+      "throws": [
+        "ModuleProblem 400 при абсолютном/небезопасном URI."
+      ],
+      "text": "Отделяет query, не декодируя закодированные разделители в маршруты.\n@param string $uri REQUEST_URI, который родной Router сопоставляет целиком.\n@return string Только локальный path без query; admin/config-пути далее не разрешаются.\n@throws ModuleProblem 400 при абсолютном/небезопасном URI.",
+      "language": "php",
+      "name": "path",
+      "container": "HttpInput",
+      "symbol": "HttpInput::path",
+      "file": "integrations/portal/svgu/bridge/HttpInput.php",
+      "line": 18,
+      "endLine": 25,
+      "lines": 8,
+      "signature": "function path(string $uri): string",
+      "tables": [],
+      "calls": [
+        "str_starts_with",
+        "str_contains",
+        "preg_match",
+        "raise",
+        "explode"
+      ]
+    },
+    {
+      "summary": "Переводит PHP HTTP-вход в независимый Request; $_GET не подмешивается к командам.",
+      "params": [
+        "array<string,mixed> $server Данные сервера, не аргументы личности.",
+        "array<string,mixed> $post Поля стандартной формы.",
+        "string $raw Тело JSON, максимум 64 КиБ."
+      ],
+      "returns": "Request Метод/Accept/CSRF/Idempotency-Key и собственные поля; route params назначит dispatcher.",
+      "throws": [
+        "ModuleProblem 400/413/415 при испорченном/слишком большом/неподдержанном теле."
+      ],
+      "text": "Переводит PHP HTTP-вход в независимый Request; $_GET не подмешивается к командам.\n@param array<string,mixed> $server Данные сервера, не аргументы личности.\n@param array<string,mixed> $post Поля стандартной формы. @param string $raw Тело JSON, максимум 64 КиБ.\n@return Request Метод/Accept/CSRF/Idempotency-Key и собственные поля; route params назначит dispatcher.\n@throws ModuleProblem 400/413/415 при испорченном/слишком большом/неподдержанном теле.",
+      "language": "php",
+      "name": "request",
+      "container": "HttpInput",
+      "symbol": "HttpInput::request",
+      "file": "integrations/portal/svgu/bridge/HttpInput.php",
+      "line": 34,
+      "endLine": 44,
+      "lines": 11,
+      "signature": "function request(array $server, array $post, string $raw): Request",
+      "tables": [],
+      "calls": [
+        "is_string",
+        "strtoupper",
+        "body",
+        "Request"
+      ]
+    },
+    {
+      "summary": "Принимает JSON-object или обычную форму; пустое тело не становится личностью.",
+      "params": [
+        "string $type Content-Type.",
+        "array $post Разобранные поля формы.",
+        "string $raw Тело."
+      ],
+      "returns": "array<string,mixed> Только поля действия.",
+      "throws": [
+        "ModuleProblem 400/413/415."
+      ],
+      "text": "Принимает JSON-object или обычную форму; пустое тело не становится личностью.\n@param string $type Content-Type. @param array $post Разобранные поля формы. @param string $raw Тело.\n@return array<string,mixed> Только поля действия. @throws ModuleProblem 400/413/415.",
+      "language": "php",
+      "name": "body",
+      "container": "HttpInput",
+      "symbol": "HttpInput::body",
+      "file": "integrations/portal/svgu/bridge/HttpInput.php",
+      "line": 51,
+      "endLine": 68,
+      "lines": 18,
+      "signature": "function body(string $type, array $post, string $raw): array",
+      "tables": [],
+      "calls": [
+        "strlen",
+        "serialize",
+        "raise",
+        "strtolower",
+        "trim",
+        "explode",
+        "json_decode",
+        "is_object",
+        "json_last_error"
+      ]
+    },
+    {
+      "summary": "Лениво создаёт PDO только после подтверждения личности/прав родным мостом.",
+      "params": [
+        "array<string,mixed> $config Проверенный приватный конфиг с projectRoot/appConfigFile/documentRoot.",
+        "HostContext $host Явный адаптер внутреннего users.id; внешний guid автоматически не привязывается."
+      ],
+      "returns": "EventsGateway Прежняя проверенная бизнес-логика с локальной users/user_roles проекцией.",
+      "throws": [
+        "RuntimeException При отсутствии явного серверного POKEMON_CONFIG, коллизии или небезопасном пути.\nОткрывает только БД мероприятий; не выполняет миграций, SMTP/MAX или подключения к вузовским источникам."
+      ],
+      "text": "Лениво создаёт PDO только после подтверждения личности/прав родным мостом.\n@param array<string,mixed> $config Проверенный приватный конфиг с projectRoot/appConfigFile/documentRoot.\n@param HostContext $host Явный адаптер внутреннего users.id; внешний guid автоматически не привязывается.\n@return EventsGateway Прежняя проверенная бизнес-логика с локальной users/user_roles проекцией.\n@throws RuntimeException При отсутствии явного серверного POKEMON_CONFIG, коллизии или небезопасном пути.\nОткрывает только БД мероприятий; не выполняет миграций, SMTP/MAX или подключения к вузовским источникам.",
+      "language": "php",
+      "name": "create",
+      "container": "LegacyGateway",
+      "symbol": "LegacyGateway::create",
+      "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+      "line": 24,
+      "endLine": 36,
+      "lines": 13,
+      "signature": "function create(array $config, HostContext $host): EventsGateway",
+      "tables": [],
+      "calls": [
+        "configurationPaths",
+        "assertCompatible",
+        "preserveTimezone",
+        "function",
+        "use",
+        "configuration_validate",
+        "configuration_read",
+        "app_config",
+        "RuntimeException",
+        "database",
+        "WorkspaceGateway"
+      ]
+    },
+    {
+      "summary": "Проверяет явные приватные пути и совпадение серверного окружения, не меняя его из HTTP.",
+      "params": [
+        "array<string,mixed> $config Параметры оператора; null не означает fallback."
+      ],
+      "returns": "string Проверенный корень отдельного проекта.",
+      "throws": [
+        "RuntimeException При отсутствии/несовпадении конфигов или HTTP-публичном размещении."
+      ],
+      "text": "Проверяет явные приватные пути и совпадение серверного окружения, не меняя его из HTTP.\n@param array<string,mixed> $config Параметры оператора; null не означает fallback.\n@return string Проверенный корень отдельного проекта.\n@throws RuntimeException При отсутствии/несовпадении конфигов или HTTP-публичном размещении.",
+      "language": "php",
+      "name": "configurationPaths",
+      "container": "LegacyGateway",
+      "symbol": "LegacyGateway::configurationPaths",
+      "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+      "line": 44,
+      "endLine": 57,
+      "lines": 14,
+      "signature": "function configurationPaths(array $config): string",
+      "tables": [],
+      "calls": [
+        "is_string",
+        "realpath",
+        "documentRoot",
+        "getenv",
+        "is_file",
+        "RuntimeException",
+        "outsideRoot"
+      ]
+    },
+    {
+      "summary": "Не допускает незаметной подмены одноимённых глобальных функций движка прежними helpers.",
+      "params": [
+        "string $root Явный корень ПОКЕМОН."
+      ],
+      "returns": "void Только Reflection уже загруженных функций.",
+      "throws": [
+        "RuntimeException При коллизии функции из чужого файла; исходники хоста не изменяются."
+      ],
+      "text": "Не допускает незаметной подмены одноимённых глобальных функций движка прежними helpers.\n@param string $root Явный корень ПОКЕМОН. @return void Только Reflection уже загруженных функций.\n@throws RuntimeException При коллизии функции из чужого файла; исходники хоста не изменяются.",
+      "language": "php",
+      "name": "assertCompatible",
+      "container": "LegacyGateway",
+      "symbol": "LegacyGateway::assertCompatible",
+      "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+      "line": 64,
+      "endLine": 81,
+      "lines": 18,
+      "signature": "function assertCompatible(string $root): void",
+      "tables": [],
+      "calls": [
+        "scan",
+        "function_exists",
+        "ReflectionFunction",
+        "getFileName",
+        "is_string",
+        "str_starts_with",
+        "realpath",
+        "RuntimeException",
+        "class_exists",
+        "interface_exists",
+        "trait_exists",
+        "ReflectionClass"
+      ]
+    },
+    {
+      "summary": "Сохраняет часовой пояс хоста вокруг legacy-bootstrap и доменной сборки, включая исключения.",
+      "params": [
+        "callable():mixed $operation Серверная операция; браузер callback не задаёт."
+      ],
+      "returns": "mixed Результат операции.",
+      "throws": [
+        "\\Throwable Повторно передаёт исходное исключение после восстановления."
+      ],
+      "text": "Сохраняет часовой пояс хоста вокруг legacy-bootstrap и доменной сборки, включая исключения.\n@param callable():mixed $operation Серверная операция; браузер callback не задаёт.\n@return mixed Результат операции. @throws \\Throwable Повторно передаёт исходное исключение после восстановления.",
+      "language": "php",
+      "name": "preserveTimezone",
+      "container": "LegacyGateway",
+      "symbol": "LegacyGateway::preserveTimezone",
+      "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+      "line": 88,
+      "endLine": 96,
+      "lines": 9,
+      "signature": "function preserveTimezone(callable $operation): mixed",
+      "tables": [],
+      "calls": [
+        "date_default_timezone_get",
+        "operation",
+        "date_default_timezone_set"
+      ]
+    },
+    {
+      "summary": "Проверяет объявления во всём собственном app, учитывая namespace, отступы и методы классов.",
+      "params": [
+        "string $directory Проверенный каталог app ПОКЕМОН, не путь из HTTP."
+      ],
+      "returns": "array{functions:list<string>,classes:list<string>} Полные имена без запуска autoload движка.",
+      "throws": [
+        "RuntimeException При недоступном исходнике. Никаких сетевых обращений или изменений файлов."
+      ],
+      "text": "Проверяет объявления во всём собственном app, учитывая namespace, отступы и методы классов.\n@param string $directory Проверенный каталог app ПОКЕМОН, не путь из HTTP.\n@return array{functions:list<string>,classes:list<string>} Полные имена без запуска autoload движка.\n@throws RuntimeException При недоступном исходнике. Никаких сетевых обращений или изменений файлов.",
+      "language": "php",
+      "name": "scan",
+      "container": "LegacySymbols",
+      "symbol": "LegacySymbols::scan",
+      "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+      "line": 17,
+      "endLine": 30,
+      "lines": 14,
+      "signature": "function scan(string $directory): array",
+      "tables": [],
+      "calls": [
+        "RecursiveIteratorIterator",
+        "RecursiveDirectoryIterator",
+        "isFile",
+        "getExtension",
+        "file_get_contents",
+        "getPathname",
+        "RuntimeException",
+        "parse",
+        "token_get_all",
+        "array_push",
+        "array_values",
+        "array_unique"
+      ]
+    },
+    {
+      "summary": "Читает лексемы, а не строки: комментарии, class::class и анонимные функции не становятся объявлениями.",
+      "params": [
+        "array $tokens Результат token_get_all только собственного файла."
+      ],
+      "returns": "array{functions:list<string>,classes:list<string>} Объявленные имена с namespace.",
+      "throws": [],
+      "text": "Читает лексемы, а не строки: комментарии, class::class и анонимные функции не становятся объявлениями.\n@param array $tokens Результат token_get_all только собственного файла.\n@return array{functions:list<string>,classes:list<string>} Объявленные имена с namespace.",
+      "language": "php",
+      "name": "parse",
+      "container": "LegacySymbols",
+      "symbol": "LegacySymbols::parse",
+      "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+      "line": 37,
+      "endLine": 76,
+      "lines": 40,
+      "signature": "function parse(array $tokens): array",
+      "tables": [],
+      "calls": [
+        "elseif",
+        "end",
+        "array_pop",
+        "is_array",
+        "in_array",
+        "namespaceName",
+        "next",
+        "previous"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array{string,bool} Namespace с завершающим slash и признак блока.",
+      "params": [
+        "array $tokens Лексемы.",
+        "int $start Начало."
+      ],
+      "returns": "array{string,bool} Namespace с завершающим slash и признак блока.",
+      "throws": [],
+      "text": "@param array $tokens Лексемы. @param int $start Начало. @return array{string,bool} Namespace с завершающим slash и признак блока.",
+      "language": "php",
+      "name": "namespaceName",
+      "container": "LegacySymbols",
+      "symbol": "LegacySymbols::namespaceName",
+      "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+      "line": 79,
+      "endLine": 88,
+      "lines": 10,
+      "signature": "function namespaceName(array $tokens, int $start): array",
+      "tables": [],
+      "calls": [
+        "count",
+        "is_array",
+        "in_array"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array|string|null Следующая значимая лексема.",
+      "params": [
+        "array $tokens Лексемы.",
+        "int $index Индекс.",
+        "bool $skipReference Пропустить & перед именем функции."
+      ],
+      "returns": "array|string|null Следующая значимая лексема.",
+      "throws": [],
+      "text": "@param array $tokens Лексемы. @param int $index Индекс. @param bool $skipReference Пропустить & перед именем функции. @return array|string|null Следующая значимая лексема.",
+      "language": "php",
+      "name": "next",
+      "container": "LegacySymbols",
+      "symbol": "LegacySymbols::next",
+      "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+      "line": 91,
+      "endLine": 100,
+      "lines": 10,
+      "signature": "function next(array $tokens, int $index, bool $skipReference = false): array|string|null",
+      "tables": [],
+      "calls": [
+        "count",
+        "is_array",
+        "in_array"
+      ]
+    },
+    {
+      "summary": "Контракт результата: array|string|null Предыдущая значимая лексема.",
+      "params": [
+        "array $tokens Лексемы.",
+        "int $index Индекс."
+      ],
+      "returns": "array|string|null Предыдущая значимая лексема.",
+      "throws": [],
+      "text": "@param array $tokens Лексемы. @param int $index Индекс. @return array|string|null Предыдущая значимая лексема.",
+      "language": "php",
+      "name": "previous",
+      "container": "LegacySymbols",
+      "symbol": "LegacySymbols::previous",
+      "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+      "line": 103,
+      "endLine": 111,
+      "lines": 9,
+      "signature": "function previous(array $tokens, int $index): array|string|null",
+      "tables": [],
+      "calls": [
+        "is_array",
+        "in_array"
+      ]
+    },
+    {
+      "summary": "Загружает доверенную рабочую копию; PHP-конфиг может содержать серверные callbacks.",
+      "params": [
+        "string $path Абсолютный путь к приватному файлу, не URL/параметр запроса."
+      ],
+      "returns": "array<string,mixed> Настройки с выключенными по умолчанию правами и источниками.",
+      "throws": [
+        "InvalidArgumentException При неверном пути, типах или размещении внутри documentRoot.\nНе открывает сессию/БД, не регистрирует маршруты и не раскрывает содержимое исключением."
+      ],
+      "text": "Загружает доверенную рабочую копию; PHP-конфиг может содержать серверные callbacks.\n@param string $path Абсолютный путь к приватному файлу, не URL/параметр запроса.\n@return array<string,mixed> Настройки с выключенными по умолчанию правами и источниками.\n@throws InvalidArgumentException При неверном пути, типах или размещении внутри documentRoot.\nНе открывает сессию/БД, не регистрирует маршруты и не раскрывает содержимое исключением.",
+      "language": "php",
+      "name": "load",
+      "container": "ModuleConfig",
+      "symbol": "ModuleConfig::load",
+      "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+      "line": 18,
+      "endLine": 27,
+      "lines": 10,
+      "signature": "function load(string $path): array",
+      "tables": [],
+      "calls": [
+        "absoluteFile",
+        "fn",
+        "is_array",
+        "InvalidArgumentException",
+        "normalize",
+        "documentRoot",
+        "outsideRoot"
+      ]
+    },
+    {
+      "summary": "Проверяет серверный массив, сохраняя только явные callbacks; null никогда не даёт доступ.",
+      "params": [
+        "array<string,mixed> $value Настройки оператора; отсутствие enabled означает false."
+      ],
+      "returns": "array<string,mixed> Массив с basePath и profiles; null-пути остаются отключёнными.",
+      "throws": [
+        "InvalidArgumentException При неверных типах/префиксе/небезопасном пути."
+      ],
+      "text": "Проверяет серверный массив, сохраняя только явные callbacks; null никогда не даёт доступ.\n@param array<string,mixed> $value Настройки оператора; отсутствие enabled означает false.\n@return array<string,mixed> Массив с basePath и profiles; null-пути остаются отключёнными.\n@throws InvalidArgumentException При неверных типах/префиксе/небезопасном пути.",
+      "language": "php",
+      "name": "normalize",
+      "container": "ModuleConfig",
+      "symbol": "ModuleConfig::normalize",
+      "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+      "line": 35,
+      "endLine": 54,
+      "lines": 20,
+      "signature": "function normalize(array $value): array",
+      "tables": [],
+      "calls": [
+        "is_bool",
+        "is_string",
+        "strlen",
+        "preg_match",
+        "InvalidArgumentException",
+        "is_callable",
+        "isAbsolute",
+        "is_array"
+      ]
+    },
+    {
+      "summary": "Возвращает только явно заданный HTTP-корень, не угадывая каталог public движка.",
+      "params": [
+        "array<string,mixed> $config Проверенные настройки; null означает «не задан»."
+      ],
+      "returns": "?string Абсолютный существующий каталог либо null.",
+      "throws": [
+        "InvalidArgumentException При недоступном каталоге."
+      ],
+      "text": "Возвращает только явно заданный HTTP-корень, не угадывая каталог public движка.\n@param array<string,mixed> $config Проверенные настройки; null означает «не задан».\n@return ?string Абсолютный существующий каталог либо null.\n@throws InvalidArgumentException При недоступном каталоге.",
+      "language": "php",
+      "name": "documentRoot",
+      "container": "ModuleConfig",
+      "symbol": "ModuleConfig::documentRoot",
+      "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+      "line": 62,
+      "endLine": 70,
+      "lines": 9,
+      "signature": "function documentRoot(array $config): ?string",
+      "tables": [],
+      "calls": [
+        "is_string",
+        "isAbsolute",
+        "is_dir",
+        "InvalidArgumentException",
+        "realpath"
+      ]
+    },
+    {
+      "summary": "Отклоняет публичный секретный файл, учитывая символьные ссылки и границу каталога.",
+      "params": [
+        "string $path Существующий приватный файл.",
+        "string $root Существующий HTTP-корень."
+      ],
+      "returns": "void Не изменяет файлов.",
+      "throws": [
+        "InvalidArgumentException При публичном/недоступном пути."
+      ],
+      "text": "Отклоняет публичный секретный файл, учитывая символьные ссылки и границу каталога.\n@param string $path Существующий приватный файл. @param string $root Существующий HTTP-корень.\n@return void Не изменяет файлов. @throws InvalidArgumentException При публичном/недоступном пути.",
+      "language": "php",
+      "name": "outsideRoot",
+      "container": "ModuleConfig",
+      "symbol": "ModuleConfig::outsideRoot",
+      "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+      "line": 77,
+      "endLine": 84,
+      "lines": 8,
+      "signature": "function outsideRoot(string $path, string $root): void",
+      "tables": [],
+      "calls": [
+        "realpath",
+        "str_starts_with",
+        "rtrim",
+        "InvalidArgumentException"
+      ]
+    },
+    {
+      "summary": "Проверяет файл до require; stream-wrapper, относительные пути и NUL запрещены.",
+      "params": [
+        "string $path Абсолютный операторский путь."
+      ],
+      "returns": "void Только проверка файловой системы.",
+      "throws": [
+        "InvalidArgumentException При непригодном файле."
+      ],
+      "text": "Проверяет файл до require; stream-wrapper, относительные пути и NUL запрещены.\n@param string $path Абсолютный операторский путь. @return void Только проверка файловой системы.\n@throws InvalidArgumentException При непригодном файле.",
+      "language": "php",
+      "name": "absoluteFile",
+      "container": "ModuleConfig",
+      "symbol": "ModuleConfig::absoluteFile",
+      "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+      "line": 91,
+      "endLine": 96,
+      "lines": 6,
+      "signature": "function absoluteFile(string $path): void",
+      "tables": [],
+      "calls": [
+        "isAbsolute",
+        "is_file",
+        "is_readable",
+        "InvalidArgumentException"
+      ]
+    },
+    {
+      "summary": "Контракт результата: bool Явный POSIX-путь без wrapper/NUL; данные HTTP не читаются.",
+      "params": [
+        "string $path Кандидат пути."
+      ],
+      "returns": "bool Явный POSIX-путь без wrapper/NUL; данные HTTP не читаются.",
+      "throws": [],
+      "text": "@param string $path Кандидат пути. @return bool Явный POSIX-путь без wrapper/NUL; данные HTTP не читаются.",
+      "language": "php",
+      "name": "isAbsolute",
+      "container": "ModuleConfig",
+      "symbol": "ModuleConfig::isAbsolute",
+      "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+      "line": 99,
+      "endLine": 102,
+      "lines": 4,
+      "signature": "function isAbsolute(string $path): bool",
+      "tables": [],
+      "calls": [
+        "str_starts_with",
+        "str_contains"
+      ]
+    },
+    {
+      "summary": "Устанавливает composition root доверенным кодом загрузки; нужен изолированному тестовому bootstrap.",
+      "params": [
+        "?callable():BridgeKernel $factory null возвращает обычный private-config режим."
+      ],
+      "returns": "void HTTP не предоставляет операции установки; сессию/БД не открывает.",
+      "throws": [],
+      "text": "Устанавливает composition root доверенным кодом загрузки; нужен изолированному тестовому bootstrap.\n@param ?callable():BridgeKernel $factory null возвращает обычный private-config режим.\n@return void HTTP не предоставляет операции установки; сессию/БД не открывает.",
+      "language": "php",
+      "name": "installFactory",
+      "container": "PortalRuntime",
+      "symbol": "PortalRuntime::installFactory",
+      "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
+      "line": 19,
+      "endLine": 22,
+      "lines": 4,
+      "signature": "function installFactory(?callable $factory): void",
+      "tables": [],
+      "calls": [
+        "fromCallable"
+      ]
+    },
+    {
+      "summary": "Создаёт мост из собственного фиксированного config-location.php или явной серверной фабрики.",
+      "params": [],
+      "returns": "BridgeKernel Модуль с выключенным по умолчанию доступом и без произвольного выбора файлов.",
+      "throws": [
+        "RuntimeException При отсутствии приватной настройки, PHP 8.5 или защищённого размещения кода."
+      ],
+      "text": "Создаёт мост из собственного фиксированного config-location.php или явной серверной фабрики.\n@return BridgeKernel Модуль с выключенным по умолчанию доступом и без произвольного выбора файлов.\n@throws RuntimeException При отсутствии приватной настройки, PHP 8.5 или защищённого размещения кода.",
+      "language": "php",
+      "name": "kernel",
+      "container": "PortalRuntime",
+      "symbol": "PortalRuntime::kernel",
+      "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
+      "line": 29,
+      "endLine": 44,
+      "lines": 16,
+      "signature": "function kernel(): BridgeKernel",
+      "tables": [],
+      "calls": [
+        "return",
+        "RuntimeException",
+        "dirname",
+        "is_string",
+        "load",
+        "realpath",
+        "documentRoot",
+        "is_file",
+        "outsideRoot",
+        "BridgeKernel"
+      ]
+    },
+    {
+      "summary": "Получает случайный токен, обновляя его при смене подтверждённого внутреннего субъекта.",
+      "params": [
+        "string $principal Внутренний users.id из доверенного callback, не guid из браузера."
+      ],
+      "returns": "string 64 hex-символа; хранится только в $_SESSION['peopleproject_events'].",
+      "throws": [
+        "ModuleProblem 503 если движок не открыл сессию. Другие session-ключи не изменяет."
+      ],
+      "text": "Получает случайный токен, обновляя его при смене подтверждённого внутреннего субъекта.\n@param string $principal Внутренний users.id из доверенного callback, не guid из браузера.\n@return string 64 hex-символа; хранится только в $_SESSION['peopleproject_events'].\n@throws ModuleProblem 503 если движок не открыл сессию. Другие session-ключи не изменяет.",
+      "language": "php",
+      "name": "token",
+      "container": "SessionCsrf",
+      "symbol": "SessionCsrf::token",
+      "file": "integrations/portal/svgu/bridge/SessionCsrf.php",
+      "line": 17,
+      "endLine": 29,
+      "lines": 13,
+      "signature": "function token(string $principal): string",
+      "tables": [],
+      "calls": [
+        "session_status",
+        "raise",
+        "hash",
+        "is_array",
+        "is_string",
+        "preg_match",
+        "bin2hex",
+        "random_bytes"
+      ]
+    },
+    {
+      "summary": "Проверяет токен без сравнения с данными учётки из запроса.",
+      "params": [
+        "string $token Токен скрытого поля/X-CSRF-Token; отсутствие передаётся пустой строкой.",
+        "string $principal Текущий подтверждённый внутренний субъект."
+      ],
+      "returns": "void Неверный/старый токен не допускает доменную команду; принципал может сменить только свой namespace.",
+      "throws": [
+        "ModuleProblem 403 при несовпадении, 503 при отсутствии сессии движка."
+      ],
+      "text": "Проверяет токен без сравнения с данными учётки из запроса.\n@param string $token Токен скрытого поля/X-CSRF-Token; отсутствие передаётся пустой строкой.\n@param string $principal Текущий подтверждённый внутренний субъект.\n@return void Неверный/старый токен не допускает доменную команду; принципал может сменить только свой namespace.\n@throws ModuleProblem 403 при несовпадении, 503 при отсутствии сессии движка.",
+      "language": "php",
+      "name": "verify",
+      "container": "SessionCsrf",
+      "symbol": "SessionCsrf::verify",
+      "file": "integrations/portal/svgu/bridge/SessionCsrf.php",
+      "line": 38,
+      "endLine": 44,
+      "lines": 7,
+      "signature": "function verify(string $token, string $principal): void",
+      "tables": [],
+      "calls": [
+        "token",
+        "strlen",
+        "hash_equals",
+        "raise"
+      ]
+    },
+    {
+      "summary": "Сохраняет callbacks оператора; null оставляет соответствующую границу закрытой.",
+      "params": [
+        "array<string,mixed> $config Проверенный серверный конфиг, не тело запроса.",
+        "SessionCsrf $csrf Изолированное хранилище собственных CSRF-токенов."
+      ],
+      "returns": "void Не вызывает callbacks, не открывает сессию/БД.",
+      "throws": [],
+      "text": "Сохраняет callbacks оператора; null оставляет соответствующую границу закрытой.\n@param array<string,mixed> $config Проверенный серверный конфиг, не тело запроса.\n@param SessionCsrf $csrf Изолированное хранилище собственных CSRF-токенов.\n@return void Не вызывает callbacks, не открывает сессию/БД.",
+      "language": "php",
+      "name": "__construct",
+      "container": "TrustedHost",
+      "symbol": "TrustedHost::__construct",
+      "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+      "line": 18,
+      "endLine": 18,
+      "lines": 1,
+      "signature": "function __construct(private readonly array $config, private readonly SessionCsrf $csrf)",
+      "tables": [],
+      "calls": []
+    },
+    {
+      "summary": "Снова вызывает явно установленный владельцем resolver, в том числе под доменной блокировкой.",
+      "params": [],
+      "returns": "array{id:string,roles:list<string>,active:bool,directoryEnabled?:bool} Явная локальная проекция.",
+      "throws": [
+        "ModuleProblem 401 при null/неподтверждённом субъекте; внешние guid/email не связывает автоматически."
+      ],
+      "text": "Снова вызывает явно установленный владельцем resolver, в том числе под доменной блокировкой.\n@return array{id:string,roles:list<string>,active:bool,directoryEnabled?:bool} Явная локальная проекция.\n@throws ModuleProblem 401 при null/неподтверждённом субъекте; внешние guid/email не связывает автоматически.",
+      "language": "php",
+      "name": "viewer",
+      "container": "TrustedHost",
+      "symbol": "TrustedHost::viewer",
+      "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+      "line": 25,
+      "endLine": 39,
+      "lines": 15,
+      "signature": "function viewer(): array",
+      "tables": [],
+      "calls": [
+        "is_callable",
+        "resolver",
+        "is_array",
+        "is_string",
+        "preg_match",
+        "array_is_list",
+        "array_key_exists",
+        "raise",
+        "array_intersect_key",
+        "array_flip"
+      ]
+    },
+    {
+      "summary": "Контракт результата: string Собственный CSRF текущего субъекта; меняет только session.peopleproject_events.",
+      "params": [],
+      "returns": "string Собственный CSRF текущего субъекта; меняет только session.peopleproject_events.",
+      "throws": [
+        "ModuleProblem Нет доверенной личности/сессии."
+      ],
+      "text": "@return string Собственный CSRF текущего субъекта; меняет только session.peopleproject_events. @throws ModuleProblem Нет доверенной личности/сессии.",
+      "language": "php",
+      "name": "csrfToken",
+      "container": "TrustedHost",
+      "symbol": "TrustedHost::csrfToken",
+      "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+      "line": 42,
+      "endLine": 45,
+      "lines": 4,
+      "signature": "function csrfToken(): string",
+      "tables": [],
+      "calls": [
+        "token",
+        "viewer"
+      ]
+    },
+    {
+      "summary": "Контракт результата: void Проверяет текущую личность повторно.",
+      "params": [
+        "string $token Токен собственной формы."
+      ],
+      "returns": "void Проверяет текущую личность повторно.",
+      "throws": [
+        "ModuleProblem 401/403/503."
+      ],
+      "text": "@param string $token Токен собственной формы. @return void Проверяет текущую личность повторно. @throws ModuleProblem 401/403/503.",
+      "language": "php",
+      "name": "assertCsrf",
+      "container": "TrustedHost",
+      "symbol": "TrustedHost::assertCsrf",
+      "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+      "line": 48,
+      "endLine": 51,
+      "lines": 4,
+      "signature": "function assertCsrf(string $token): void",
+      "tables": [],
+      "calls": [
+        "verify",
+        "viewer"
+      ]
+    },
+    {
+      "summary": "Разрешает только персональный раздел через точный true callback; административные веб-действия не подключены.",
+      "params": [
+        "string $permission events.view; неизвестные/административные разрешения всегда false."
+      ],
+      "returns": "bool Разрешение не зависит от полей формы, имени пользователя или простого auth-флага.",
+      "throws": [],
+      "text": "Разрешает только персональный раздел через точный true callback; административные веб-действия не подключены.\n@param string $permission events.view; неизвестные/административные разрешения всегда false.\n@return bool Разрешение не зависит от полей формы, имени пользователя или простого auth-флага.",
+      "language": "php",
+      "name": "hasPermission",
+      "container": "TrustedHost",
+      "symbol": "TrustedHost::hasPermission",
+      "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+      "line": 58,
+      "endLine": 63,
+      "lines": 6,
+      "signature": "function hasPermission(string $permission): bool",
+      "tables": [],
+      "calls": [
+        "is_callable",
+        "resolver",
+        "viewer"
       ]
     },
     {
@@ -30399,26 +32034,29 @@
     }
   ],
   "backend": {
-    "version": 2,
+    "version": 3,
     "profile": "sdo",
-    "asOf": "2026-12-07",
+    "asOf": "2026-12-09",
     "metadataOnly": true,
-    "description": "Доменные карты прежней платформы и отдельный локальный MVC-срез; не контракт движка ЛК.",
+    "description": "Доменные карты, независимый MVC-срез и нативный мост по полученному движку; доверенная личность требует согласования.",
     "institutionalStatus": {
-      "asOf": "2026-12-07",
-      "sourceKind": "user_report",
-      "source": "Уточнения пользователя после разговора с Копченко; реальных подключений к вузу не было.",
+      "asOf": "2026-12-09",
+      "sourceKind": "user_report_and_private_source_audit",
+      "source": "Уточнения пользователя и приватный аудит полученного движка/DDL; реальных подключений к вузу не было.",
       "target": "MVC-контроллер раздела существующего ЛК, открываемый как Рейтинг/Портфолио",
       "confirmed": {
         "ssoTechnology": "CAS",
         "requestSystem": "1С:Университет ПРОФ",
         "invitationsOrigin": "отдельный плагин 1С без изменения типовой конфигурации",
         "externalStudentTable": "lkstudent",
-        "studentVisibility": "только персональные приглашения"
+        "studentVisibility": "только персональные приглашения",
+        "hostSourcesReceived": true,
+        "hostTables": 18,
+        "nativeRouterViewVerified": true,
+        "nativeMenu": "hardcoded; owner adds link; existing layout unchanged"
       },
       "unknown": [
-        "Обезличенный движок настоящего ЛК",
-        "Регистрация контроллера/меню/шаблонов и lifecycle",
+        "Доверенный callback личности/полномочий и механизм административных прав",
         "Серверная личность, роли и CSRF движка",
         "Связь host identity, local users.id, lkstudent.id/guid",
         "Версия/релиз и метаданные 1С; форма и пакет приглашений; транспорт/аутентификация/подпись",
@@ -30432,7 +32070,7 @@
         "automaticImports": false
       },
       "boundaries": [
-        "CAS адаптер прежней платформы не включается модулем: используется вход и CSRF движка ЛК.",
+        "CAS адаптер не включается: сессия принадлежит ЛК, собственный CSRF изолирован в peopleproject_events.",
         "Прежний HTTP POST создания заявки не является согласованным приёмником приглашений 1С.",
         "Предложение ID+группа не принято как миграция; текущие users/роли/данные не изменены.",
         "iup.svgu.local.zip - образец MVC ИУП, не настоящий контракт ЛК.",
@@ -30450,6 +32088,11 @@
       "hostIntegrationKnown": false,
       "shellOwnedBy": "host",
       "loginOwnedBy": "host",
+      "nativeBridge": "integrations/portal/svgu",
+      "nativeRouterViewVerified": true,
+      "hostIdentityContractKnown": false,
+      "nativeAdminRoutesEnabled": false,
+      "sourceCheckCli": "scripts/sdo/portal-db-check.php",
       "ports": [
         "HostContext",
         "EventsGateway",
@@ -42475,6 +44118,491 @@
         "signature": "function detail(string $id): array"
       },
       {
+        "symbol": "CheckFailure::__construct",
+        "file": "app/integrations/portal/source-check/CheckFailure.php",
+        "line": 15,
+        "endLine": 22,
+        "signature": "function __construct( public readonly string $reason, string $message, public readonly int $exitStatus = 2, public readonly array $details = [] )",
+        "purpose": "Контракт результата: void Создаёт исключение; файлов, БД и сети не меняет.",
+        "parametersRaw": [
+          "string $reason Стабильный машинный код.",
+          "string $message Заранее заданное объяснение без значений конфигурации.",
+          "int $exitStatus 2 — параметры, 3 — выключено/нет схемы, 4 — несовместимость, 5 — соединение.",
+          "array $details Только известные имена таблиц/полей и счётчики; отсутствующее поле не равно null."
+        ],
+        "returns": "void Создаёт исключение; файлов, БД и сети не меняет.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "__construct"
+        ],
+        "lines": 8,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "CliCommand::execute",
+        "file": "app/integrations/portal/source-check/CliCommand.php",
+        "line": 15,
+        "endLine": 36,
+        "signature": "function execute(array $arguments, string|false $configPath): array",
+        "purpose": "Контракт результата: array{output:string,exit:int} Готовый безопасный отчёт без паролей/DSN/исключений.\nКоманда не меняет конфиги/БД; --help и неверные аргументы вообще не читают конфиг.",
+        "parametersRaw": [
+          "array<string> $arguments Аргументы без имени файла: профиль и необязательный --text/--json.",
+          "string|false $configPath EVENTS_PORTAL_CONFIG, не query/header/cookie; false/пусто — нет конфига."
+        ],
+        "returns": "array{output:string,exit:int} Готовый безопасный отчёт без паролей/DSN/исключений.\nКоманда не меняет конфиги/БД; --help и неверные аргументы вообще не читают конфиг.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "help",
+          "assertProfile",
+          "count",
+          "in_array",
+          "CheckFailure",
+          "privateFile",
+          "load",
+          "run",
+          "failure",
+          "getMessage",
+          "text",
+          "json_encode"
+        ],
+        "lines": 22,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "CliCommand::help",
+        "file": "app/integrations/portal/source-check/CliCommand.php",
+        "line": 39,
+        "endLine": 44,
+        "signature": "function help(): string",
+        "purpose": "Контракт результата: string Справка без секретных параметров; CLI не принимает пароль через аргументы.",
+        "parametersRaw": [],
+        "returns": "string Справка без секретных параметров; CLI не принимает пароль через аргументы.",
+        "throws": [],
+        "tables": [],
+        "calls": [],
+        "lines": 6,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "CliCommand::text",
+        "file": "app/integrations/portal/source-check/CliCommand.php",
+        "line": 47,
+        "endLine": 52,
+        "signature": "function text(array $result): string",
+        "purpose": "Контракт результата: string Понятное объяснение и те же metadata, что в JSON.",
+        "parametersRaw": [
+          "array $result Безопасный DTO probe."
+        ],
+        "returns": "string Понятное объяснение и те же metadata, что в JSON.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "json_encode"
+        ],
+        "lines": 6,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "CliCommand::failure",
+        "file": "app/integrations/portal/source-check/CliCommand.php",
+        "line": 59,
+        "endLine": 63,
+        "signature": "function failure(string $profile, string $code, string $message, int $exit): array",
+        "purpose": "Контракт результата: array Безопасный отказ без данных настроек; побочных эффектов нет.",
+        "parametersRaw": [
+          "string $profile Имя профиля; неизвестное значение заменяется null.",
+          "string $code Фиксированный код.",
+          "string $message Заранее заданное объяснение.",
+          "int $exit Код завершения."
+        ],
+        "returns": "array Безопасный отказ без данных настроек; побочных эффектов нет.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "in_array"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DatabaseProbe::run",
+        "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+        "line": 18,
+        "endLine": 44,
+        "signature": "function run(array $config, string $profile, ?callable $connector = null): array",
+        "purpose": "Контракт результата: array{result:array,exit:int} Безопасный результат, пригодный для JSON и текста.\nВсе исключения преобразуются без SQL/пароля/стека; БД и файлы не изменяются.",
+        "parametersRaw": [
+          "array $config Доверенные серверные настройки; отключённый профиль не читает settingsFile.",
+          "string $profile Только students/lk/schedule; прочее отклоняется до сети.",
+          "?callable $connector Подмена PDO исключительно для локальных тестов; null — native PDO."
+        ],
+        "returns": "array{result:array,exit:int} Безопасный результат, пригодный для JSON и текста.\nВсе исключения преобразуются без SQL/пароля/стека; БД и файлы не изменяются.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "assertProfile",
+          "profile",
+          "CheckFailure",
+          "documentRoot",
+          "read",
+          "SourceConnectionFactory",
+          "SourceConnectionPolicy",
+          "connect",
+          "query",
+          "fetchColumn",
+          "version",
+          "VERSION",
+          "inspect",
+          "response",
+          "getMessage",
+          "moduleError"
+        ],
+        "lines": 27,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DatabaseProbe::assertProfile",
+        "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+        "line": 47,
+        "endLine": 50,
+        "signature": "function assertProfile(string $profile): void",
+        "purpose": "Контракт результата: void Не читает файлы/сеть.",
+        "parametersRaw": [
+          "string $profile Имя CLI-профиля."
+        ],
+        "returns": "void Не читает файлы/сеть.",
+        "throws": [
+          "CheckFailure При неизвестном имени."
+        ],
+        "tables": [],
+        "calls": [
+          "in_array",
+          "CheckFailure"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DatabaseProbe::profile",
+        "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+        "line": 57,
+        "endLine": 73,
+        "signature": "function profile(array $config, string $profile): array",
+        "purpose": "Контракт результата: array Профиль с явными типами; отсутствие/null settingsFile означает ненастроенный источник.",
+        "parametersRaw": [
+          "array $config Серверная композиция.",
+          "string $profile Проверенный enum."
+        ],
+        "returns": "array Профиль с явными типами; отсутствие/null settingsFile означает ненастроенный источник.",
+        "throws": [
+          "CheckFailure При выключенном профиле/неверных типах; соединений нет."
+        ],
+        "tables": [],
+        "calls": [
+          "is_array",
+          "CheckFailure",
+          "is_string",
+          "array_is_list",
+          "is_bool"
+        ],
+        "lines": 17,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DatabaseProbe::version",
+        "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+        "line": 76,
+        "endLine": 80,
+        "signature": "function version(string $raw): array",
+        "purpose": "Контракт результата: array Только семейство и числовая версия без сборочных/host-данных.",
+        "parametersRaw": [
+          "string $raw Версия сервера, не возвращаемая целиком."
+        ],
+        "returns": "array Только семейство и числовая версия без сборочных/host-данных.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "preg_match",
+          "stripos"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DatabaseProbe::moduleError",
+        "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+        "line": 83,
+        "endLine": 94,
+        "signature": "function moduleError(string $profile, ModuleProblem $error): array",
+        "purpose": "Контракт результата: array Результат без исходных полей/значений исключения.",
+        "parametersRaw": [
+          "string $profile Проверенный профиль.",
+          "ModuleProblem $error Безопасная ошибка общего адаптера."
+        ],
+        "returns": "array Результат без исходных полей/значений исключения.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "in_array",
+          "response"
+        ],
+        "lines": 12,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DatabaseProbe::response",
+        "file": "app/integrations/portal/source-check/DatabaseProbe.php",
+        "line": 102,
+        "endLine": 105,
+        "signature": "function response(string $profile, string $code, string $message, int $exit, array $details = []): array",
+        "purpose": "Контракт результата: array JSON-safe DTO; не пишет в сеть/файлы и не раскрывает реквизиты.",
+        "parametersRaw": [
+          "string $profile Проверенный enum.",
+          "string $code Фиксированный машинный код.",
+          "string $message Заранее заданный безопасный текст.",
+          "int $exit Код завершения.",
+          "array $details Только известные поля/счётчики; null и отсутствие сохраняют свой смысл."
+        ],
+        "returns": "array JSON-safe DTO; не пишет в сеть/файлы и не раскрывает реквизиты.",
+        "throws": [],
+        "tables": [],
+        "calls": [],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "PrivateSettings::read",
+        "file": "app/integrations/portal/source-check/PrivateSettings.php",
+        "line": 16,
+        "endLine": 44,
+        "signature": "function read(string $path, string $documentRoot): array",
+        "purpose": "Контракт результата: array Проверенные settings version=1; null/неизвестные поля отклоняются SourceConfig.",
+        "parametersRaw": [
+          "string $path Абсолютный файл оператора; URL, symlink и публичный файл запрещены.",
+          "string $documentRoot Реальный HTTP-корень ЛК, а не предполагаемый каталог public."
+        ],
+        "returns": "array Проверенные settings version=1; null/неизвестные поля отклоняются SourceConfig.",
+        "throws": [
+          "CheckFailure При неверном формате/правах; значения и путь не включаются в ошибку."
+        ],
+        "tables": [],
+        "calls": [
+          "privateFile",
+          "outsideRoot",
+          "invalid",
+          "lstat",
+          "fopen",
+          "flock",
+          "fstat",
+          "stream_get_contents",
+          "json_decode",
+          "is_array",
+          "array_diff",
+          "array_keys",
+          "candidate",
+          "defaults",
+          "fclose"
+        ],
+        "lines": 29,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "PrivateSettings::privateFile",
+        "file": "app/integrations/portal/source-check/PrivateSettings.php",
+        "line": 51,
+        "endLine": 57,
+        "signature": "function privateFile(string $path): void",
+        "purpose": "Контракт результата: void Проверяет только метаданные; сам файл не выполняется и не читается.",
+        "parametersRaw": [
+          "string $path Явный локальный абсолютный путь к приватному обычному файлу."
+        ],
+        "returns": "void Проверяет только метаданные; сам файл не выполняется и не читается.",
+        "throws": [
+          "CheckFailure При доступе группы/остальных, symlink, URL или размере более 32 КиБ."
+        ],
+        "tables": [],
+        "calls": [
+          "str_starts_with",
+          "str_contains",
+          "is_link",
+          "invalid",
+          "lstat",
+          "is_readable"
+        ],
+        "lines": 7,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "PrivateSettings::invalid",
+        "file": "app/integrations/portal/source-check/PrivateSettings.php",
+        "line": 60,
+        "endLine": 63,
+        "signature": "function invalid(): never",
+        "purpose": "Контракт результата: never Всегда безопасный отказ; не раскрывает содержимое/имя файла и ничего не изменяет.",
+        "parametersRaw": [],
+        "returns": "never Всегда безопасный отказ; не раскрывает содержимое/имя файла и ничего не изменяет.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "CheckFailure"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SchemaCatalog::required",
+        "file": "app/integrations/portal/source-check/SchemaCatalog.php",
+        "line": 13,
+        "endLine": 27,
+        "signature": "function required(string $profile): array",
+        "purpose": "Контракт результата: array<string,array<string,string>> Таблица → обязательное поле → SQL-тип, без строк людей.",
+        "parametersRaw": [
+          "string $profile students или lk; расписание намеренно не имеет схемы."
+        ],
+        "returns": "array<string,array<string,string>> Таблица → обязательное поле → SQL-тип, без строк людей.",
+        "throws": [
+          "CheckFailure Если схема не предоставлена или reference повреждён."
+        ],
+        "tables": [],
+        "calls": [
+          "varchar",
+          "CheckFailure",
+          "dirname",
+          "json_decode",
+          "file_get_contents",
+          "count",
+          "array_sum",
+          "array_map"
+        ],
+        "lines": 15,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SchemaCatalog::normalizeType",
+        "file": "app/integrations/portal/source-check/SchemaCatalog.php",
+        "line": 34,
+        "endLine": 38,
+        "signature": "function normalizeType(string $type): string",
+        "purpose": "Контракт результата: string Нормализованный тип; int display width не меняет совместимость чтения.\nНикаких пользовательских SQL-идентификаторов этот метод не строит.",
+        "parametersRaw": [
+          "string $type SQL-тип из системного каталога/подтверждённого reference."
+        ],
+        "returns": "string Нормализованный тип; int display width не меняет совместимость чтения.\nНикаких пользовательских SQL-идентификаторов этот метод не строит.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "strtolower",
+          "trim",
+          "return",
+          "preg_replace",
+          "b"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SchemaInspector::inspect",
+        "file": "app/integrations/portal/source-check/SchemaInspector.php",
+        "line": 14,
+        "endLine": 31,
+        "signature": "function inspect(\\PDO $pdo, string $profile): array",
+        "purpose": "Контракт результата: array Счётчики, известные optional поля/ограничения; никаких значений записей.",
+        "parametersRaw": [
+          "\\PDO $pdo Отдельное соединение с правами SELECT, без legacy bootstrap.",
+          "string $profile Проверенный enum students/lk."
+        ],
+        "returns": "array Счётчики, известные optional поля/ограничения; никаких значений записей.",
+        "throws": [
+          "CheckFailure При несовместимой схеме. Ошибки PDO преобразует вызывающий probe."
+        ],
+        "tables": [],
+        "calls": [
+          "required",
+          "columns",
+          "array_keys",
+          "differences",
+          "CheckFailure",
+          "array_map",
+          "fn",
+          "query",
+          "implode",
+          "count",
+          "array_sum",
+          "identity"
+        ],
+        "lines": 18,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SchemaInspector::columns",
+        "file": "app/integrations/portal/source-check/SchemaInspector.php",
+        "line": 38,
+        "endLine": 51,
+        "signature": "function columns(\\PDO $pdo, array $tables): array",
+        "purpose": "Контракт результата: array Системные типы полей; не читает строки прикладных таблиц, максимум 5000 записей metadata.",
+        "parametersRaw": [
+          "\\PDO $pdo Проверенное соединение.",
+          "array<string> $tables Только фиксированные имена reference."
+        ],
+        "returns": "array Системные типы полей; не читает строки прикладных таблиц, максимум 5000 записей metadata.",
+        "throws": [
+          "CheckFailure При неожиданном объёме системного каталога."
+        ],
+        "tables": [],
+        "calls": [
+          "implode",
+          "array_fill",
+          "count",
+          "prepare",
+          "DATABASE",
+          "IN",
+          "execute",
+          "fetch",
+          "CheckFailure"
+        ],
+        "lines": 14,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SchemaInspector::differences",
+        "file": "app/integrations/portal/source-check/SchemaInspector.php",
+        "line": 58,
+        "endLine": 76,
+        "signature": "function differences(array $required, array $available): array",
+        "purpose": "Контракт результата: array{array,array,array} Отсутствующие/несовместимые фиксированные имена и предупреждения.\nJSON alias MariaDB допускается только для чтения и явно отражается предупреждением.",
+        "parametersRaw": [
+          "array $required Подтверждённые таблицы/поля/типы.",
+          "array $available Системные метаданные."
+        ],
+        "returns": "array{array,array,array} Отсутствующие/несовместимые фиксированные имена и предупреждения.\nJSON alias MariaDB допускается только для чтения и явно отражается предупреждением.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "normalizeType"
+        ],
+        "lines": 19,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SchemaInspector::identity",
+        "file": "app/integrations/portal/source-check/SchemaInspector.php",
+        "line": 82,
+        "endLine": 87,
+        "signature": "function identity(array $columns): array",
+        "purpose": "Контракт результата: array Наличие альтернативных ID отдельно от неустановленного смысла/связи с личностью ЛК.",
+        "parametersRaw": [
+          "array $columns Поля lkstudent и их типы из metadata, без значений."
+        ],
+        "returns": "array Наличие альтернативных ID отдельно от неустановленного смысла/связи с личностью ЛК.",
+        "throws": [],
+        "tables": [],
+        "calls": [],
+        "lines": 6,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
         "symbol": "EventsGateway::invitations",
         "file": "app/modules/events/Contracts/EventsGateway.php",
         "line": 15,
@@ -42490,7 +44618,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsGateway::invitation",
@@ -42510,7 +44638,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsGateway::respond",
@@ -42532,7 +44660,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "HostContext::viewer",
@@ -42549,7 +44677,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "HostContext::csrfToken",
@@ -42566,7 +44694,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "HostContext::assertCsrf",
@@ -42585,7 +44713,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "HostContext::hasPermission",
@@ -42602,7 +44730,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Renderer::render",
@@ -42622,7 +44750,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceSettings::publicSettings",
@@ -42639,7 +44767,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceSettings::save",
@@ -42658,7 +44786,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceSettings::test",
@@ -42677,7 +44805,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "AdminController::__construct",
@@ -42699,7 +44827,7 @@
           "__construct"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "AdminController::index",
@@ -42722,7 +44850,7 @@
           "settingsPage"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "AdminController::save",
@@ -42747,7 +44875,7 @@
           "success"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "AdminController::test",
@@ -42774,7 +44902,7 @@
           "settingsPage"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "AdminController::settingsPage",
@@ -42798,7 +44926,7 @@
           "random_bytes"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "AdminController::sourceInput",
@@ -42824,7 +44952,7 @@
           "preg_match"
         ],
         "lines": 16,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsController::__construct",
@@ -42846,7 +44974,7 @@
           "__construct"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsController::index",
@@ -42872,7 +45000,7 @@
           "page"
         ],
         "lines": 11,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsController::detail",
@@ -42900,7 +45028,7 @@
           "random_bytes"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsController::respond",
@@ -42930,7 +45058,7 @@
           "rawurlencode"
         ],
         "lines": 11,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::__construct",
@@ -42955,7 +45083,7 @@
           "InvalidArgumentException"
         ],
         "lines": 9,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::execute",
@@ -42982,7 +45110,7 @@
           "ModuleProblem"
         ],
         "lines": 11,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::authorize",
@@ -43010,7 +45138,7 @@
           "csrf"
         ],
         "lines": 11,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::page",
@@ -43033,7 +45161,7 @@
           "render"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::success",
@@ -43055,7 +45183,7 @@
           "redirect"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::routeId",
@@ -43079,7 +45207,7 @@
           "raise"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::failure",
@@ -43103,7 +45231,7 @@
           "html"
         ],
         "lines": 12,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleController::rejectUnknownFields",
@@ -43127,7 +45255,7 @@
           "raise"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModule::__construct",
@@ -43152,7 +45280,7 @@
           "InvalidArgumentException"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModule::routes",
@@ -43170,7 +45298,7 @@
           "strlen"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModule::handle",
@@ -43194,7 +45322,7 @@
           "array_unique"
         ],
         "lines": 15,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModule::match",
@@ -43220,7 +45348,7 @@
           "is_string"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModule::error",
@@ -43248,7 +45376,7 @@
           "array_merge"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleProblem::__construct",
@@ -43270,7 +45398,7 @@
           "__construct"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleProblem::raise",
@@ -43294,7 +45422,7 @@
           "self"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Request::__construct",
@@ -43314,7 +45442,7 @@
         "tables": [],
         "calls": [],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Request::header",
@@ -43335,7 +45463,7 @@
           "count"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Request::wantsJson",
@@ -43353,7 +45481,7 @@
           "header"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Request::csrf",
@@ -43371,7 +45499,7 @@
           "is_string"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Request::operationKey",
@@ -43389,7 +45517,7 @@
           "is_string"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Response::__construct",
@@ -43408,7 +45536,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Response::html",
@@ -43428,7 +45556,7 @@
           "self"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Response::json",
@@ -43451,7 +45579,7 @@
           "self"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "Response::redirect",
@@ -43476,7 +45604,7 @@
           "self"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "CallbackHostContext::__construct",
@@ -43498,7 +45626,7 @@
           "fromCallable"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "CallbackHostContext::viewer",
@@ -43520,7 +45648,7 @@
           "RuntimeException"
         ],
         "lines": 9,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "CallbackHostContext::csrfToken",
@@ -43542,7 +45670,7 @@
           "RuntimeException"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "CallbackHostContext::assertCsrf",
@@ -43564,7 +45692,7 @@
           "raise"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "CallbackHostContext::hasPermission",
@@ -43583,7 +45711,7 @@
           "return"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "PhpRenderer::render",
@@ -43612,7 +45740,7 @@
           "ob_end_clean"
         ],
         "lines": 15,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ExternalSourceSettings::__construct",
@@ -43630,7 +45758,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ExternalSourceSettings::publicSettings",
@@ -43650,7 +45778,7 @@
           "readConfiguration"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ExternalSourceSettings::save",
@@ -43678,7 +45806,7 @@
           "publicView"
         ],
         "lines": 11,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ExternalSourceSettings::test",
@@ -43711,7 +45839,7 @@
           "array_intersect"
         ],
         "lines": 17,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ExternalSourceSettings::readConfiguration",
@@ -43731,7 +45859,7 @@
           "raise"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ExternalSourceSettings::enabledConfiguration",
@@ -43751,7 +45879,7 @@
           "raise"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::__construct",
@@ -43778,7 +45906,7 @@
           "realpath"
         ],
         "lines": 9,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::resolvedParent",
@@ -43803,7 +45931,7 @@
           "implode"
         ],
         "lines": 14,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::read",
@@ -43829,7 +45957,7 @@
           "fclose"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::update",
@@ -43855,7 +45983,7 @@
           "fclose"
         ],
         "lines": 9,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::lock",
@@ -43887,7 +46015,7 @@
           "fclose"
         ],
         "lines": 17,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::readLocked",
@@ -43917,7 +46045,7 @@
           "candidate"
         ],
         "lines": 15,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "FileSettingsStore::writeLocked",
@@ -43947,7 +46075,7 @@
           "unlink"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::defaults",
@@ -43962,7 +46090,7 @@
         "tables": [],
         "calls": [],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::candidate",
@@ -43997,7 +46125,7 @@
           "requireConnection"
         ],
         "lines": 23,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::requireConnection",
@@ -44018,7 +46146,7 @@
           "raise"
         ],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::publicView",
@@ -44038,7 +46166,7 @@
           "array_flip"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::validHost",
@@ -44058,7 +46186,7 @@
           "filter_var"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::text",
@@ -44086,7 +46214,7 @@
           "trim"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::password",
@@ -44114,7 +46242,7 @@
           "return"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConfig::fail",
@@ -44134,7 +46262,7 @@
           "raise"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionFactory::__construct",
@@ -44155,7 +46283,7 @@
           "fromCallable"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionFactory::connect",
@@ -44183,7 +46311,7 @@
           "raise"
         ],
         "lines": 15,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionFactory::assertAllowed",
@@ -44206,7 +46334,7 @@
           "assertAllowed"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionFactory::native",
@@ -44229,7 +46357,7 @@
           "PDO"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionPolicy::__construct",
@@ -44248,7 +46376,7 @@
         "tables": [],
         "calls": [],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionPolicy::assertAllowed",
@@ -44276,7 +46404,7 @@
           "is_readable"
         ],
         "lines": 11,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "SourceConnectionPolicy::pdoOptions",
@@ -44293,7 +46421,7 @@
         "tables": [],
         "calls": [],
         "lines": 8,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "StudentDirectory::__construct",
@@ -44311,7 +46439,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "StudentDirectory::findReference",
@@ -44332,7 +46460,7 @@
           "readOne"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "StudentDirectory::forGroup",
@@ -44364,7 +46492,7 @@
           "fetchAll"
         ],
         "lines": 10,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "StudentDirectory::emailForNotification",
@@ -44387,7 +46515,7 @@
           "filter_var"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "StudentDirectory::reportIdentity",
@@ -44408,7 +46536,7 @@
           "readOne"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "StudentDirectory::readOne",
@@ -44442,7 +46570,7 @@
           "fetch"
         ],
         "lines": 16,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "WorkspaceGateway::__construct",
@@ -44460,7 +46588,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "WorkspaceGateway::invitations",
@@ -44485,7 +46613,7 @@
           "invitationView"
         ],
         "lines": 6,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "WorkspaceGateway::invitation",
@@ -44511,7 +46639,7 @@
           "invitationView"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "WorkspaceGateway::respond",
@@ -44539,7 +46667,7 @@
           "respond"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "WorkspaceGateway::verifiedViewer",
@@ -44573,7 +46701,7 @@
           "array_intersect"
         ],
         "lines": 22,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "WorkspaceGateway::service",
@@ -44594,7 +46722,7 @@
           "fn"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModel::__construct",
@@ -44611,7 +46739,7 @@
         "tables": [],
         "calls": [],
         "lines": 1,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModel::index",
@@ -44632,7 +46760,7 @@
           "invitations"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModel::detail",
@@ -44654,7 +46782,7 @@
           "invitation"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModel::respond",
@@ -44678,7 +46806,7 @@
           "respond"
         ],
         "lines": 4,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "EventsModel::compact",
@@ -44698,7 +46826,7 @@
           "array_fill_keys"
         ],
         "lines": 9,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ModuleFactory::compose",
@@ -44727,7 +46855,7 @@
           "AdminController"
         ],
         "lines": 15,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ViewText::escape",
@@ -44747,7 +46875,7 @@
           "htmlspecialchars"
         ],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ViewText::date",
@@ -44772,7 +46900,7 @@
           "format"
         ],
         "lines": 9,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ViewText::state",
@@ -44791,7 +46919,7 @@
           "is_string"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ViewText::action",
@@ -44808,7 +46936,7 @@
         "tables": [],
         "calls": [],
         "lines": 5,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
       },
       {
         "symbol": "ViewText::url",
@@ -44831,7 +46959,977 @@
           "parse_url"
         ],
         "lines": 7,
-        "scope": "localMvcScaffold"
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "EventsController::__construct",
+        "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+        "line": 24,
+        "endLine": 28,
+        "signature": "function __construct($route)",
+        "purpose": "Принимает точную сигнатуру родного Router, обходя конструктор с автоматическим созданием чужой модели.",
+        "parametersRaw": [
+          "array<string,mixed> $route controller/action и lowercase-захваты родного маршрутизатора."
+        ],
+        "returns": "void Создаёт только настоящий View для собственного partial; сессию/БД/конфиг не открывает.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "View"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "EventsController::dispatchAction",
+        "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+        "line": 35,
+        "endLine": 56,
+        "signature": "function dispatchAction()",
+        "purpose": "Вход родного Router без аргументов; методы/CSRF/личность проверяются собственным мостом.",
+        "parametersRaw": [],
+        "returns": "void Отправляет status/headers/body; успешный HTML оборачивает настоящим View/layout ЛК.\nСеть и доменная БД возможны только после явных callbacks; приватные ошибки браузеру не выводятся.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "kernel",
+          "file_get_contents",
+          "request",
+          "handle",
+          "str_starts_with",
+          "layoutReady",
+          "RuntimeException",
+          "http_response_code",
+          "header",
+          "render",
+          "assets",
+          "failedInput",
+          "unavailable"
+        ],
+        "lines": 22,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "EventsController::unavailable",
+        "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+        "line": 62,
+        "endLine": 74,
+        "signature": "function unavailable(): void",
+        "purpose": "Завершает неподключённый вход безопасным ответом, не вызывая общий layout с отсутствующим профилем.",
+        "parametersRaw": [],
+        "returns": "void HTTP 503 без файловых путей/секретов и без попытки авторизации по session.authorized.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "http_response_code",
+          "header",
+          "stripos"
+        ],
+        "lines": 13,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "EventsController::failedInput",
+        "file": "integrations/portal/svgu/application/controllers/EventsController.php",
+        "line": 81,
+        "endLine": 93,
+        "signature": "function failedInput(ModuleProblem $error): void",
+        "purpose": "Возвращает только безопасную ошибку разбора собственного HTTP-входа.",
+        "parametersRaw": [
+          "ModuleProblem $error 400/413/415 от HttpInput; текст не содержит тело запроса или настройки."
+        ],
+        "returns": "void Не выполняет callbacks/БД; без JSON выводит экранированное сообщение.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "http_response_code",
+          "header",
+          "stripos",
+          "json_encode",
+          "getMessage",
+          "htmlspecialchars"
+        ],
+        "lines": 13,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "BridgeKernel::__construct",
+        "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+        "line": 24,
+        "endLine": 27,
+        "signature": "function __construct(array $config, private readonly ?EventsGateway $gateway = null)",
+        "purpose": "Принимает настройки оператора и необязательный порт только для отдельного синтетического стенда.",
+        "parametersRaw": [
+          "array<string,mixed> $config Серверные настройки; enabled=false закрывает вход.",
+          "?EventsGateway $gateway null требует явную legacy-проекцию users, а не угадывает guid."
+        ],
+        "returns": "void Не выполняет callbacks/SQL/сетевых обращений и не запускает сессию.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "normalize"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "BridgeKernel::handle",
+        "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+        "line": 34,
+        "endLine": 57,
+        "signature": "function handle(string $uri, Request $request): Response",
+        "purpose": "Выполняет только три персональных маршрута; административные пути отсутствуют независимо от роли.",
+        "parametersRaw": [
+          "string $uri REQUEST_URI с необязательной query.",
+          "Request $request Собственный HTTP-вход."
+        ],
+        "returns": "Response HTML-fragment/JSON/303; все ошибки без реквизитов, исключений движка и ПДн.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "path",
+          "personalPath",
+          "failure",
+          "str_ends_with",
+          "Response",
+          "TrustedHost",
+          "SessionCsrf",
+          "viewer",
+          "hasPermission",
+          "raise",
+          "create",
+          "compose",
+          "DisabledSettings",
+          "handle",
+          "getMessage",
+          "error_log",
+          "get_class"
+        ],
+        "lines": 24,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "BridgeKernel::assets",
+        "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+        "line": 60,
+        "endLine": 70,
+        "signature": "function assets(): array",
+        "purpose": "Контракт результата: array<string,string> Только проверенные локальные пути собственных ресурсов; приватный конфиг не передаётся в View.",
+        "parametersRaw": [],
+        "returns": "array<string,string> Только проверенные локальные пути собственных ресурсов; приватный конфиг не передаётся в View.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "is_string",
+          "preg_match",
+          "str_contains",
+          "str_starts_with"
+        ],
+        "lines": 11,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "BridgeKernel::layoutReady",
+        "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+        "line": 77,
+        "endLine": 81,
+        "signature": "function layoutReady(): bool",
+        "purpose": "Просит владельца ЛК подтвердить готовность родного layout до передачи ему успешного HTML.",
+        "parametersRaw": [],
+        "returns": "bool Только явное true callback; null/false/неверный тип оставляют оболочку недоступной.\nНе является авторизацией, не читает/не заполняет session.user и не требуется для JSON/303.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "is_callable",
+          "resolver"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "BridgeKernel::personalPath",
+        "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+        "line": 84,
+        "endLine": 88,
+        "signature": "function personalPath(string $path): bool",
+        "purpose": "Контракт результата: bool Только index/detail/respond, без нативных административных маршрутов.",
+        "parametersRaw": [
+          "string $path URI без query."
+        ],
+        "returns": "bool Только index/detail/respond, без нативных административных маршрутов.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "preg_quote",
+          "return",
+          "preg_match"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "BridgeKernel::failure",
+        "file": "integrations/portal/svgu/bridge/BridgeKernel.php",
+        "line": 95,
+        "endLine": 99,
+        "signature": "function failure(Request $request, int $status, string $code, string $message): Response",
+        "purpose": "Формирует безопасную ошибку, не вызывая общий layout, которому может требоваться готовый профиль.",
+        "parametersRaw": [
+          "Request $request Формат Accept.",
+          "int $status HTTP-код.",
+          "string $code Стабильный код.",
+          "string $message Безопасный текст."
+        ],
+        "returns": "Response Без реквизитов/стека/чужих session-данных.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "wantsJson",
+          "json",
+          "html",
+          "htmlspecialchars"
+        ],
+        "lines": 5,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DisabledSettings::publicSettings",
+        "file": "integrations/portal/svgu/bridge/DisabledSettings.php",
+        "line": 13,
+        "endLine": 16,
+        "signature": "function publicSettings(): array",
+        "purpose": "Контракт результата: array Не возвращает настройки.",
+        "parametersRaw": [],
+        "returns": "array Не возвращает настройки.",
+        "throws": [
+          "ModuleProblem 403, без файловой системы/сети."
+        ],
+        "tables": [],
+        "calls": [
+          "raise"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DisabledSettings::save",
+        "file": "integrations/portal/svgu/bridge/DisabledSettings.php",
+        "line": 19,
+        "endLine": 22,
+        "signature": "function save(array $input): array",
+        "purpose": "Контракт результата: array Не возвращает результат.",
+        "parametersRaw": [
+          "array $input Игнорируется без сохранения."
+        ],
+        "returns": "array Не возвращает результат.",
+        "throws": [
+          "ModuleProblem 403."
+        ],
+        "tables": [],
+        "calls": [
+          "publicSettings"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "DisabledSettings::test",
+        "file": "integrations/portal/svgu/bridge/DisabledSettings.php",
+        "line": 25,
+        "endLine": 28,
+        "signature": "function test(array $input): array",
+        "purpose": "Контракт результата: array Не возвращает результат.",
+        "parametersRaw": [
+          "array $input Игнорируется без сети."
+        ],
+        "returns": "array Не возвращает результат.",
+        "throws": [
+          "ModuleProblem 403."
+        ],
+        "tables": [],
+        "calls": [
+          "publicSettings"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "HttpInput::path",
+        "file": "integrations/portal/svgu/bridge/HttpInput.php",
+        "line": 18,
+        "endLine": 25,
+        "signature": "function path(string $uri): string",
+        "purpose": "Отделяет query, не декодируя закодированные разделители в маршруты.",
+        "parametersRaw": [
+          "string $uri REQUEST_URI, который родной Router сопоставляет целиком."
+        ],
+        "returns": "string Только локальный path без query; admin/config-пути далее не разрешаются.",
+        "throws": [
+          "ModuleProblem 400 при абсолютном/небезопасном URI."
+        ],
+        "tables": [],
+        "calls": [
+          "str_starts_with",
+          "str_contains",
+          "preg_match",
+          "raise",
+          "explode"
+        ],
+        "lines": 8,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "HttpInput::request",
+        "file": "integrations/portal/svgu/bridge/HttpInput.php",
+        "line": 34,
+        "endLine": 44,
+        "signature": "function request(array $server, array $post, string $raw): Request",
+        "purpose": "Переводит PHP HTTP-вход в независимый Request; $_GET не подмешивается к командам.",
+        "parametersRaw": [
+          "array<string,mixed> $server Данные сервера, не аргументы личности.",
+          "array<string,mixed> $post Поля стандартной формы.",
+          "string $raw Тело JSON, максимум 64 КиБ."
+        ],
+        "returns": "Request Метод/Accept/CSRF/Idempotency-Key и собственные поля; route params назначит dispatcher.",
+        "throws": [
+          "ModuleProblem 400/413/415 при испорченном/слишком большом/неподдержанном теле."
+        ],
+        "tables": [],
+        "calls": [
+          "is_string",
+          "strtoupper",
+          "body",
+          "Request"
+        ],
+        "lines": 11,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "HttpInput::body",
+        "file": "integrations/portal/svgu/bridge/HttpInput.php",
+        "line": 51,
+        "endLine": 68,
+        "signature": "function body(string $type, array $post, string $raw): array",
+        "purpose": "Принимает JSON-object или обычную форму; пустое тело не становится личностью.",
+        "parametersRaw": [
+          "string $type Content-Type.",
+          "array $post Разобранные поля формы.",
+          "string $raw Тело."
+        ],
+        "returns": "array<string,mixed> Только поля действия.",
+        "throws": [
+          "ModuleProblem 400/413/415."
+        ],
+        "tables": [],
+        "calls": [
+          "strlen",
+          "serialize",
+          "raise",
+          "strtolower",
+          "trim",
+          "explode",
+          "json_decode",
+          "is_object",
+          "json_last_error"
+        ],
+        "lines": 18,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacyGateway::create",
+        "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+        "line": 24,
+        "endLine": 36,
+        "signature": "function create(array $config, HostContext $host): EventsGateway",
+        "purpose": "Лениво создаёт PDO только после подтверждения личности/прав родным мостом.",
+        "parametersRaw": [
+          "array<string,mixed> $config Проверенный приватный конфиг с projectRoot/appConfigFile/documentRoot.",
+          "HostContext $host Явный адаптер внутреннего users.id; внешний guid автоматически не привязывается."
+        ],
+        "returns": "EventsGateway Прежняя проверенная бизнес-логика с локальной users/user_roles проекцией.",
+        "throws": [
+          "RuntimeException При отсутствии явного серверного POKEMON_CONFIG, коллизии или небезопасном пути.\nОткрывает только БД мероприятий; не выполняет миграций, SMTP/MAX или подключения к вузовским источникам."
+        ],
+        "tables": [],
+        "calls": [
+          "configurationPaths",
+          "assertCompatible",
+          "preserveTimezone",
+          "function",
+          "use",
+          "configuration_validate",
+          "configuration_read",
+          "app_config",
+          "RuntimeException",
+          "database",
+          "WorkspaceGateway"
+        ],
+        "lines": 13,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacyGateway::configurationPaths",
+        "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+        "line": 44,
+        "endLine": 57,
+        "signature": "function configurationPaths(array $config): string",
+        "purpose": "Проверяет явные приватные пути и совпадение серверного окружения, не меняя его из HTTP.",
+        "parametersRaw": [
+          "array<string,mixed> $config Параметры оператора; null не означает fallback."
+        ],
+        "returns": "string Проверенный корень отдельного проекта.",
+        "throws": [
+          "RuntimeException При отсутствии/несовпадении конфигов или HTTP-публичном размещении."
+        ],
+        "tables": [],
+        "calls": [
+          "is_string",
+          "realpath",
+          "documentRoot",
+          "getenv",
+          "is_file",
+          "RuntimeException",
+          "outsideRoot"
+        ],
+        "lines": 14,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacyGateway::assertCompatible",
+        "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+        "line": 64,
+        "endLine": 81,
+        "signature": "function assertCompatible(string $root): void",
+        "purpose": "Не допускает незаметной подмены одноимённых глобальных функций движка прежними helpers.",
+        "parametersRaw": [
+          "string $root Явный корень ПОКЕМОН."
+        ],
+        "returns": "void Только Reflection уже загруженных функций.",
+        "throws": [
+          "RuntimeException При коллизии функции из чужого файла; исходники хоста не изменяются."
+        ],
+        "tables": [],
+        "calls": [
+          "scan",
+          "function_exists",
+          "ReflectionFunction",
+          "getFileName",
+          "is_string",
+          "str_starts_with",
+          "realpath",
+          "RuntimeException",
+          "class_exists",
+          "interface_exists",
+          "trait_exists",
+          "ReflectionClass"
+        ],
+        "lines": 18,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacyGateway::preserveTimezone",
+        "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+        "line": 88,
+        "endLine": 96,
+        "signature": "function preserveTimezone(callable $operation): mixed",
+        "purpose": "Сохраняет часовой пояс хоста вокруг legacy-bootstrap и доменной сборки, включая исключения.",
+        "parametersRaw": [
+          "callable():mixed $operation Серверная операция; браузер callback не задаёт."
+        ],
+        "returns": "mixed Результат операции.",
+        "throws": [
+          "\\Throwable Повторно передаёт исходное исключение после восстановления."
+        ],
+        "tables": [],
+        "calls": [
+          "date_default_timezone_get",
+          "operation",
+          "date_default_timezone_set"
+        ],
+        "lines": 9,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacySymbols::scan",
+        "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+        "line": 17,
+        "endLine": 30,
+        "signature": "function scan(string $directory): array",
+        "purpose": "Проверяет объявления во всём собственном app, учитывая namespace, отступы и методы классов.",
+        "parametersRaw": [
+          "string $directory Проверенный каталог app ПОКЕМОН, не путь из HTTP."
+        ],
+        "returns": "array{functions:list<string>,classes:list<string>} Полные имена без запуска autoload движка.",
+        "throws": [
+          "RuntimeException При недоступном исходнике. Никаких сетевых обращений или изменений файлов."
+        ],
+        "tables": [],
+        "calls": [
+          "RecursiveIteratorIterator",
+          "RecursiveDirectoryIterator",
+          "isFile",
+          "getExtension",
+          "file_get_contents",
+          "getPathname",
+          "RuntimeException",
+          "parse",
+          "token_get_all",
+          "array_push",
+          "array_values",
+          "array_unique"
+        ],
+        "lines": 14,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacySymbols::parse",
+        "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+        "line": 37,
+        "endLine": 76,
+        "signature": "function parse(array $tokens): array",
+        "purpose": "Читает лексемы, а не строки: комментарии, class::class и анонимные функции не становятся объявлениями.",
+        "parametersRaw": [
+          "array $tokens Результат token_get_all только собственного файла."
+        ],
+        "returns": "array{functions:list<string>,classes:list<string>} Объявленные имена с namespace.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "elseif",
+          "end",
+          "array_pop",
+          "is_array",
+          "in_array",
+          "namespaceName",
+          "next",
+          "previous"
+        ],
+        "lines": 40,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacySymbols::namespaceName",
+        "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+        "line": 79,
+        "endLine": 88,
+        "signature": "function namespaceName(array $tokens, int $start): array",
+        "purpose": "Контракт результата: array{string,bool} Namespace с завершающим slash и признак блока.",
+        "parametersRaw": [
+          "array $tokens Лексемы.",
+          "int $start Начало."
+        ],
+        "returns": "array{string,bool} Namespace с завершающим slash и признак блока.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "count",
+          "is_array",
+          "in_array"
+        ],
+        "lines": 10,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacySymbols::next",
+        "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+        "line": 91,
+        "endLine": 100,
+        "signature": "function next(array $tokens, int $index, bool $skipReference = false): array|string|null",
+        "purpose": "Контракт результата: array|string|null Следующая значимая лексема.",
+        "parametersRaw": [
+          "array $tokens Лексемы.",
+          "int $index Индекс.",
+          "bool $skipReference Пропустить & перед именем функции."
+        ],
+        "returns": "array|string|null Следующая значимая лексема.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "count",
+          "is_array",
+          "in_array"
+        ],
+        "lines": 10,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "LegacySymbols::previous",
+        "file": "integrations/portal/svgu/bridge/LegacySymbols.php",
+        "line": 103,
+        "endLine": 111,
+        "signature": "function previous(array $tokens, int $index): array|string|null",
+        "purpose": "Контракт результата: array|string|null Предыдущая значимая лексема.",
+        "parametersRaw": [
+          "array $tokens Лексемы.",
+          "int $index Индекс."
+        ],
+        "returns": "array|string|null Предыдущая значимая лексема.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "is_array",
+          "in_array"
+        ],
+        "lines": 9,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "ModuleConfig::load",
+        "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+        "line": 18,
+        "endLine": 27,
+        "signature": "function load(string $path): array",
+        "purpose": "Загружает доверенную рабочую копию; PHP-конфиг может содержать серверные callbacks.",
+        "parametersRaw": [
+          "string $path Абсолютный путь к приватному файлу, не URL/параметр запроса."
+        ],
+        "returns": "array<string,mixed> Настройки с выключенными по умолчанию правами и источниками.",
+        "throws": [
+          "InvalidArgumentException При неверном пути, типах или размещении внутри documentRoot.\nНе открывает сессию/БД, не регистрирует маршруты и не раскрывает содержимое исключением."
+        ],
+        "tables": [],
+        "calls": [
+          "absoluteFile",
+          "fn",
+          "is_array",
+          "InvalidArgumentException",
+          "normalize",
+          "documentRoot",
+          "outsideRoot"
+        ],
+        "lines": 10,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "ModuleConfig::normalize",
+        "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+        "line": 35,
+        "endLine": 54,
+        "signature": "function normalize(array $value): array",
+        "purpose": "Проверяет серверный массив, сохраняя только явные callbacks; null никогда не даёт доступ.",
+        "parametersRaw": [
+          "array<string,mixed> $value Настройки оператора; отсутствие enabled означает false."
+        ],
+        "returns": "array<string,mixed> Массив с basePath и profiles; null-пути остаются отключёнными.",
+        "throws": [
+          "InvalidArgumentException При неверных типах/префиксе/небезопасном пути."
+        ],
+        "tables": [],
+        "calls": [
+          "is_bool",
+          "is_string",
+          "strlen",
+          "preg_match",
+          "InvalidArgumentException",
+          "is_callable",
+          "isAbsolute",
+          "is_array"
+        ],
+        "lines": 20,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "ModuleConfig::documentRoot",
+        "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+        "line": 62,
+        "endLine": 70,
+        "signature": "function documentRoot(array $config): ?string",
+        "purpose": "Возвращает только явно заданный HTTP-корень, не угадывая каталог public движка.",
+        "parametersRaw": [
+          "array<string,mixed> $config Проверенные настройки; null означает «не задан»."
+        ],
+        "returns": "?string Абсолютный существующий каталог либо null.",
+        "throws": [
+          "InvalidArgumentException При недоступном каталоге."
+        ],
+        "tables": [],
+        "calls": [
+          "is_string",
+          "isAbsolute",
+          "is_dir",
+          "InvalidArgumentException",
+          "realpath"
+        ],
+        "lines": 9,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "ModuleConfig::outsideRoot",
+        "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+        "line": 77,
+        "endLine": 84,
+        "signature": "function outsideRoot(string $path, string $root): void",
+        "purpose": "Отклоняет публичный секретный файл, учитывая символьные ссылки и границу каталога.",
+        "parametersRaw": [
+          "string $path Существующий приватный файл.",
+          "string $root Существующий HTTP-корень."
+        ],
+        "returns": "void Не изменяет файлов.",
+        "throws": [
+          "InvalidArgumentException При публичном/недоступном пути."
+        ],
+        "tables": [],
+        "calls": [
+          "realpath",
+          "str_starts_with",
+          "rtrim",
+          "InvalidArgumentException"
+        ],
+        "lines": 8,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "ModuleConfig::absoluteFile",
+        "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+        "line": 91,
+        "endLine": 96,
+        "signature": "function absoluteFile(string $path): void",
+        "purpose": "Проверяет файл до require; stream-wrapper, относительные пути и NUL запрещены.",
+        "parametersRaw": [
+          "string $path Абсолютный операторский путь."
+        ],
+        "returns": "void Только проверка файловой системы.",
+        "throws": [
+          "InvalidArgumentException При непригодном файле."
+        ],
+        "tables": [],
+        "calls": [
+          "isAbsolute",
+          "is_file",
+          "is_readable",
+          "InvalidArgumentException"
+        ],
+        "lines": 6,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "ModuleConfig::isAbsolute",
+        "file": "integrations/portal/svgu/bridge/ModuleConfig.php",
+        "line": 99,
+        "endLine": 102,
+        "signature": "function isAbsolute(string $path): bool",
+        "purpose": "Контракт результата: bool Явный POSIX-путь без wrapper/NUL; данные HTTP не читаются.",
+        "parametersRaw": [
+          "string $path Кандидат пути."
+        ],
+        "returns": "bool Явный POSIX-путь без wrapper/NUL; данные HTTP не читаются.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "str_starts_with",
+          "str_contains"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "PortalRuntime::installFactory",
+        "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
+        "line": 19,
+        "endLine": 22,
+        "signature": "function installFactory(?callable $factory): void",
+        "purpose": "Устанавливает composition root доверенным кодом загрузки; нужен изолированному тестовому bootstrap.",
+        "parametersRaw": [
+          "?callable():BridgeKernel $factory null возвращает обычный private-config режим."
+        ],
+        "returns": "void HTTP не предоставляет операции установки; сессию/БД не открывает.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "fromCallable"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "PortalRuntime::kernel",
+        "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
+        "line": 29,
+        "endLine": 44,
+        "signature": "function kernel(): BridgeKernel",
+        "purpose": "Создаёт мост из собственного фиксированного config-location.php или явной серверной фабрики.",
+        "parametersRaw": [],
+        "returns": "BridgeKernel Модуль с выключенным по умолчанию доступом и без произвольного выбора файлов.",
+        "throws": [
+          "RuntimeException При отсутствии приватной настройки, PHP 8.5 или защищённого размещения кода."
+        ],
+        "tables": [],
+        "calls": [
+          "return",
+          "RuntimeException",
+          "dirname",
+          "is_string",
+          "load",
+          "realpath",
+          "documentRoot",
+          "is_file",
+          "outsideRoot",
+          "BridgeKernel"
+        ],
+        "lines": 16,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SessionCsrf::token",
+        "file": "integrations/portal/svgu/bridge/SessionCsrf.php",
+        "line": 17,
+        "endLine": 29,
+        "signature": "function token(string $principal): string",
+        "purpose": "Получает случайный токен, обновляя его при смене подтверждённого внутреннего субъекта.",
+        "parametersRaw": [
+          "string $principal Внутренний users.id из доверенного callback, не guid из браузера."
+        ],
+        "returns": "string 64 hex-символа; хранится только в $_SESSION['peopleproject_events'].",
+        "throws": [
+          "ModuleProblem 503 если движок не открыл сессию. Другие session-ключи не изменяет."
+        ],
+        "tables": [],
+        "calls": [
+          "session_status",
+          "raise",
+          "hash",
+          "is_array",
+          "is_string",
+          "preg_match",
+          "bin2hex",
+          "random_bytes"
+        ],
+        "lines": 13,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "SessionCsrf::verify",
+        "file": "integrations/portal/svgu/bridge/SessionCsrf.php",
+        "line": 38,
+        "endLine": 44,
+        "signature": "function verify(string $token, string $principal): void",
+        "purpose": "Проверяет токен без сравнения с данными учётки из запроса.",
+        "parametersRaw": [
+          "string $token Токен скрытого поля/X-CSRF-Token; отсутствие передаётся пустой строкой.",
+          "string $principal Текущий подтверждённый внутренний субъект."
+        ],
+        "returns": "void Неверный/старый токен не допускает доменную команду; принципал может сменить только свой namespace.",
+        "throws": [
+          "ModuleProblem 403 при несовпадении, 503 при отсутствии сессии движка."
+        ],
+        "tables": [],
+        "calls": [
+          "token",
+          "strlen",
+          "hash_equals",
+          "raise"
+        ],
+        "lines": 7,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "TrustedHost::__construct",
+        "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+        "line": 18,
+        "endLine": 18,
+        "signature": "function __construct(private readonly array $config, private readonly SessionCsrf $csrf)",
+        "purpose": "Сохраняет callbacks оператора; null оставляет соответствующую границу закрытой.",
+        "parametersRaw": [
+          "array<string,mixed> $config Проверенный серверный конфиг, не тело запроса.",
+          "SessionCsrf $csrf Изолированное хранилище собственных CSRF-токенов."
+        ],
+        "returns": "void Не вызывает callbacks, не открывает сессию/БД.",
+        "throws": [],
+        "tables": [],
+        "calls": [],
+        "lines": 1,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "TrustedHost::viewer",
+        "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+        "line": 25,
+        "endLine": 39,
+        "signature": "function viewer(): array",
+        "purpose": "Снова вызывает явно установленный владельцем resolver, в том числе под доменной блокировкой.",
+        "parametersRaw": [],
+        "returns": "array{id:string,roles:list<string>,active:bool,directoryEnabled?:bool} Явная локальная проекция.",
+        "throws": [
+          "ModuleProblem 401 при null/неподтверждённом субъекте; внешние guid/email не связывает автоматически."
+        ],
+        "tables": [],
+        "calls": [
+          "is_callable",
+          "resolver",
+          "is_array",
+          "is_string",
+          "preg_match",
+          "array_is_list",
+          "array_key_exists",
+          "raise",
+          "array_intersect_key",
+          "array_flip"
+        ],
+        "lines": 15,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "TrustedHost::csrfToken",
+        "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+        "line": 42,
+        "endLine": 45,
+        "signature": "function csrfToken(): string",
+        "purpose": "Контракт результата: string Собственный CSRF текущего субъекта; меняет только session.peopleproject_events.",
+        "parametersRaw": [],
+        "returns": "string Собственный CSRF текущего субъекта; меняет только session.peopleproject_events.",
+        "throws": [
+          "ModuleProblem Нет доверенной личности/сессии."
+        ],
+        "tables": [],
+        "calls": [
+          "token",
+          "viewer"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "TrustedHost::assertCsrf",
+        "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+        "line": 48,
+        "endLine": 51,
+        "signature": "function assertCsrf(string $token): void",
+        "purpose": "Контракт результата: void Проверяет текущую личность повторно.",
+        "parametersRaw": [
+          "string $token Токен собственной формы."
+        ],
+        "returns": "void Проверяет текущую личность повторно.",
+        "throws": [
+          "ModuleProblem 401/403/503."
+        ],
+        "tables": [],
+        "calls": [
+          "verify",
+          "viewer"
+        ],
+        "lines": 4,
+        "scope": "localMvcAndNativeBridge"
+      },
+      {
+        "symbol": "TrustedHost::hasPermission",
+        "file": "integrations/portal/svgu/bridge/TrustedHost.php",
+        "line": 58,
+        "endLine": 63,
+        "signature": "function hasPermission(string $permission): bool",
+        "purpose": "Разрешает только персональный раздел через точный true callback; административные веб-действия не подключены.",
+        "parametersRaw": [
+          "string $permission events.view; неизвестные/административные разрешения всегда false."
+        ],
+        "returns": "bool Разрешение не зависит от полей формы, имени пользователя или простого auth-флага.",
+        "throws": [],
+        "tables": [],
+        "calls": [
+          "is_callable",
+          "resolver",
+          "viewer"
+        ],
+        "lines": 6,
+        "scope": "localMvcAndNativeBridge"
       }
     ]
   },
@@ -44954,20 +48052,23 @@
     "phpConstraint": "~8.5.0"
   },
   "institutionalStatus": {
-    "asOf": "2026-12-07",
-    "sourceKind": "user_report",
-    "source": "Уточнения пользователя после разговора с Копченко; реальных подключений к вузу не было.",
+    "asOf": "2026-12-09",
+    "sourceKind": "user_report_and_private_source_audit",
+    "source": "Уточнения пользователя и приватный аудит полученного движка/DDL; реальных подключений к вузу не было.",
     "target": "MVC-контроллер раздела существующего ЛК, открываемый как Рейтинг/Портфолио",
     "confirmed": {
       "ssoTechnology": "CAS",
       "requestSystem": "1С:Университет ПРОФ",
       "invitationsOrigin": "отдельный плагин 1С без изменения типовой конфигурации",
       "externalStudentTable": "lkstudent",
-      "studentVisibility": "только персональные приглашения"
+      "studentVisibility": "только персональные приглашения",
+      "hostSourcesReceived": true,
+      "hostTables": 18,
+      "nativeRouterViewVerified": true,
+      "nativeMenu": "hardcoded; owner adds link; existing layout unchanged"
     },
     "unknown": [
-      "Обезличенный движок настоящего ЛК",
-      "Регистрация контроллера/меню/шаблонов и lifecycle",
+      "Доверенный callback личности/полномочий и механизм административных прав",
       "Серверная личность, роли и CSRF движка",
       "Связь host identity, local users.id, lkstudent.id/guid",
       "Версия/релиз и метаданные 1С; форма и пакет приглашений; транспорт/аутентификация/подпись",
@@ -44981,7 +48082,7 @@
       "automaticImports": false
     },
     "boundaries": [
-      "CAS адаптер прежней платформы не включается модулем: используется вход и CSRF движка ЛК.",
+      "CAS адаптер не включается: сессия принадлежит ЛК, собственный CSRF изолирован в peopleproject_events.",
       "Прежний HTTP POST создания заявки не является согласованным приёмником приглашений 1С.",
       "Предложение ID+группа не принято как миграция; текущие users/роли/данные не изменены.",
       "iup.svgu.local.zip - образец MVC ИУП, не настоящий контракт ЛК.",
@@ -44999,6 +48100,11 @@
     "hostIntegrationKnown": false,
     "shellOwnedBy": "host",
     "loginOwnedBy": "host",
+    "nativeBridge": "integrations/portal/svgu",
+    "nativeRouterViewVerified": true,
+    "hostIdentityContractKnown": false,
+    "nativeAdminRoutesEnabled": false,
+    "sourceCheckCli": "scripts/sdo/portal-db-check.php",
     "ports": [
       "HostContext",
       "EventsGateway",

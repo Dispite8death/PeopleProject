@@ -40,12 +40,16 @@ function writeJSON(file, value) {
 }
 
 const catalog = scanSources('public/assets/js', purposes, directories);
+const native = scanSources('integrations/portal/svgu/public',
+  {'mount.js': 'Монтирует только собственный контейнер в полной нативной странице ЛК.'}, directories);
+for (const key of ['modules', 'records', 'allFunctions']) catalog[key].push(...native[key]);
 const audit = createAudit(catalog);
 const result = {
   version: 2,
-  asOf: '2026-12-07',
+  asOf: '2026-12-09',
   mvcEntry: 'public/assets/js/portal-events/index.js',
-  hostEngineKnown: false,
+  hostEngineKnown: true,
+  hostIdentityContractKnown: false,
   profile: 'sdo',
   description: 'Каталог MVC-среза и прежних собственных frontend-модулей и именованных функций с контрактами и прямыми вызовами. Прямой вызов через this или реестр может иметь несколько реализаций; цепочки ниже поясняют маршрутизацию.',
   entry: 'public/assets/js/app.js',

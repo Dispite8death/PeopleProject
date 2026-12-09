@@ -1,0 +1,1109 @@
+{
+  "asOf": "2026-12-09",
+  "source": {
+    "member": "lk.sql",
+    "dumpClientVersion": "8.0.45",
+    "serverVersion": "8.4.10",
+    "originalDumpExecuted": false,
+    "scope": "Только структура; строки, реквизиты и SQL-команды не включены."
+  },
+  "tableCount": 18,
+  "columnCount": 148,
+  "foreignKeyCount": 0,
+  "tables": [
+    {
+      "name": "aspirant_rating_criterion",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "text",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "aspirant_rating_group_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(768)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "cost",
+          "type": "double",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "state",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "aspirant_rating_group",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "aspirant_rating_redaction_id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(768)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "aspirant_rating_redaction",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "title",
+          "type": "varchar(768)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "is_current",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "aspirant_rating_values",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "zachetka",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "aspirant_id",
+          "type": "text",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "criterion_id",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "comment",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "file",
+          "type": "json",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "date_time",
+          "type": "datetime",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "confirmed",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "confirmator_comment",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "confirmator",
+          "type": "varchar(250)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_account_connected",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_account_service_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "connection_timestamp",
+          "type": "datetime",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "auth_data",
+          "type": "varchar(768)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "require_password",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": [
+        {
+          "name": "student_account_service_guid",
+          "columns": [
+            "student_account_service_guid"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "student_account_service",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "external_link",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "api_key",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_application_content",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(64)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "phone",
+          "type": "varchar(30)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_application_group_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "date_start",
+          "type": "date",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "date_end",
+          "type": "date",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "date_comeback",
+          "type": "date",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "creation_timestamp",
+          "type": "datetime",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "sign_timestamp",
+          "type": "datetime",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "sign_hash",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "file_name",
+          "type": "varchar(320)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "download_name",
+          "type": "varchar(320)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "rector_name",
+          "type": "varchar(512)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "rector_post",
+          "type": "varchar(512)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "status",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_application_group",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "basis",
+          "type": "text",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "help",
+          "type": "text",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "name_date_start",
+          "type": "varchar(100)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "name_date_end",
+          "type": "varchar(100)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "name_date_comeback",
+          "type": "varchar(100)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "custom_css",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "custom_js",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "responsible_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_characteristic",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(64)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "phone",
+          "type": "varchar(30)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "recipient",
+          "type": "varchar(768)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "creation_timestamp",
+          "type": "datetime",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "complete_timestamp",
+          "type": "date",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "amount",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "require_file",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "status",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "file_link",
+          "type": "varchar(320)",
+          "nullable": true,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_portfolio",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_0900_ai_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(200)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty",
+          "type": "varchar(300)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(500)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "date_earned",
+          "type": "date",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "date_upload",
+          "type": "date",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "files",
+          "type": "text",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "guid_category",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_portfolio_categories",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_0900_ai_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(200)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(200)",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_reference_content",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(64)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "phone",
+          "type": "varchar(30)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "student_reference_group_guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "creation_timestamp",
+          "type": "datetime",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "complete_timestamp",
+          "type": "datetime",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "require_file",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "file_link",
+          "type": "varchar(512)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "status",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "student_reference_group",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "system_api_keys",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "description",
+          "type": "varchar(320)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "system_cookie_consents",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_0900_ai_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "consent_date",
+          "type": "timestamp",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "ip_addr",
+          "type": "varchar(32)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "user_agent",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "system_feedback",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_0900_ai_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "form_type",
+          "type": "varchar(32)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "feedback_timestamp",
+          "type": "timestamp",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "full_name",
+          "type": "varchar(480)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "faculty_group",
+          "type": "varchar(16)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "phone",
+          "type": "varchar(32)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(64)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "file_path",
+          "type": "varchar(320)",
+          "nullable": true,
+          "autoIncrement": false
+        },
+        {
+          "name": "file_name",
+          "type": "varchar(320)",
+          "nullable": true,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "system_params",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "title",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "value",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    },
+    {
+      "name": "system_responsible_roles",
+      "engine": "InnoDB",
+      "collation": "utf8mb4_general_ci",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": true
+        },
+        {
+          "name": "guid",
+          "type": "varchar(256)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(512)",
+          "nullable": false,
+          "autoIncrement": false
+        },
+        {
+          "name": "deleted",
+          "type": "int",
+          "nullable": false,
+          "autoIncrement": false
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "indexes": []
+    }
+  ]
+}

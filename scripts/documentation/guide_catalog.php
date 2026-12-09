@@ -6,13 +6,14 @@ declare(strict_types=1);
 function guide_source_paths(string $root): array
 {
     $paths = [];
-    foreach (['app', 'API'] as $dir) {
+    foreach (['app', 'API', 'integrations/portal/svgu'] as $dir) {
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/' . $dir));
         foreach ($files as $file) if ($file->isFile() && $file->getExtension() === 'php') $paths[] = $file->getPathname();
     }
     foreach (['public/index.php', 'router.php', 'scripts/sdo/directory.php', 'scripts/email-worker.php',
         'scripts/max-worker.php', 'scripts/migrate.php', 'config/sdo.example.php', 'config/integrations/sdo.example.php',
-        'config/modules/events.example.php'] as $path) {
+        'config/modules/events.example.php', 'config/modules/svgu.example.php',
+        'scripts/sdo/portal-db-check.php'] as $path) {
         if (is_file($root . '/' . $path)) $paths[] = $root . '/' . $path;
     }
     sort($paths, SORT_STRING);

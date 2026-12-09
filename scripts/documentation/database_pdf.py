@@ -15,6 +15,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, 
 from database_content import TABLES, DOMAINS, column_meaning, table_domain
 from database_diagrams import RelationPanel, GREEN, INK
 from database_mvc import mvc_data_pages
+from database_native import native_data_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'docs/sdo/database-schema.json'
@@ -77,7 +78,7 @@ def footer(canvas, doc) -> None:
     canvas.drawString(40, PAGE[1]-24, 'ПОКЕМОН / SDO - карта базы данных')
     canvas.setFont('DejaVu', 7.5)
     canvas.setFillColor(colors.HexColor('#64796e'))
-    canvas.drawString(40, 21, 'Локальная схема приложения; не база университета. Данные строк не выгружались.')
+    canvas.drawString(40, 21, 'Справочник структур данных. Содержимое пользовательских записей не включено.')
     canvas.drawRightString(PAGE[0]-40, 21, str(doc.page))
     canvas.restoreState()
 
@@ -90,11 +91,11 @@ def cover(schema: dict) -> list:
     story = [Spacer(1,32),text('АРХИТЕКТУРА ДАННЫХ / ВЕТКА SDO','label'),text('Карта базы данных','title'),
         text('ПОКЕМОН: локальная подготовка MVC-раздела существующего ЛК студента. Приглашения ожидаются из отдельного плагина «1С:Университет ПРОФ» без изменения типовой конфигурации.'),
         Spacer(1,12),text(f"{len(schema['tables'])} таблицы • {count} полей • {len(schema['relations'])} внешних ключей",'h1'),
-        text('PHP 8.5 / MariaDB / миграции 001-014. Обновлено7 декабря 2026; MVC-заготовка не меняет SQL-схему.'),
+        text('PHP 8.5 / MariaDB / миграции 001-014. Обновлено 9 декабря 2026; нативный мост не меняет SQL-схему.'),
         text('Документ построен по information_schema отдельной локальной БД peopleproject_sdo на 127.0.0.1:13327. Это снимок структуры, а не выгрузка пользовательских записей. Пароли, Bearer-токены и настоящие персональные данные в PDF отсутствуют.'),
         Spacer(1,12),text('Как читать','h2'),
         text('Сначала актуальные границы MVC и справочный внешний lkstudent. Затем существующие домены/карты FK/полный словарь локальной БД. Внешний источник не добавлен в локальные FK и не объявлен копией пользователей.'),
-        text('Настоящий обезличенный движок ещё не получен. Вход, общая сессия и CSRF принадлежат ЛК; самостоятельный CAS-адаптер модулем не включается. Предложение ID+группа остаётся обсуждением, миграция не выполнялась.'),PageBreak(),
+        text('Движок и структура БД ЛК получены и изучены приватно. Его существующие файлы не менялись. Доверенные callbacks личности/прав ещё согласуются; самостоятельный CAS-вход не включается. Предложение ID+группа остаётся обсуждением, миграция не выполнялась.'),PageBreak(),
         text('Существующая самостоятельная схема: контекст','h1'),
         text('Ниже перечислены ранее реализованные механики. Новые границы7 декабря не подтверждают их готовность как контрактов настоящего ЛК/1С. В частности, прежний POST создания заявки нельзя считать договором приёма персональных приглашений.')]
     items = [
@@ -242,6 +243,7 @@ def main() -> None:
     typography()
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
     story = cover(schema) + mvc_data_pages(text, grid, WIDTH, PageBreak, Spacer)
+    story += native_data_pages(text, grid, WIDTH, PageBreak, Spacer)
     story += catalog(schema) + diagrams(schema) + dictionary(schema)
     doc = SimpleDocTemplate(str(OUTPUT),pagesize=PAGE,rightMargin=40,leftMargin=40,topMargin=48,bottomMargin=39,
         title='ПОКЕМОН SDO - полная карта базы данных',author='Проект ПОКЕМОН',pageCompression=1)

@@ -4,21 +4,23 @@ from pathlib import Path
 
 
 def institutional_status():
-    """Возвращает подтверждения 7 декабря отдельно от неподтверждённых параметров движка."""
+    """Отделяет аудит полученного 9 декабря движка от неизвестных производственных контрактов."""
     return {
-        'asOf': '2026-12-07', 'sourceKind': 'user_report',
-        'source': 'Уточнения пользователя после разговора с Копченко; реальных подключений к вузу не было.',
+        'asOf': '2026-12-09', 'sourceKind': 'user_report_and_private_source_audit',
+        'source': 'Уточнения пользователя и приватный аудит полученного движка/DDL; реальных подключений к вузу не было.',
         'target': 'MVC-контроллер раздела существующего ЛК, открываемый как Рейтинг/Портфолио',
         'confirmed': {'ssoTechnology': 'CAS', 'requestSystem': '1С:Университет ПРОФ',
                       'invitationsOrigin': 'отдельный плагин 1С без изменения типовой конфигурации',
-                      'externalStudentTable': 'lkstudent', 'studentVisibility': 'только персональные приглашения'},
-        'unknown': ['Обезличенный движок настоящего ЛК', 'Регистрация контроллера/меню/шаблонов и lifecycle',
+                      'externalStudentTable': 'lkstudent', 'studentVisibility': 'только персональные приглашения',
+                      'hostSourcesReceived': True, 'hostTables': 18, 'nativeRouterViewVerified': True,
+                      'nativeMenu': 'hardcoded; owner adds link; existing layout unchanged'},
+        'unknown': ['Доверенный callback личности/полномочий и механизм административных прав',
                     'Серверная личность, роли и CSRF движка', 'Связь host identity, local users.id, lkstudent.id/guid',
                     'Версия/релиз и метаданные 1С; форма и пакет приглашений; транспорт/аутентификация/подпись',
                     'Сетевой адрес, read-only доступ и политика хранения персональных данных внешней MySQL'],
         'adapterDefaults': {'casEnabled': False, 'onecEnabled': False, 'externalSourceEnabled': False,
                             'externalSourceAllowedHosts': [], 'automaticImports': False},
-        'boundaries': ['CAS адаптер прежней платформы не включается модулем: используется вход и CSRF движка ЛК.',
+        'boundaries': ['CAS адаптер не включается: сессия принадлежит ЛК, собственный CSRF изолирован в peopleproject_events.',
                        'Прежний HTTP POST создания заявки не является согласованным приёмником приглашений 1С.',
                        'Предложение ID+группа не принято как миграция; текущие users/роли/данные не изменены.',
                        'iup.svgu.local.zip - образец MVC ИУП, не настоящий контракт ЛК.',
@@ -34,6 +36,9 @@ def module_metadata():
         'manifest': 'app/modules/events/manifest.php', 'exampleBasePath': '/events',
         'compositionExample': 'examples/portal/compose.php',
         'hostIntegrationKnown': False, 'shellOwnedBy': 'host', 'loginOwnedBy': 'host',
+        'nativeBridge': 'integrations/portal/svgu', 'nativeRouterViewVerified': True,
+        'hostIdentityContractKnown': False, 'nativeAdminRoutesEnabled': False,
+        'sourceCheckCli': 'scripts/sdo/portal-db-check.php',
         'ports': ['HostContext', 'EventsGateway', 'SourceSettings', 'Renderer'],
         'viewerFlags': {'active': 'strict true required', 'directoryEnabled': 'absent=true; present must be true; null rejected'},
         'permissions': ['events.view', 'events.manageSettings'],
@@ -52,7 +57,8 @@ def update_backend_map(root: Path, php: list):
     """Обновляет MVC-символы и точные исходные координаты, сохраняя прежние подробные доменные карты."""
     path = root / 'docs/sdo/backend-map.json'
     existing = json.loads(path.read_text())
-    legacy = [item for item in existing['symbols'] if not item['file'].startswith('app/modules/events/')]
+    prefixes = ('app/modules/events/', 'integrations/portal/svgu/', 'app/integrations/portal/source-check/')
+    legacy = [item for item in existing['symbols'] if not item['file'].startswith(prefixes)]
     lookup = {(item['file'], item['name']): item for item in php}
     for item in legacy:
         source = lookup.get((item['file'], item['symbol'].split('::')[-1]))
@@ -60,15 +66,15 @@ def update_backend_map(root: Path, php: list):
             item.update(line=source['line'], endLine=source['endLine'], signature=source['signature'])
     modules = []
     for item in php:
-        if not item['file'].startswith('app/modules/events/'):
+        if not item['file'].startswith(prefixes):
             continue
         modules.append({'symbol': item['symbol'], 'file': item['file'], 'line': item['line'],
                         'endLine': item['endLine'], 'signature': item['signature'],
                         'purpose': item['summary'], 'parametersRaw': item['params'],
                         'returns': item['returns'], 'throws': item['throws'], 'tables': item['tables'],
-                        'calls': item['calls'], 'lines': item['lines'], 'scope': 'localMvcScaffold'})
-    result = {'version': 2, 'profile': 'sdo', 'asOf': '2026-12-07', 'metadataOnly': True,
-              'description': 'Доменные карты прежней платформы и отдельный локальный MVC-срез; не контракт движка ЛК.',
+                        'calls': item['calls'], 'lines': item['lines'], 'scope': 'localMvcAndNativeBridge'})
+    result = {'version': 3, 'profile': 'sdo', 'asOf': '2026-12-09', 'metadataOnly': True,
+              'description': 'Доменные карты, независимый MVC-срез и нативный мост по полученному движку; доверенная личность требует согласования.',
               'institutionalStatus': institutional_status(), 'mvc': module_metadata(), 'symbols': legacy + modules}
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return result
