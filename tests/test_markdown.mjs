@@ -147,6 +147,50 @@ await test('wrong_fence_kind_does_not_close_code', () => {
   const tree = render('~~~txt\none\n```\nlast\n~~~');
   assert.equal(tags(tree,'code')[0].textContent,'one\n```\nlast\n'); safeTree(tree);
 });
+for (const [index, destination] of [
+  '/home/user/My Project/main.py:12', '/Users/user/My Documents/report.pdf',
+  '/mnt/SSD/Мой проект/app.php:3', '/tmp/result file.txt',
+].entries()) {
+  await test(`local_caption_root_${index+1}`, () => {
+    const tree = render(`[**Подпись файла**](<${destination}>)`);
+    const captions = tree.querySelectorAll('.md-local-file');
+    assert.equal(captions.length,1); assert.equal(captions[0].localName,'span');
+    assert.equal(captions[0].getAttribute('title'),destination);
+    assert.equal(captions[0].textContent,'Подпись файла');
+    assert.equal(tags(captions[0],'strong')[0].textContent,'Подпись файла');
+    assert.equal(captions[0].hasAttribute('href'),false); assert.equal(tags(tree,'a').length,0);
+    safeTree(tree);
+  });
+}
+await test('local_caption_without_angle_wrapper_and_literal_html_label', () => {
+  const tree = render('[<img src=x onerror=1>](/home/user/main.py:12)');
+  assert.equal(tree.querySelectorAll('.md-local-file')[0].textContent,'<img src=x onerror=1>');
+  assert.equal(tags(tree,'a').length,0); safeTree(tree);
+});
+await test('local_caption_rejects_raw_and_encoded_controls_without_anchor', () => {
+  for (const value of ['\n','\r','\t','\u0000','\u007f','\u0085','\u200b','\u2028','\u2029',
+    '%0a','%0d','%09','%00','%7f','%C2%85','%E2%80%8B','%E2%80%A8','%250a','%25250a']) {
+    const tree = render(`[unsafe](</tmp/a${value}b>)`);
+    assert.equal(tree.querySelectorAll('.md-local-file').length,0);
+    assert.equal(tags(tree,'a').length,0); safeTree(tree);
+  }
+});
+await test('local_caption_does_not_capture_regular_relative_links_or_schemes', () => {
+  const tree = render('[docs](/docs/a%20b) [hash](#section) [other](/tmpx/file.txt)');
+  assert.equal(tags(tree,'a').length,3); assert.equal(tree.querySelectorAll('.md-local-file').length,0);
+  safeTree(tree);
+  for (const href of ['file:///home/user/a','javascript:alert(1)','codex://threads/new']) {
+    const rejected = render(`[unsafe](${href})`);
+    assert.equal(rejected.querySelectorAll('.md-local-file').length,0);
+    assert.equal(tags(rejected,'a').length,0); safeTree(rejected);
+  }
+});
+await test('local_caption_syntax_inside_code_remains_code', () => {
+  const source = '[label](</tmp/path with spaces.txt>)';
+  const tree = render('`' + source + '`');
+  assert.equal(tags(tree,'code')[0].textContent,source);
+  assert.equal(tree.querySelectorAll('.md-local-file').length,0); safeTree(tree);
+});
 
 const unsafe = [
   'javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,<svg/onload=1>',

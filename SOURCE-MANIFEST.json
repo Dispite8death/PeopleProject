@@ -201,7 +201,7 @@
   },
   {
     "path": "tests/test_markdown.mjs",
-    "sha256": "aba797781db3f4304e44b2d050e72a9fe6b86cb62e6ef555bb2f2241e57d4a08"
+    "sha256": "48d2bf26e46d8d15092991d44e3d898a2006f02b3820380a4a0f46f49936df3e"
   },
   {
     "path": "tests/test_service.py",
@@ -257,7 +257,7 @@
   },
   {
     "path": "web/markdown-inline.js",
-    "sha256": "02c35eef5013e6dc432cc2473bed94f13ddfcf6fc4cfbdbd8c636c2b33bd476f"
+    "sha256": "ffa41bd1493c649baabc20126d2dababf6dfd1b95f1bd527f5ca639751a14c9a"
   },
   {
     "path": "web/markdown-widgets.js",

@@ -68,6 +68,22 @@ function linkAttributes(target,href) {
 }
 
 /**
+ * Узнаёт только абсолютный локальный путь для инертной подписи, не для доступа к файлу.
+ * @param {string} value Путь /home/, /Users/, /mnt/ или /tmp/, включая пробелы; до4096 символов.
+ * @returns {boolean} true означает только span/title. Сырые и percent-encoded управляющие знаки отклоняются.
+ */
+function localDestination(value) {
+  if (typeof value !== 'string' || value.length > 4096 || !/^\/(?:home|Users|mnt|tmp)\//.test(value)) return false;
+  let decoded = value;
+  for (let round = 0; round < 3; round++) {
+    if (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(decoded)) return false;
+    try { const next = decodeURIComponent(decoded); if (next === decoded) break; decoded = next; }
+    catch { break; }
+  }
+  return !/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(decoded);
+}
+
+/**
  * Считывает обычную Markdown-ссылку или изображение без загрузки ресурса.
  * @returns {object|null} Публичные label/href/end; вложенные скобки адреса ограничены четырьмя уровнями.
  */
@@ -155,10 +171,14 @@ function codeToken(source,index,budget) {
 /** @returns {object|null} Ссылка или ссылка-подпись изображения; img никогда не создаётся. */
 function linkToken(source,index,budget,depth) {
   const token = readLink(source,index,budget);
-  if (!token || !safeHref(token.href)) return null;
-  const anchor = element('a',budget);
+  if (!token) return null;
+  const local = localDestination(token.href);
+  if (/^\/(?:home|Users|mnt|tmp)\//.test(token.href) && !local) return null;
+  if (!local && !safeHref(token.href)) return null;
+  const anchor = element(local ? 'span' : 'a',budget);
   if (!anchor) return null;
-  linkAttributes(anchor,token.href);
+  if (local) { anchor.className = 'md-local-file'; anchor.setAttribute('title',token.href); }
+  else linkAttributes(anchor,token.href);
   if (token.image) anchor.textContent = 'Изображение: ' + (token.label || token.href);
   else appendInline(anchor,token.label,budget,depth + 1);
   return {node:anchor,end:token.end};
