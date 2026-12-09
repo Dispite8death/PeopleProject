@@ -11,6 +11,7 @@ $actions = array_values(array_intersect($invitation['allowedActions'] ?? [], ['a
   <p class="pp-events__notice" data-events-status role="status" <?= empty($data['message']) ? 'hidden' : '' ?>><?= $e($data['message'] ?? '') ?></p>
   <p class="pp-events__description"><?= $e($request['description'] ?? '') ?></p>
   <dl class="pp-events__facts">
+    <div><dt>Организатор</dt><dd><?= $e($request['authorName'] ?? '') ?: 'Не указан' ?></dd></div>
     <div><dt>Начало</dt><dd><?= $e(ViewText::date($request['startsAt'] ?? null, $data['timezone'] ?? 'Asia/Magadan')) ?></dd></div>
     <div><dt>Окончание</dt><dd><?= $e(ViewText::date($request['endsAt'] ?? null, $data['timezone'] ?? 'Asia/Magadan')) ?></dd></div>
     <div><dt>Место</dt><dd><?= $e($request['location'] ?? '') ?: 'Не указано' ?></dd></div>

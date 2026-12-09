@@ -84,7 +84,7 @@ function changeRequestLifecycle(WorkspaceService $service, string $id, string $a
 }
 
 /**
- * Находит участников и текущих ответственных групп события без включения чужих ответов в сообщение.
+ * Находит участников; для прежнего approval-процесса также текущих ответственных групп.
  *
  * Читает: group_approvals, invitations, study_groups.
  *
@@ -95,7 +95,10 @@ function changeRequestLifecycle(WorkspaceService $service, string $id, string $a
  */
 function request_notification_recipients(WorkspaceService $service, string $id): array
 {
-    $recipients = rows($service->db, 'SELECT user_id AS recipient_id FROM invitations WHERE request_id = ? UNION SELECT COALESCE(g.curator_id, g.leader_id) AS recipient_id FROM group_approvals a JOIN study_groups g ON g.id = a.group_id WHERE a.request_id = ?', [$id, $id]);
+    $recipients = rows($service->db, "SELECT user_id AS recipient_id FROM invitations WHERE request_id = ?
+        UNION SELECT COALESCE(g.curator_id, g.leader_id) AS recipient_id FROM group_approvals a
+        JOIN study_groups g ON g.id = a.group_id JOIN requests r ON r.id=a.request_id
+        WHERE a.request_id = ? AND r.workflow <> 'direct'", [$id, $id]);
     return array_values(array_filter(array_column($recipients, 'recipient_id'), static fn($value) => $value !== null));
 }
 

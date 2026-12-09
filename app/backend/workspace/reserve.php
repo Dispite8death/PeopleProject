@@ -95,7 +95,7 @@ trait WorkspaceReserve
                 continue;
             }
             if ($request['audience'] === 'free') {
-                $calendar = schedule_student_availability($this->db, $item['user_id'], $request['starts_at'], $request['ends_at']);
+                $calendar = schedule_student_availability($this->db, $item['user_id'], $request['starts_at'], $request['ends_at'], ($request['workflow'] ?? 'approval') !== 'direct');
                 // Временно неизвестное расписание при редактировании не лишает студента позиции в резерве.
                 if ($calendar['status'] !== 'free') continue;
             }

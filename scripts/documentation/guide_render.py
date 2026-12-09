@@ -78,7 +78,7 @@ class GuideDocument(BaseDocTemplate):
     """Добавляет закладки, содержательное оглавление и сквозные номера страниц."""
     def __init__(self, path, sty):
         super().__init__(str(path), pagesize=A4, leftMargin=47, rightMargin=47, topMargin=47, bottomMargin=43,
-                         title='ПОКЕМОН - руководство разработчика, ветка sdo', author='Проект ПОКЕМОН')
+                         title='ПОКЕМОН - руководство разработчика, ветка sdo', author='Агент Codex')
         self.sty = sty
         frame = Frame(self.leftMargin, self.bottomMargin, WIDTH, self.height, id='main', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
         self.addPageTemplates(PageTemplate(id='pages', frames=frame, onPage=self.page_chrome))
@@ -88,6 +88,7 @@ class GuideDocument(BaseDocTemplate):
         canvas.saveState()
         canvas.setFillColor(MUTED); canvas.setFont('Body', 7.3)
         canvas.drawString(47, A4[1] - 26, 'ПОКЕМОН / SDO / РУКОВОДСТВО РАЗРАБОТЧИКА')
+        canvas.drawString(47, 23, 'Текст подготовлен агентом Codex')
         canvas.drawRightString(A4[0] - 47, 23, str(doc.page))
         canvas.restoreState()
 

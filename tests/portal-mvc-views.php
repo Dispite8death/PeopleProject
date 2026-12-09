@@ -21,13 +21,14 @@ $attack = '"><img src=x onerror=alert(1)><script>bad()</script>';
 $common = ['basePath' => '/module/events', 'csrfToken' => 'test-csrf', 'links' => ['index' => '/module/events']];
 $invitation = ['id' => 'inv-one', 'requestId' => 'event-one', 'state' => 'full', 'response' => 'pending',
     'reservationPosition' => null, 'allowedActions' => ['reserve', 'decline'], 'detailUrl' => '/module/events/requests/event-one',
-    'request' => ['id' => 'event-one', 'title' => $attack, 'description' => $attack, 'location' => $attack,
+    'request' => ['id' => 'event-one', 'title' => $attack, 'description' => $attack, 'location' => $attack, 'authorName' => $attack,
         'startsAt' => '2026-12-11T23:00:00Z', 'endsAt' => '2026-12-12T01:00:00Z', 'participantCount' => 2, 'reservedCount' => 1, 'limit' => 2]];
 
 $list = $renderer->render('list', $common + ['invitations' => [$invitation]]);
 view_check(!str_contains($list, '<img') && !str_contains($list, '<script'), 'List interprets no user HTML');
 view_check(str_contains($list, '&lt;img') && str_contains($list, '&quot;'), 'List encodes markup and attribute quotes');
 view_check(str_contains($list, '/module/events/requests/event-one'), 'List uses injected detail URL');
+view_check(str_contains($list, 'Организатор') && str_contains($list, '&lt;script&gt;bad()'), 'Author display name is text, not executable markup');
 view_check(!preg_match('~<html|<head|<body|id="app"|id="modal"|Выход|Создать заявку~i', $list), 'Partial contains no own shell/login/editor');
 view_check(str_contains($list, '12.12.2026 10:00'), 'Date is displayed in configured university timezone');
 view_check(str_contains($renderer->render('list', $common + ['invitations' => []]), 'Приглашений пока нет'), 'Empty list has explicit meaning');
@@ -38,6 +39,7 @@ view_check(str_contains($detail, 'name="operationKey" value="test-operation-one"
 view_check(str_contains($detail, 'value="reserve"') && !str_contains($detail, 'value="accept"'), 'Only current server actions are displayed');
 view_check(str_contains($detail, 'Основные места заняты') && str_contains($detail, 'повторно записаться'), 'Reserve and final-decline warnings appear before action');
 view_check(!str_contains($detail, '<script') && !str_contains($detail, '<img'), 'Detail also escapes event data');
+view_check(str_contains($detail, 'Организатор') && str_contains($detail, '&lt;script&gt;bad()'), 'Detail escapes the permitted author name too');
 $invitation['allowedActions'] = [];
 view_check(!str_contains($renderer->render('detail', $common + ['invitation' => $invitation]), '<form'), 'Historical invitation cannot invent participation commands');
 

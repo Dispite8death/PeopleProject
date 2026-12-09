@@ -16,6 +16,17 @@ return [
     'trustedIdentityResolver' => null, // callable():array{id:string,roles:list<string>,active:bool}; null запрещает вход.
     'permissionResolver' => null, // callable(string,array):bool; null запрещает доступ, браузер не задаёт права.
     'layoutReadyResolver' => null, // callable():bool; владелец подтверждает готовность родного layout, это НЕ авторизация.
+    'onecService' => [
+        'enabled' => false, // Независимый service-вход; token/source/groupProvider/provisionPolicy из приватного appConfigFile.integrations.onec.
+    ],
+    'sourceGroups' => [ // Только CLI source-groups.php, без веб-администрирования внешней БД.
+        'enabled' => false, // Явное разрешение читать полный список меток lkstudent.group.
+        'groupProvider' => null, // Постоянный ID каталога, отдельно от source личности 1С; совпадает с appConfigFile.integrations.onec.groupProvider.
+        'maxGroups' => 2000, // Limit+1 прерывает весь список; частичный импорт запрещён, максимум 5000.
+        'maxStudents' => 10000, // Полный выбранный состав, максимум 50000; без телефонов/образования.
+        'allowApply' => false, // Только после preview/hash: собственная БД под command_mutex, внешний источник никогда не пишется.
+        'allowRoster' => false, // Отдельное разрешение читать ПДн id/zachetka/ФИО/email выбранных групп.
+    ],
     'assets' => [
         'style' => '/assets/css/portal-events.css', // Только собственные scoped-стили модуля.
         'script' => '/modules/peopleproject-events/public/mount.js', // Собственное улучшение форм, не lifecycle движка.

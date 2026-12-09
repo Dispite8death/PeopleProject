@@ -18,13 +18,15 @@
       "hostSourcesReceived": true,
       "hostTables": 18,
       "nativeRouterViewVerified": true,
+      "studentMappingKey": "lkstudent.zachetka, только из подтверждённого контекста ЛК",
+      "newRequestWorkflow": "direct; без старост/кураторов",
+      "teacherContract": "POST /events/service/onec/v1; source+UUID+FullName",
       "nativeMenu": "hardcoded; owner adds link; existing layout unchanged"
     },
     "unknown": [
       "Доверенный callback личности/полномочий и механизм административных прав",
-      "Серверная личность, роли и CSRF движка",
-      "Связь host identity, local users.id, lkstudent.id/guid",
-      "Версия/релиз и метаданные 1С; форма и пакет приглашений; транспорт/аутентификация/подпись",
+      "Серверная личность и права движка; безопасный источник подтверждённого номера",
+      "Версия/релиз 1С и проверка обработок в Windows ПРОФ; схема внешнего расписания",
       "Сетевой адрес, read-only доступ и политика хранения персональных данных внешней MySQL"
     ],
     "adapterDefaults": {
@@ -36,8 +38,8 @@
     },
     "boundaries": [
       "CAS адаптер не включается: сессия принадлежит ЛК, собственный CSRF изолирован в peopleproject_events.",
-      "Прежний HTTP POST создания заявки не является согласованным приёмником приглашений 1С.",
-      "Предложение ID+группа не принято как миграция; текущие users/роли/данные не изменены.",
+      "Новый teacherAPI отделён от прежнего unversioned POST; все адаптеры default-disabled.",
+      "018 хранит минимальную локальную проекцию; телефон/образовательные поля не импортируются.",
       "iup.svgu.local.zip - образец MVC ИУП, не настоящий контракт ЛК.",
       "tests/portal/serve.php - локальный синтетический стенд, не API или движок университета."
     ]
@@ -50,7 +52,7 @@
     "manifest": "app/modules/events/manifest.php",
     "exampleBasePath": "/events",
     "compositionExample": "examples/portal/compose.php",
-    "hostIntegrationKnown": false,
+    "hostIntegrationKnown": true,
     "shellOwnedBy": "host",
     "loginOwnedBy": "host",
     "nativeBridge": "integrations/portal/svgu",
@@ -97,9 +99,16 @@
       "CA file",
       "settings file path"
     ],
-    "schemaChanged": false,
+    "schemaChanged": true,
+    "newMigrations": [
+      "015",
+      "016",
+      "017",
+      "018"
+    ],
     "externalReferenceDdl": "docs/sdo/reference/lkstudent.schema.sql",
     "personalDataCopied": false,
+    "minimalProjectionImplemented": true,
     "legacyBridge": "WorkspaceGateway -> WorkspaceService; явная локальная users/user_roles проекция",
     "browser": {
       "entry": "public/assets/js/portal-events/index.js",
@@ -251,7 +260,7 @@
       ],
       "lines": 22,
       "line": 42,
-      "endLine": 63,
+      "endLine": 66,
       "signature": "function account_access_issue(PDO $db, string $userId, array $input): array"
     },
     {
@@ -285,8 +294,8 @@
         "problem"
       ],
       "lines": 8,
-      "line": 74,
-      "endLine": 81,
+      "line": 77,
+      "endLine": 84,
       "signature": "function account_access_password_field(#[SensitiveParameter] array $input): string"
     },
     {
@@ -308,8 +317,8 @@
         "problem"
       ],
       "lines": 6,
-      "line": 91,
-      "endLine": 96,
+      "line": 94,
+      "endLine": 99,
       "signature": "function account_access_invalid(): never"
     },
     {
@@ -356,8 +365,8 @@
         "row"
       ],
       "lines": 23,
-      "line": 108,
-      "endLine": 130,
+      "line": 111,
+      "endLine": 133,
       "signature": "function account_access_reserve_attempt(PDO $db): array"
     },
     {
@@ -425,8 +434,8 @@
         "row"
       ],
       "lines": 31,
-      "line": 142,
-      "endLine": 172,
+      "line": 145,
+      "endLine": 175,
       "signature": "function account_access_redeem(PDO $db, #[SensitiveParameter] array $input): array"
     },
     {
@@ -1538,8 +1547,8 @@
         "email_notification_current"
       ],
       "lines": 9,
-      "line": 15,
-      "endLine": 23,
+      "line": 17,
+      "endLine": 26,
       "signature": "function email_admin_current_reason(PDO $db, array $item): ?string"
     },
     {
@@ -1586,8 +1595,8 @@
         "row"
       ],
       "lines": 12,
-      "line": 35,
-      "endLine": 46,
+      "line": 38,
+      "endLine": 49,
       "signature": "function email_admin_retry_reason(PDO $db, array $item): ?string"
     },
     {
@@ -2397,8 +2406,8 @@
       ],
       "projectCalls": [],
       "lines": 9,
-      "line": 15,
-      "endLine": 23,
+      "line": 17,
+      "endLine": 25,
       "signature": "function email_quota_policy(?array $settings = null): array"
     },
     {
@@ -2429,8 +2438,8 @@
       ],
       "projectCalls": [],
       "lines": 6,
-      "line": 33,
-      "endLine": 38,
+      "line": 35,
+      "endLine": 40,
       "signature": "function email_quota_account_key(array $settings): string"
     },
     {
@@ -2460,8 +2469,8 @@
       ],
       "projectCalls": [],
       "lines": 6,
-      "line": 48,
-      "endLine": 53,
+      "line": 50,
+      "endLine": 55,
       "signature": "function email_quota_iso(?string $value): ?string"
     },
     {
@@ -2507,8 +2516,8 @@
         "row"
       ],
       "lines": 6,
-      "line": 66,
-      "endLine": 71,
+      "line": 68,
+      "endLine": 73,
       "signature": "function email_quota_lock_account(PDO $db, string $accountKey): void"
     },
     {
@@ -2564,8 +2573,8 @@
         "row"
       ],
       "lines": 33,
-      "line": 83,
-      "endLine": 115,
+      "line": 86,
+      "endLine": 118,
       "signature": "function email_quota_status(PDO $db, ?array $settings = null): array"
     },
     {
@@ -2632,8 +2641,8 @@
         "row"
       ],
       "lines": 15,
-      "line": 131,
-      "endLine": 145,
+      "line": 135,
+      "endLine": 150,
       "signature": "function email_quota_reserve(PDO $db, array $settings, string $outboxId, int $attempt): ?string"
     },
     {
@@ -2681,8 +2690,8 @@
         "execute_sql"
       ],
       "lines": 8,
-      "line": 160,
-      "endLine": 167,
+      "line": 165,
+      "endLine": 172,
       "signature": "function email_quota_finish(PDO $db, string $id, string $state): void"
     },
     {
@@ -2720,8 +2729,8 @@
         "execute_sql"
       ],
       "lines": 8,
-      "line": 179,
-      "endLine": 186,
+      "line": 184,
+      "endLine": 191,
       "signature": "function email_quota_recover(PDO $db): void"
     },
     {
@@ -2799,8 +2808,8 @@
         "new_id"
       ],
       "lines": 25,
-      "line": 202,
-      "endLine": 226,
+      "line": 207,
+      "endLine": 231,
       "signature": "function email_quota_record_external(PDO $db, array $settings, string $externalKey, string $sentAtUtc, string $state = 'accepted'): array"
     },
     {
@@ -3224,7 +3233,7 @@
       ],
       "lines": 5,
       "line": 96,
-      "endLine": 100,
+      "endLine": 103,
       "signature": "function request_notification_recipients(WorkspaceService $service, string $id): array"
     },
     {
@@ -3269,8 +3278,8 @@
         "request_notification_recipients"
       ],
       "lines": 7,
-      "line": 112,
-      "endLine": 118,
+      "line": 115,
+      "endLine": 121,
       "signature": "function request_update_notifications(WorkspaceService $service, array $request, bool $plansChanged): void"
     },
     {
@@ -4563,8 +4572,8 @@
         "__construct"
       ],
       "lines": 5,
-      "line": 82,
-      "endLine": 82,
+      "line": 92,
+      "endLine": 92,
       "signature": "function __construct(private readonly array $settings)"
     },
     {
@@ -4635,8 +4644,8 @@
       "calls": [],
       "projectCalls": [],
       "lines": 1,
-      "line": 82,
-      "endLine": 82,
+      "line": 92,
+      "endLine": 92,
       "signature": "function __construct(private readonly array $settings)"
     },
     {
@@ -4701,8 +4710,8 @@
       ],
       "projectCalls": [],
       "lines": 49,
-      "line": 97,
-      "endLine": 145,
+      "line": 107,
+      "endLine": 155,
       "signature": "function request(string $method, string $path, array $query = [], ?array $body = null, int $timeout = 40): array"
     },
     {
@@ -5293,7 +5302,7 @@
       ],
       "lines": 24,
       "line": 32,
-      "endLine": 55,
+      "endLine": 56,
       "signature": "function max_link_from_code(PDO $db, string $sender, string $code): string"
     },
     {
@@ -6854,8 +6863,8 @@
         "row"
       ],
       "lines": 21,
-      "line": 24,
-      "endLine": 44,
+      "line": 25,
+      "endLine": 48,
       "signature": "function notify_user(PDO $db, string $userId, ?string $requestId, string $title, string $text, string $eventKey, ?array $actionContext = null, bool $external = true): void"
     },
     {
@@ -6904,8 +6913,8 @@
         "rows"
       ],
       "lines": 14,
-      "line": 56,
-      "endLine": 69,
+      "line": 60,
+      "endLine": 73,
       "signature": "function notification_resume_unseen_full(PDO $db, array $request): void"
     },
     {
@@ -6948,8 +6957,8 @@
         "row"
       ],
       "lines": 13,
-      "line": 81,
-      "endLine": 93,
+      "line": 85,
+      "endLine": 97,
       "signature": "function notify_request_full(PDO $db, array $request): void"
     },
     {
@@ -6989,8 +6998,8 @@
         "rows"
       ],
       "lines": 7,
-      "line": 105,
-      "endLine": 111,
+      "line": 109,
+      "endLine": 115,
       "signature": "function notification_views(PDO $db, string $userId): array"
     },
     {
@@ -7660,9 +7669,9 @@
         "schedule_settings"
       ],
       "lines": 10,
-      "line": 18,
-      "endLine": 27,
-      "signature": "function schedule_availability(PDO $db, string $groupId, string $startsAt, string $endsAt): array"
+      "line": 19,
+      "endLine": 28,
+      "signature": "function schedule_availability(PDO $db, string $groupId, string $startsAt, string $endsAt, bool $requireActive = true): array"
     },
     {
       "symbol": "schedule_student_availability",
@@ -7712,9 +7721,9 @@
         "schedule_availability"
       ],
       "lines": 6,
-      "line": 41,
-      "endLine": 46,
-      "signature": "function schedule_student_availability(PDO $db, string $userId, string $startsAt, string $endsAt): array"
+      "line": 43,
+      "endLine": 48,
+      "signature": "function schedule_student_availability(PDO $db, string $userId, string $startsAt, string $endsAt, bool $requireActive = true): array"
     },
     {
       "symbol": "schedule_unknown_result",
@@ -7738,8 +7747,8 @@
       "calls": [],
       "projectCalls": [],
       "lines": 4,
-      "line": 56,
-      "endLine": 59,
+      "line": 58,
+      "endLine": 61,
       "signature": "function schedule_unknown_result(string $reason): array"
     },
     {
@@ -7782,8 +7791,8 @@
       ],
       "projectCalls": [],
       "lines": 17,
-      "line": 71,
-      "endLine": 87,
+      "line": 73,
+      "endLine": 89,
       "signature": "function schedule_evaluation_interval(string $timezone, string $startsAt, string $endsAt): ?array"
     },
     {
@@ -7832,8 +7841,8 @@
       "calls": [],
       "projectCalls": [],
       "lines": 24,
-      "line": 101,
-      "endLine": 124,
+      "line": 103,
+      "endLine": 126,
       "signature": "function schedule_evaluation_day(?array $day, array $dated, array $bells, string $type, string $date): array"
     },
     {
@@ -10523,8 +10532,8 @@
       "calls": [],
       "projectCalls": [],
       "lines": 1,
-      "line": 46,
-      "endLine": 49,
+      "line": 50,
+      "endLine": 53,
       "signature": "function __construct(public readonly PDO $db, public array $viewer, ?callable $identityResolver = null)"
     },
     {
@@ -11107,7 +11116,7 @@
       ],
       "lines": 34,
       "line": 18,
-      "endLine": 51,
+      "endLine": 41,
       "signature": "function decide(string $id, array $input): array"
     },
     {
@@ -12083,6 +12092,2475 @@
       "signature": "function detail(string $id): array"
     },
     {
+      "symbol": "onec_authenticate",
+      "file": "app/integrations/onec/auth.php",
+      "line": 11,
+      "endLine": 26,
+      "signature": "function onec_authenticate(): array",
+      "purpose": "Проверяет сервис 1С по TLS и Bearer без использования браузерной сессии.",
+      "parametersRaw": [],
+      "returns": "array<string,mixed> Настройки утверждённого источника 1С.",
+      "throws": [
+        "ApiProblem 503 при выключенном адаптере, 403 при неверном секрете/транспорте.\nСекрет аутентифицирует сервер 1С; личность преподавателя обязан проверить сервер 1С."
+      ],
+      "tables": [],
+      "calls": [
+        "integration_settings",
+        "is_string",
+        "strlen",
+        "problem",
+        "in_array",
+        "hash_equals"
+      ],
+      "lines": 16,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_validate",
+      "file": "app/integrations/onec/auth.php",
+      "line": 34,
+      "endLine": 45,
+      "signature": "function onec_validate(array $input): array",
+      "purpose": "Проверяет поле оболочки команды, не подменяя проверки самой заявки.",
+      "parametersRaw": [
+        "array<string,mixed> $input schemaVersion/externalId/instructorExternalId/request."
+      ],
+      "returns": "array<string,mixed> Исходная команда с проверенной оболочкой.",
+      "throws": [
+        "ApiProblem 422 при другой версии, неизвестных полях или неправильном request."
+      ],
+      "tables": [],
+      "calls": [
+        "reject_unknown_fields",
+        "problem",
+        "integration_id",
+        "is_array",
+        "array_is_list"
+      ],
+      "lines": 12,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_author",
+      "file": "app/integrations/onec/mapping.php",
+      "line": 14,
+      "endLine": 22,
+      "signature": "function onec_author(PDO $db, array $settings, string $externalId): array",
+      "purpose": "Ищет автора по утверждённой привязке. Почта и переданный локальный authorId не используются.",
+      "parametersRaw": [
+        "PDO $db БД приложения в транзакции команды.",
+        "array<string,mixed> $settings authorProvider из конфига, не из HTTP тела.",
+        "string $externalId Внешний ID преподавателя, подтверждённый сервером 1С."
+      ],
+      "returns": "array<string,mixed> Локальное представление пользователя для WorkspaceService.",
+      "throws": [
+        "ApiProblem 422 при отсутствии привязки/отключении; 403 при отсутствии роли teacher."
+      ],
+      "tables": [
+        "directory_users",
+        "users"
+      ],
+      "calls": [
+        "integration_id",
+        "row",
+        "problem",
+        "user_view",
+        "in_array"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_request_input",
+      "file": "app/integrations/onec/mapping.php",
+      "line": 32,
+      "endLine": 47,
+      "signature": "function onec_request_input(PDO $db, array $settings, array $request): array",
+      "purpose": "Переводит внешние группы 1С во внутренние ID; окончательная доступность проверяется create().",
+      "parametersRaw": [
+        "PDO $db БД приложения.",
+        "array<string,mixed> $settings Фиксированный authorProvider - источник групп.",
+        "array<string,mixed> $request Поля заявки и необязательный groupExternalIds."
+      ],
+      "returns": "array<string,mixed> Вход WorkspaceService::create без внешних идентификаторов.",
+      "throws": [
+        "ApiProblem 422 при неверном списке или неизвестной группе."
+      ],
+      "tables": [
+        "directory_groups"
+      ],
+      "calls": [
+        "is_array",
+        "array_is_list",
+        "count",
+        "problem",
+        "integration_id",
+        "row"
+      ],
+      "lines": 16,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_receive",
+      "file": "app/integrations/onec/requests.php",
+      "line": 17,
+      "endLine": 53,
+      "signature": "function onec_receive( PDO $db, array $settings, array $input, string $operationKey, ?callable $originGuard = null, ?callable $authorResolver = null, ?callable $requestCreator = null ): array",
+      "purpose": "Принимает одну команду 1С: повтор не создаёт вторую заявку и вторую рассылку.",
+      "parametersRaw": [
+        "PDO $db БД приложения; внешняя транзакция недопустима.",
+        "array<string,mixed> $settings Уже проверенный onec_authenticate() источник.",
+        "array<string,mixed> $input Оболочка onec_validate() и реквизиты заявки.",
+        "string $operationKey Стабильный Idempotency-Key команды на сервере 1С.",
+        "?callable(PDO,array):void $originGuard Дополнительная проверка владения под mutex перед cached-result; null сохраняет прежний контракт.",
+        "?callable(PDO,string):array $authorResolver Явный resolver нового teacherAPI; null оставляет прежний directory_users lookup.",
+        "?callable(WorkspaceService,array):array $requestCreator Серверный direct-workflow; null сохраняет прежнее согласование."
+      ],
+      "returns": "array{status:int,data:array<string,mixed>} 201 при создании, 200 при точном повторе.",
+      "throws": [
+        "ApiProblem При нарушении контракта, прав, привязок или конфликте идемпотентности."
+      ],
+      "tables": [
+        "command_mutex",
+        "integration_requests"
+      ],
+      "calls": [
+        "onec_validate",
+        "preg_match",
+        "problem",
+        "integration_id",
+        "integration_hash",
+        "beginTransaction",
+        "row",
+        "onec_author",
+        "authorResolver",
+        "originGuard",
+        "onec_previous",
+        "WorkspaceService",
+        "onec_request_input",
+        "create",
+        "requestCreator",
+        "execute_sql",
+        "integration_requests",
+        "VALUES",
+        "onec_record_receipt",
+        "onec_result",
+        "commit",
+        "inTransaction",
+        "rollBack"
+      ],
+      "lines": 37,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_previous",
+      "file": "app/integrations/onec/requests.php",
+      "line": 65,
+      "endLine": 74,
+      "signature": "function onec_previous(PDO $db, string $source, string $key, string $externalId, string $hash): bool",
+      "purpose": "Проверяет обе границы идемпотентности: команду и постоянный бизнес-ID заявки.",
+      "parametersRaw": [
+        "PDO $db БД под command_mutex.",
+        "string $source Имя доверенного источника 1С.",
+        "string $key Ключ команды.",
+        "string $externalId Постоянный ID заявки в 1С.",
+        "string $hash SHA-256 канонического тела."
+      ],
+      "returns": "bool Уже создана ли эта же заявка.",
+      "throws": [
+        "ApiProblem 409 при повторе ключа/ID с другим телом."
+      ],
+      "tables": [
+        "integration_receipts",
+        "integration_requests"
+      ],
+      "calls": [
+        "row",
+        "hash_equals",
+        "problem"
+      ],
+      "lines": 10,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_record_receipt",
+      "file": "app/integrations/onec/requests.php",
+      "line": 85,
+      "endLine": 88,
+      "signature": "function onec_record_receipt(PDO $db, string $source, string $key, string $externalId, string $hash): void",
+      "purpose": "Запоминает обработанный ключ без хранения паролей и исходного документа.",
+      "parametersRaw": [
+        "PDO $db БД в одной транзакции с созданием заявки.",
+        "string $source Источник команды.",
+        "string $key Ключ команды, проверенный onec_receive().",
+        "string $externalId Постоянный ID заявки.",
+        "string $hash Контрольная сумма тела."
+      ],
+      "returns": "void Повторная запись того же ключа безопасна после onec_previous().",
+      "throws": [],
+      "tables": [
+        "integration_receipts"
+      ],
+      "calls": [
+        "execute_sql",
+        "integration_receipts",
+        "VALUES"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_result",
+      "file": "app/integrations/onec/requests.php",
+      "line": 98,
+      "endLine": 106,
+      "signature": "function onec_result(PDO $db, string $source, string $externalId): array",
+      "purpose": "Возвращает 1С краткий статус без списков чужих студентов и веб-команд редактирования.",
+      "parametersRaw": [
+        "PDO $db БД приложения.",
+        "string $source Источник, заданный серверным конфигом.",
+        "string $externalId Внешний ID ранее принятой заявки."
+      ],
+      "returns": "array<string,mixed> Идентификаторы, lifecycle, набор, участники и резерв.",
+      "throws": [
+        "ApiProblem 404, если заявка отсутствует в этом источнике."
+      ],
+      "tables": [
+        "integration_requests",
+        "invitations",
+        "requests"
+      ],
+      "calls": [
+        "row",
+        "problem",
+        "rows",
+        "COUNT"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_audience_guard",
+      "file": "app/integrations/onec/teacher-audience.php",
+      "line": 12,
+      "endLine": 22,
+      "signature": "function onec_teacher_audience_guard(PDO $db, array $settings, array $author, array $input): void",
+      "purpose": "Сверяет ручную аудиторию с тем же selectable direct-workflow, который показан формой; только под command_mutex.",
+      "parametersRaw": [
+        "PDO $db БД в транзакции create.",
+        "array $settings Фиксированный groupProvider.",
+        "array $author Свежий service-viewer под блокировкой.",
+        "array $input request создания."
+      ],
+      "returns": "void Ничего не меняет; all/free вычисляет createDirect только из серверного mapped-каталога с составом.",
+      "throws": [
+        "ApiProblem 422 GROUP_UNAVAILABLE для ручной группы без подтверждённых студентов; староста/куратор не требуются."
+      ],
+      "tables": [],
+      "calls": [
+        "in_array",
+        "onec_request_input",
+        "WorkspaceService",
+        "directGroupIds",
+        "onec_teacher_catalogue_ids",
+        "problem"
+      ],
+      "lines": 11,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_catalogue_ids",
+      "file": "app/integrations/onec/teacher-audience.php",
+      "line": 29,
+      "endLine": 32,
+      "signature": "function onec_teacher_catalogue_ids(PDO $db, array $settings): array",
+      "purpose": "Возвращает только согласованный серверный каталог групп, не ID из произвольной формы.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings Обязательный groupProvider."
+      ],
+      "returns": "list<string> Внутренние mapped group_id.\nНе учитывает старост/кураторов/legacy-status; состав и расписание проверяет direct-core.",
+      "throws": [],
+      "tables": [
+        "directory_groups"
+      ],
+      "calls": [
+        "array_column",
+        "rows"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_authenticate",
+      "file": "app/integrations/onec/teacher-auth.php",
+      "line": 12,
+      "endLine": 33,
+      "signature": "function onec_teacher_authenticate(array $settings, array $server): array",
+      "purpose": "Аутентифицирует отдельный server-to-server teacherAPI без cookie, Origin и session/CSRF ЛК.",
+      "parametersRaw": [
+        "array $settings Приватные enabled/token/source/authorProvider/allowLoopbackHttp.",
+        "array $server HTTPS/REMOTE_ADDR/HTTP_AUTHORIZATION; forwarded-заголовкам не доверяет."
+      ],
+      "returns": "array Проверенные серверные настройки; секрет нельзя передавать в DTO/лог.",
+      "throws": [
+        "ApiProblem 503 при disabled/пустом конфиге, 403 при неверном Bearer/TLS/браузерном контексте."
+      ],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "strlen",
+        "problem",
+        "in_array",
+        "hash_equals",
+        "integration_id"
+      ],
+      "lines": 22,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_create",
+      "file": "app/integrations/onec/teacher-commands.php",
+      "line": 14,
+      "endLine": 35,
+      "signature": "function onec_teacher_create(PDO $db, array $settings, array $input, string $key): array",
+      "purpose": "Принимает существующий create-контракт, сохраняя обе прежние границы идемпотентности.",
+      "parametersRaw": [
+        "PDO $db БД вне транзакции.",
+        "array $settings Проверенный источник.",
+        "array $input schemaVersion/externalId/instructorExternalId/request.",
+        "string $key Idempotency-Key."
+      ],
+      "returns": "array{status:int,data:array} 201/200 и узкая карточка, не прежний широкий DTO.",
+      "throws": [
+        "ApiProblem 404 для занятого чужого ID; 409 при конфликте ключа/пакета. Уведомления только в очередь БД."
+      ],
+      "tables": [
+        "integration_requests",
+        "requests"
+      ],
+      "calls": [
+        "onec_teacher_validate",
+        "onec_validate",
+        "function",
+        "use",
+        "row",
+        "problem",
+        "onec_teacher_audience_guard",
+        "fn",
+        "onec_teacher_viewer",
+        "createDirect",
+        "onec_teacher_catalogue_ids",
+        "onec_receive",
+        "onec_teacher_origin",
+        "onec_teacher_request_dto",
+        "WorkspaceService"
+      ],
+      "lines": 22,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_mutate",
+      "file": "app/integrations/onec/teacher-commands.php",
+      "line": 44,
+      "endLine": 65,
+      "signature": "function onec_teacher_mutate(PDO $db, array $settings, array $input, string $key, string $operation): array",
+      "purpose": "Правит разрешённые поля либо закрывает собственную заявку общей доменной командой/блокировкой.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings source/provider.",
+        "array $input Версия/teacher/externalId/request либо action.",
+        "string $key Idempotency-Key.",
+        "string $operation Только update/lifecycle из фиксированного dispatcher."
+      ],
+      "returns": "array{status:int,data:array} Узкая карточка, повтор безопасен; права и владение проверяются до cached-result под mutex.",
+      "throws": [
+        "ApiProblem При чужом ID, отзыве роли/каталога, конфликте/закрытом состоянии/неразрешённых полях."
+      ],
+      "tables": [],
+      "calls": [
+        "onec_teacher_validate",
+        "integration_id",
+        "onec_teacher_mutation_input",
+        "function",
+        "use",
+        "onec_teacher_viewer",
+        "onec_teacher_origin",
+        "WorkspaceService",
+        "resolver",
+        "integration_hash",
+        "command",
+        "updateRequest",
+        "changeRequestLifecycle",
+        "onec_teacher_request_dto"
+      ],
+      "lines": 22,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_mutation_input",
+      "file": "app/integrations/onec/teacher-commands.php",
+      "line": 73,
+      "endLine": 81,
+      "signature": "function onec_teacher_mutation_input(array $input, string $operation): void",
+      "purpose": "Проверяет тело изменения до общей транзакции; отсутствующие PATCH-поля сохраняются, limit=null снимает предел.",
+      "parametersRaw": [
+        "array $input request:{title?,description?,location?,limit?} либо action:cancel|complete.",
+        "string $operation update/lifecycle."
+      ],
+      "returns": "void Не меняет БД; время/аудитория/тип не редактируются доменом.",
+      "throws": [
+        "ApiProblem 422 при неизвестном поле/типе/действии."
+      ],
+      "tables": [],
+      "calls": [
+        "is_array",
+        "array_is_list",
+        "problem",
+        "reject_unknown_fields",
+        "elseif",
+        "in_array"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_validate",
+      "file": "app/integrations/onec/teacher-contract.php",
+      "line": 14,
+      "endLine": 19,
+      "signature": "function onec_teacher_validate(array $input, array $fields, array $settings = []): string",
+      "purpose": "Проверяет версионированную оболочку teacherAPI без браузерного authorId/principal.",
+      "parametersRaw": [
+        "array $input JSON schemaVersion=1/instructorExternalId и поля конкретной команды.",
+        "list<string> $fields Допустимые поля действия; отсутствующее необязательное поле сохраняет default.",
+        "array $settings allowAdapterInstructorIds=false по умолчанию; это серверная настройка."
+      ],
+      "returns": "string Канонический UUID, подтверждать который обязан сервер 1С, не клиент формы.",
+      "throws": [
+        "ApiProblem 422 при неизвестном поле/версии/ID; БД и сессия не изменяются."
+      ],
+      "tables": [],
+      "calls": [
+        "reject_unknown_fields",
+        "problem",
+        "onec_teacher_platform_id"
+      ],
+      "lines": 6,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_actor_settings",
+      "file": "app/integrations/onec/teacher-contract.php",
+      "line": 27,
+      "endLine": 34,
+      "signature": "function onec_teacher_actor_settings(array $settings, array $input): array",
+      "purpose": "Проверяет серверное ФИО текущего пользователя 1С отдельно от его технического UUID.",
+      "parametersRaw": [
+        "array $settings Приватный сервисный конфиг.",
+        "array $input instructorName обязателен: строка 1..120 без control-символов."
+      ],
+      "returns": "array Настройки запроса с проверенным display name; совпадение имени не связывает профили.",
+      "throws": [
+        "ApiProblem 422 при null/пустом имени; не читает и не изменяет БД."
+      ],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "preg_match",
+        "problem",
+        "text_field"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_page",
+      "file": "app/integrations/onec/teacher-contract.php",
+      "line": 42,
+      "endLine": 50,
+      "signature": "function onec_teacher_page(array $input): array",
+      "purpose": "Ограничивает страницу, не приводя строки/булевы/null к числам.",
+      "parametersRaw": [
+        "array $input offset?:int=0,limit?:int=100; явный null запрещён."
+      ],
+      "returns": "array{offset:int,limit:int} offset 0..100000, limit 1..100.",
+      "throws": [
+        "ApiProblem 422 при неверных значениях; не читает/не меняет БД."
+      ],
+      "tables": [],
+      "calls": [
+        "array_key_exists",
+        "is_int",
+        "problem"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_viewer",
+      "file": "app/integrations/onec/teacher-contract.php",
+      "line": 59,
+      "endLine": 62,
+      "signature": "function onec_teacher_viewer(PDO $db, array $settings, string $externalId): array",
+      "purpose": "Повторно разрешает источник/UUID по выбранной серверной политике, сохраняя смысл external-only профиля.",
+      "parametersRaw": [
+        "PDO $db БД мероприятий.",
+        "array $settings Серверные source/provisionPolicy и проверенное имя.",
+        "string $externalId Подтверждённый 1С ID."
+      ],
+      "returns": "array Service-viewer с действующим внешним доступом.\nactive=true действует только здесь: локальная активация пароля не требуется и users.active НЕ изменяется.",
+      "throws": [
+        "ApiProblem При directory_enabled=0, запрещённом provisioning или снятой роли в explicit-bindings; admin не добавляется."
+      ],
+      "tables": [],
+      "calls": [
+        "onec_teacher_identity"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_origin",
+      "file": "app/integrations/onec/teacher-contract.php",
+      "line": 71,
+      "endLine": 78,
+      "signature": "function onec_teacher_origin(PDO $db, array $settings, array $viewer, string $teacher, string $externalId): array",
+      "purpose": "Находит только origin данного сервера 1С, преподавателя и текущего локального автора.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings Доверенный source.",
+        "array $viewer Проверенный teacher.",
+        "string $teacher Внешний ID преподавателя.",
+        "string $externalId Постоянный ID заявки 1С."
+      ],
+      "returns": "array Сырая requests + external_id; наружу только отдельный DTO.",
+      "throws": [
+        "ApiProblem 404 для чужой/неизвестной/перепривязанной заявки, без раскрытия её существования."
+      ],
+      "tables": [
+        "integration_requests",
+        "requests"
+      ],
+      "calls": [
+        "row",
+        "problem"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_groups",
+      "file": "app/integrations/onec/teacher-groups.php",
+      "line": 12,
+      "endLine": 26,
+      "signature": "function onec_teacher_groups(PDO $db, array $settings, array $input): array",
+      "purpose": "Даёт ограниченную страницу групп без ФИО/контактов ответственных и студентов.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings groupProvider.",
+        "array $input Версия/teacher/offset/limit/search?."
+      ],
+      "returns": "array{groups:array,pagination:array} DTO externalId|null/name/selectable/reason/availability=unknown.",
+      "throws": [
+        "ApiProblem При неподтверждённой личности/ID/странице; unmapped/пустой состав видимы с причиной недоступности."
+      ],
+      "tables": [
+        "study_groups"
+      ],
+      "calls": [
+        "onec_teacher_validate",
+        "onec_teacher_viewer",
+        "onec_teacher_page",
+        "array_key_exists",
+        "is_string",
+        "problem",
+        "text_field",
+        "analytics_read",
+        "function",
+        "use",
+        "LOCATE",
+        "row",
+        "COUNT",
+        "array_map",
+        "onec_teacher_group_records"
+      ],
+      "lines": 15,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_group_records",
+      "file": "app/integrations/onec/teacher-groups.php",
+      "line": 35,
+      "endLine": 47,
+      "signature": "function onec_teacher_group_records(PDO $db, array $settings, string $search, int $offset, int $limit): array",
+      "purpose": "Читает один и тот же каталог для обычного списка и аннотаций расписания, включая unmapped/пустые группы.",
+      "parametersRaw": [
+        "PDO $db Своя БД.",
+        "array $settings groupProvider.",
+        "string $search Подстрока имени либо пустая строка.",
+        "int $offset Проверенный неотрицательный сдвиг.",
+        "int $limit Проверенный сервером предел строк 1..5001."
+      ],
+      "returns": "list<array> Внутренние id/name/status/external_id/student_count; DTO исключает внутренние id и персональные строки.",
+      "throws": [
+        "LogicException При неверном серверном диапазоне. Только SELECT; не подключается к внешней БД."
+      ],
+      "tables": [
+        "directory_groups",
+        "group_memberships",
+        "study_groups",
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "LogicException",
+        "LOCATE",
+        "COUNT",
+        "rows"
+      ],
+      "lines": 13,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_group_dto",
+      "file": "app/integrations/onec/teacher-groups.php",
+      "line": 54,
+      "endLine": 62,
+      "signature": "function onec_teacher_group_dto(array $group): array",
+      "purpose": "Исключает локальные ID ответственных; внешний ID — только из явного group mapping.",
+      "parametersRaw": [
+        "array $group Строка study_groups + nullable external_id."
+      ],
+      "returns": "array Без персональных полей.\nНе меняет БД; direct-состав не зависит от наличия куратора/старосты или legacy draft/active-статуса.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "is_string"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_availability",
+      "file": "app/integrations/onec/teacher-groups.php",
+      "line": 71,
+      "endLine": 89,
+      "signature": "function onec_teacher_availability(PDO $db, array $settings, array $input): array",
+      "purpose": "Проверяет свободность прежним schedule()/доменным подбором; неизвестное расписание не становится свободным.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings source/groupProvider.",
+        "array $input Версия/teacher/startsAt/endsAt/offset?/limit?/search?/onlyFree?.\nonlyFree: bool; missing=false/null запрещён. false сохраняет весь каталог и ручной выбор ready busy/unknown; true требует free+состав."
+      ],
+      "returns": "array groups с числом свободных студентов, interval в UTC, pagination по отфильтрованной выдаче и hasKnownSchedule; без людей.",
+      "throws": [
+        "ApiProblem При неверном bool/интервале свыше 31 суток/датах/роли. Только своя БД; внешний источник не запрашивается."
+      ],
+      "tables": [],
+      "calls": [
+        "onec_teacher_validate",
+        "array_key_exists",
+        "is_bool",
+        "problem",
+        "onec_teacher_viewer",
+        "onec_teacher_page",
+        "is_string",
+        "text_field",
+        "analytics_read",
+        "function",
+        "use",
+        "WorkspaceService",
+        "availabilityDirect",
+        "array_intersect_key",
+        "array_flip",
+        "onec_teacher_catalogue_ids",
+        "onec_teacher_group_records",
+        "count",
+        "onec_teacher_availability_items",
+        "array_slice",
+        "str_replace",
+        "utc_date"
+      ],
+      "lines": 19,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_availability_items",
+      "file": "app/integrations/onec/teacher-groups.php",
+      "line": 97,
+      "endLine": 114,
+      "signature": "function onec_teacher_availability_items(array $catalogue, array $selection, bool $onlyFree): array",
+      "purpose": "Объединяет полный каталог с рассчитанным расписанием, не превращая аннотацию busy/unknown в запрет ручной аудитории.",
+      "parametersRaw": [
+        "list<array> $catalogue Проверенные строки каталога, максимум5000.",
+        "array $selection groups/eligibleGroupIds/hasKnownSchedule.",
+        "bool $onlyFree false: базовый mapped+active-student допуск; true: дополнительно known-free+доступный состав."
+      ],
+      "returns": "list<array> Узкие group DTO; пустые/unmapped видимы с причиной при false. Только массивы, без SQL/сети/изменений БД.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "array_column",
+        "onec_teacher_group_dto",
+        "in_array",
+        "array_replace"
+      ],
+      "lines": 18,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_path",
+      "file": "app/integrations/onec/teacher-http.php",
+      "line": 13,
+      "endLine": 20,
+      "signature": "function onec_teacher_path(string $path): ?string",
+      "purpose": "Выбирает только фиксированную версию/команду, не имя PHP-файла из URL.",
+      "parametersRaw": [
+        "string $path Path без query."
+      ],
+      "returns": "?string Относительная команда нового API либо null.\nНативный и самостоятельный входы используют один контракт; старый /integrations/onec/requests не затрагивается.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "str_starts_with",
+        "substr",
+        "strlen"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_dispatch",
+      "file": "app/integrations/onec/teacher-http.php",
+      "line": 29,
+      "endLine": 43,
+      "signature": "function onec_teacher_dispatch(PDO $db, array $settings, string $operation, array $input, string $key): array",
+      "purpose": "Выполняет одну явно версионированную операцию после сервисной аутентификации.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings Проверенный источник.",
+        "string $operation Фиксированный path.",
+        "array $input JSON-объект.",
+        "string $key Ключ нужен только изменяющим операциям."
+      ],
+      "returns": "array{status:int,data:array} Только узкие DTO, не workspace пользователей.",
+      "throws": [
+        "ApiProblem При неизвестной команде, схеме, полномочиях или доменном ограничении."
+      ],
+      "tables": [],
+      "calls": [
+        "onec_teacher_actor_settings",
+        "onec_teacher_groups",
+        "onec_teacher_availability",
+        "onec_teacher_query",
+        "onec_teacher_detail",
+        "onec_teacher_responses",
+        "onec_teacher_create",
+        "onec_teacher_mutate",
+        "ApiProblem"
+      ],
+      "lines": 15,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_http",
+      "file": "app/integrations/onec/teacher-http.php",
+      "line": 51,
+      "endLine": 79,
+      "signature": "function onec_teacher_http(array $settings, callable $database): void",
+      "purpose": "HTTP-вход без browser-session/CSRF, с lazy PDO только после Bearer/TLS и разбора JSON.",
+      "parametersRaw": [
+        "array $settings Приватный source/token/provider.",
+        "callable():PDO $database Серверная фабрика, не поле запроса."
+      ],
+      "returns": "void Печатает {ok:true,data} или {ok:false,error}; существующий API-envelope не меняется.\nOrigin/cookie запрещены, CORS не разрешается. Секреты/исходный JSON и исключения не выводятся.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "header_remove",
+        "header",
+        "onec_teacher_authenticate",
+        "problem",
+        "parse_url",
+        "is_string",
+        "onec_teacher_path",
+        "request_body",
+        "onec_teacher_dispatch",
+        "database",
+        "http_response_code",
+        "json_encode",
+        "getMessage",
+        "error_log",
+        "get_class"
+      ],
+      "lines": 29,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_platform_id",
+      "file": "app/integrations/onec/teacher-identity.php",
+      "line": 12,
+      "endLine": 19,
+      "signature": "function onec_teacher_platform_id(mixed $value, bool $allowAdapter = false): string",
+      "purpose": "Канонизирует UUID платформенного пользователя; нестандартный ID возможен только при явном разрешении адаптера.",
+      "parametersRaw": [
+        "mixed $value UUID строкой, не пользователь/ссылка справочника/ФИО.",
+        "bool $allowAdapter Разрешение закрытого конфига."
+      ],
+      "returns": "string UUID в нижнем регистре либо явно разрешённый стабильный adapter ID без изменения регистра.",
+      "throws": [
+        "ApiProblem 422 при неверном формате; не ищет человека по email/имени."
+      ],
+      "tables": [],
+      "calls": [
+        "integration_id",
+        "problem",
+        "preg_match",
+        "strtolower"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_identity",
+      "file": "app/integrations/onec/teacher-identity.php",
+      "line": 28,
+      "endLine": 32,
+      "signature": "function onec_teacher_identity(PDO $db, array $settings, string $externalId): array",
+      "purpose": "Подтверждает teacher по отдельной 1С-привязке, не занимая UNIQUE directory_users.user_id.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings Серверный source.",
+        "string $externalId Канонический UUID/adapter ID."
+      ],
+      "returns": "array Минимальный service viewer: id/teacher/active=true/directoryEnabled=true/groupId=null.\nactive здесь означает внешний доступ: локальный пароль не активируется. Роли admin/ПДн наружу не передаются.",
+      "throws": [
+        "ApiProblem 422 при отозванной/неразрешённой привязке; teacherrole проверяется только при explicit-bindings."
+      ],
+      "tables": [],
+      "calls": [
+        "onec_teacher_resolve"
+      ],
+      "lines": 5,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_bind",
+      "file": "app/integrations/onec/teacher-identity.php",
+      "line": 42,
+      "endLine": 62,
+      "signature": "function onec_teacher_bind(PDO $db, string $source, string $platformUserId, string $userId, bool $allowAdapter = false): array",
+      "purpose": "Операторская привязка к уже существующему teacher; вызывается закрытым CLI, не HTTP.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "string $source Отдельная информационная база/источник 1С.",
+        "string $platformUserId UUID либо явно разрешённый CLI adapter ID.",
+        "string $userId Внутренний existing users.id.",
+        "bool $allowAdapter Явный CLI-флаг для нестандартного идентификатора."
+      ],
+      "returns": "array Без ФИО/контактов: source/platformUserId/userId/identityKind/status. Не создаёт профиль/роли/пароль.",
+      "throws": [
+        "ApiProblem При неизвестном teacher, disabled каталоге или попытке перепривязать чужое соответствие."
+      ],
+      "tables": [
+        "command_mutex",
+        "onec_teacher_identities",
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "integration_id",
+        "onec_teacher_platform_id",
+        "preg_match",
+        "beginTransaction",
+        "row",
+        "problem",
+        "execute_sql",
+        "onec_teacher_identities",
+        "VALUES",
+        "commit",
+        "inTransaction",
+        "rollBack"
+      ],
+      "lines": 21,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_resolve",
+      "file": "app/integrations/onec/teacher-provision.php",
+      "line": 12,
+      "endLine": 34,
+      "signature": "function onec_teacher_resolve(PDO $db, array $settings, string $externalId): string",
+      "purpose": "Получает/создаёт внешнего автора под общей блокировкой даже при первом запросе списка.",
+      "parametersRaw": [
+        "PDO $db БД событий.",
+        "array $settings source/provisionPolicy/_trustedInstructorName после Bearer/JSON validation.",
+        "string $externalId Канонический platform UUID/разрешённый adapter ID."
+      ],
+      "returns": "string Внутренний users.id. Не открывает веб-сессию, не выдаёт admin или пароль/почту.",
+      "throws": [
+        "ApiProblem При отключённом профиле/неразрешённой политике; исключение откатывает только свою транзакцию."
+      ],
+      "tables": [
+        "command_mutex",
+        "onec_teacher_identities",
+        "users"
+      ],
+      "calls": [
+        "inTransaction",
+        "beginTransaction",
+        "row",
+        "problem",
+        "onec_teacher_provision",
+        "onec_teacher_require_local_role",
+        "onec_teacher_sync_name",
+        "commit",
+        "rollBack"
+      ],
+      "lines": 23,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_provision",
+      "file": "app/integrations/onec/teacher-provision.php",
+      "line": 42,
+      "endLine": 56,
+      "signature": "function onec_teacher_provision(PDO $db, array $settings, string $externalId): string",
+      "purpose": "Создаёт только отдельный external-only профиль нового UUID, не сопоставляя совпавшие ФИО/почту.",
+      "parametersRaw": [
+        "PDO $db БД под mutex.",
+        "array $settings Политика и проверенное серверное ФИО.",
+        "string $externalId UUID."
+      ],
+      "returns": "string Новый внутренний ID; email=NULL, active=0, неизвестный случайный хеш.",
+      "throws": [
+        "ApiProblem Если provisionPolicy не admitted-platform-users; ни писем, ни ссылок активации не выдаёт."
+      ],
+      "tables": [
+        "onec_teacher_identities",
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "is_string",
+        "problem",
+        "new_id",
+        "execute_sql",
+        "users",
+        "VALUES",
+        "password_hash",
+        "bin2hex",
+        "random_bytes",
+        "user_roles",
+        "preg_match",
+        "onec_teacher_identities"
+      ],
+      "lines": 15,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_sync_name",
+      "file": "app/integrations/onec/teacher-provision.php",
+      "line": 63,
+      "endLine": 70,
+      "signature": "function onec_teacher_sync_name(PDO $db, array $settings, array $mapping): void",
+      "purpose": "Обновляет display name исключительно у своего auto-profile, пока он не привязан к каталогу и не стал admin.",
+      "parametersRaw": [
+        "PDO $db БД под mutex.",
+        "array $settings Проверенное _trustedInstructorName.",
+        "array $mapping Owned/user/name."
+      ],
+      "returns": "void Не меняет локальные/CLI-bound профили, email, роли, пароль и флаги доступа.",
+      "throws": [],
+      "tables": [
+        "directory_users",
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "is_string",
+        "row",
+        "execute_sql"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_require_local_role",
+      "file": "app/integrations/onec/teacher-provision.php",
+      "line": 77,
+      "endLine": 82,
+      "signature": "function onec_teacher_require_local_role(PDO $db, string $id): void",
+      "purpose": "В альтернативной политике explicit-bindings проверяет прежнюю локальную роль; admitted-platform-users доверяет допуску платформы.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "string $id Уже связанный внутренний ID."
+      ],
+      "returns": "void Не выдаёт/не возвращает admin.",
+      "throws": [
+        "ApiProblem 403 если роль teacher не назначена/отозвана при ручной политике."
+      ],
+      "tables": [
+        "user_roles"
+      ],
+      "calls": [
+        "row",
+        "problem"
+      ],
+      "lines": 6,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_query",
+      "file": "app/integrations/onec/teacher-read.php",
+      "line": 11,
+      "endLine": 38,
+      "signature": "function onec_teacher_query(PDO $db, array $settings, array $input): array",
+      "purpose": "Список только origin данного source/teacher и фактического автора; не весь workspace преподавателя.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings Серверный source.",
+        "array $input Версия/teacher/offset?/limit?/lifecycle?."
+      ],
+      "returns": "array{requests:array,pagination:array,totals:array} Узкие DTO и все source/UUID/author totals вне фильтра страницы.",
+      "throws": [
+        "ApiProblem При неверном фильтре/странице/снятой роли. БД не изменяет."
+      ],
+      "tables": [
+        "integration_requests",
+        "requests"
+      ],
+      "calls": [
+        "onec_teacher_validate",
+        "onec_teacher_viewer",
+        "onec_teacher_page",
+        "array_key_exists",
+        "in_array",
+        "problem",
+        "analytics_read",
+        "function",
+        "use",
+        "analytics_counts",
+        "row",
+        "COUNT",
+        "COALESCE",
+        "SUM",
+        "rows",
+        "WorkspaceService",
+        "array_map",
+        "fn",
+        "onec_teacher_request_dto"
+      ],
+      "lines": 28,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_detail",
+      "file": "app/integrations/onec/teacher-read.php",
+      "line": 46,
+      "endLine": 62,
+      "signature": "function onec_teacher_detail(PDO $db, array $settings, array $input): array",
+      "purpose": "Сводка только своей заявки: группы рассылки, студенческие счётчики и резерв без контактов.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings source/provider.",
+        "array $input Версия/teacher/externalId."
+      ],
+      "returns": "array{request:array,summary:array,groups:array} Summary совпадает с прежним request_report_summary().",
+      "throws": [
+        "ApiProblem 404 для чужого ID, 422/403 при неизвестной/отозванной личности."
+      ],
+      "tables": [
+        "group_approvals"
+      ],
+      "calls": [
+        "onec_teacher_validate",
+        "integration_id",
+        "analytics_read",
+        "function",
+        "use",
+        "onec_teacher_viewer",
+        "onec_teacher_origin",
+        "onec_teacher_group_counts",
+        "onec_teacher_request_dto",
+        "WorkspaceService",
+        "request_report_summary",
+        "row",
+        "COUNT"
+      ],
+      "lines": 17,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_request_dto",
+      "file": "app/integrations/onec/teacher-read.php",
+      "line": 69,
+      "endLine": 76,
+      "signature": "function onec_teacher_request_dto(WorkspaceService $service, array $request): array",
+      "purpose": "Явный allowlist публичных полей teacherAPI, не широкое requestView/workspace.",
+      "parametersRaw": [
+        "WorkspaceService $service Проверенный учитель.",
+        "array $request Requests + external_id."
+      ],
+      "returns": "array Узкая карточка, без ФИО/почт/authorId/локальных groupIds.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "requestView",
+        "array_intersect_key",
+        "array_flip"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_group_counts",
+      "file": "app/integrations/onec/teacher-read.php",
+      "line": 84,
+      "endLine": 96,
+      "signature": "function onec_teacher_group_counts(PDO $db, array $settings, string $requestId): array",
+      "purpose": "Детальная группировка фактически разосланных приглашений; direct не называется согласованием.",
+      "parametersRaw": [
+        "PDO $db БД.",
+        "array $settings groupProvider.",
+        "string $requestId Уже проверенная собственная заявка."
+      ],
+      "returns": "list<array> externalId/name/counts total,pending,accepted,reserved,declined; максимум 1000 групп, без ответственных/контактов.\nLegacy target-группы учитываются для истории, но новые direct-группы получаются из личных invitations.",
+      "throws": [],
+      "tables": [
+        "directory_groups",
+        "group_approvals",
+        "invitations",
+        "study_groups"
+      ],
+      "calls": [
+        "rows",
+        "COUNT",
+        "COALESCE",
+        "SUM",
+        "IN",
+        "JOIN",
+        "array_map",
+        "fn",
+        "array_intersect_key",
+        "array_flip"
+      ],
+      "lines": 13,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "onec_teacher_responses",
+      "file": "app/integrations/onec/teacher-responses.php",
+      "line": 12,
+      "endLine": 32,
+      "signature": "function onec_teacher_responses(PDO $db, array $settings, array $input): array",
+      "purpose": "Постраничный персональный отчёт автора: контакты/скрытые причины не возвращаются.",
+      "parametersRaw": [
+        "PDO $db БД мероприятий.",
+        "array $settings Серверные source/provider.",
+        "array $input Версия/teacher/externalId/offset?/limit?; максимум 100 строк."
+      ],
+      "returns": "array{students:array,pagination:array} studentName/groupName/status/reservePosition; withdrawn показан как declined.",
+      "throws": [
+        "ApiProblem 404 для чужой заявки; fresh teacher mapping и фактический автор проверяются до SELECT людей."
+      ],
+      "tables": [
+        "invitations",
+        "study_groups",
+        "users"
+      ],
+      "calls": [
+        "onec_teacher_validate",
+        "integration_id",
+        "onec_teacher_page",
+        "analytics_read",
+        "function",
+        "use",
+        "onec_teacher_viewer",
+        "onec_teacher_origin",
+        "row",
+        "COUNT",
+        "rows",
+        "THEN",
+        "AND",
+        "OR",
+        "array_map",
+        "fn"
+      ],
+      "lines": 21,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "CliCommand::execute",
+      "file": "app/integrations/portal/group-catalogue/CliCommand.php",
+      "line": 16,
+      "endLine": 42,
+      "signature": "function execute(array $args, string|false $path, ?callable $sourceConnector = null, ?callable $targetConnector = null): array",
+      "purpose": "Контракт результата: array{output:string,exit:int} Безопасный результат. Apply возможен только явными флагами/hash/allowApply.",
+      "parametersRaw": [
+        "list<string> $args Аргументы без имени скрипта.",
+        "string|false $path EVENTS_PORTAL_CONFIG из серверного окружения.",
+        "?callable $sourceConnector Подмена теста.",
+        "?callable $targetConnector Подмена теста."
+      ],
+      "returns": "array{output:string,exit:int} Безопасный результат. Apply возможен только явными флагами/hash/allowApply.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "help",
+        "parse",
+        "Failure",
+        "privateFile",
+        "ob_start",
+        "load",
+        "ob_end_clean",
+        "run",
+        "failure",
+        "getMessage",
+        "in_array",
+        "json_encode"
+      ],
+      "lines": 27,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "CliCommand::help",
+      "file": "app/integrations/portal/group-catalogue/CliCommand.php",
+      "line": 45,
+      "endLine": 51,
+      "signature": "function help(): string",
+      "purpose": "Контракт результата: string Справка без секретных аргументов, с явным отличием списка групп от чтения ПДн.",
+      "parametersRaw": [],
+      "returns": "string Справка без секретных аргументов, с явным отличием списка групп от чтения ПДн.",
+      "throws": [],
+      "tables": [],
+      "calls": [],
+      "lines": 7,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "CliCommand::failure",
+      "file": "app/integrations/portal/group-catalogue/CliCommand.php",
+      "line": 54,
+      "endLine": 57,
+      "signature": "function failure(string $code, string $message, array $details = []): array",
+      "purpose": "Контракт результата: array Без исключения/SQL/контактов.",
+      "parametersRaw": [
+        "string $code Фиксированный код.",
+        "string $message Безопасный текст.",
+        "array $details Только group labels/sourceRowID."
+      ],
+      "returns": "array Без исключения/SQL/контактов.",
+      "throws": [],
+      "tables": [],
+      "calls": [],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "CommandOptions::parse",
+      "file": "app/integrations/portal/group-catalogue/CommandOptions.php",
+      "line": 12,
+      "endLine": 41,
+      "signature": "function parse(array $args): array",
+      "purpose": "Контракт результата: array mode/roster/all/groups/hash/text.",
+      "parametersRaw": [
+        "list<string> $args --list|--preview|--apply --hash HASH; --roster (--group NAME...|--all-groups); --json|--text."
+      ],
+      "returns": "array mode/roster/all/groups/hash/text.",
+      "throws": [
+        "Failure До чтения конфигов/открытия сети."
+      ],
+      "tables": [],
+      "calls": [
+        "count",
+        "in_array",
+        "invalid",
+        "substr",
+        "elseif",
+        "preg_match",
+        "strtolower",
+        "normalize",
+        "array_values",
+        "array_unique",
+        "sort"
+      ],
+      "lines": 30,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "CommandOptions::invalid",
+      "file": "app/integrations/portal/group-catalogue/CommandOptions.php",
+      "line": 44,
+      "endLine": 47,
+      "signature": "function invalid(): never",
+      "purpose": "Контракт результата: never Только фиксированная справка, без исходных аргументов.",
+      "parametersRaw": [],
+      "returns": "never Только фиксированная справка, без исходных аргументов.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "Failure",
+        "roster"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Destination::open",
+      "file": "app/integrations/portal/group-catalogue/Destination.php",
+      "line": 17,
+      "endLine": 31,
+      "signature": "function open(array $config, array $options, ?callable $connector = null): array",
+      "purpose": "Контракт результата: array{pdo:\\PDO,fingerprint:string} Собственная БД; реквизиты наружу не выходят.",
+      "parametersRaw": [
+        "array $config Серверный модуль с явным appConfigFile/documentRoot.",
+        "array $options Проверенный provider.",
+        "?callable $connector Только тестовый PDO."
+      ],
+      "returns": "array{pdo:\\PDO,fingerprint:string} Собственная БД; реквизиты наружу не выходят.",
+      "throws": [
+        "Failure При конфиге/несовпадающем groupProvider. Не запускает миграции/legacy bootstrap."
+      ],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "Failure",
+        "privateFile",
+        "outsideRoot",
+        "json_decode",
+        "file_get_contents",
+        "database",
+        "native",
+        "connector",
+        "hash",
+        "json_encode"
+      ],
+      "lines": 15,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Destination::database",
+      "file": "app/integrations/portal/group-catalogue/Destination.php",
+      "line": 34,
+      "endLine": 45,
+      "signature": "function database(mixed $raw): array",
+      "purpose": "Контракт результата: array Фиксированные native PDO параметры.",
+      "parametersRaw": [
+        "mixed $raw Закрытый database раздел."
+      ],
+      "returns": "array Фиксированные native PDO параметры.",
+      "throws": [
+        "Failure При DSN-разделителях/типах/null."
+      ],
+      "tables": [],
+      "calls": [
+        "is_array",
+        "Failure",
+        "is_string",
+        "str_contains",
+        "validHost",
+        "preg_match",
+        "is_int",
+        "array_intersect_key",
+        "array_flip"
+      ],
+      "lines": 12,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Destination::native",
+      "file": "app/integrations/portal/group-catalogue/Destination.php",
+      "line": 48,
+      "endLine": 56,
+      "signature": "function native(array $db): \\PDO",
+      "purpose": "Контракт результата: \\PDO Нативное соединение UTC/READ COMMITTED; источники не меняет.",
+      "parametersRaw": [
+        "array $db Проверенные приватные реквизиты."
+      ],
+      "returns": "\\PDO Нативное соединение UTC/READ COMMITTED; источники не меняет.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "PDO",
+        "sprintf",
+        "exec"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Failure::__construct",
+      "file": "app/integrations/portal/group-catalogue/Failure.php",
+      "line": 9,
+      "endLine": 12,
+      "signature": "function __construct(public readonly string $reason, string $message, public readonly int $exitStatus = 2, public readonly array $details = [])",
+      "purpose": "",
+      "parametersRaw": [
+        "string $reason Фиксированный код.",
+        "string $message Безопасный текст.",
+        "int $exitStatus Код CLI.",
+        "array $details Только допустимые metadata."
+      ],
+      "returns": "",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "__construct"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "GroupPlan::make",
+      "file": "app/integrations/portal/group-catalogue/GroupPlan.php",
+      "line": 13,
+      "endLine": 34,
+      "signature": "function make(\\PDO $db, string $provider, array $labels, string $fingerprint): array",
+      "purpose": "Контракт результата: array План и hash для осознанного apply; только metadata/названия групп.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $provider Явный groupProvider.",
+        "list<string> $labels Полный проверенный список.",
+        "string $fingerprint Source+destination identity hash без секретов."
+      ],
+      "returns": "array План и hash для осознанного apply; только metadata/названия групп.",
+      "throws": [],
+      "tables": [
+        "directory_groups",
+        "study_groups"
+      ],
+      "calls": [
+        "collisions",
+        "item",
+        "array_column",
+        "prepare",
+        "execute",
+        "fetch",
+        "Failure",
+        "in_array",
+        "array_values",
+        "array_filter",
+        "fn",
+        "hash",
+        "json_encode",
+        "count"
+      ],
+      "lines": 22,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "GroupPlan::item",
+      "file": "app/integrations/portal/group-catalogue/GroupPlan.php",
+      "line": 37,
+      "endLine": 51,
+      "signature": "function item(\\PDO $db, string $provider, string $label): array",
+      "purpose": "Контракт результата: array Не меняет даже явно привязанное локальное имя/status.",
+      "parametersRaw": [
+        "\\PDO $db Целевая БД.",
+        "string $provider Источник.",
+        "string $label Точная метка."
+      ],
+      "returns": "array Не меняет даже явно привязанное локальное имя/status.",
+      "throws": [],
+      "tables": [
+        "directory_groups",
+        "study_groups"
+      ],
+      "calls": [
+        "key",
+        "prepare",
+        "execute",
+        "fetch"
+      ],
+      "lines": 15,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "GroupPlan::collisions",
+      "file": "app/integrations/portal/group-catalogue/GroupPlan.php",
+      "line": 54,
+      "endLine": 65,
+      "signature": "function collisions(\\PDO $db, array $labels): void",
+      "purpose": "Контракт результата: void Проверяет collation study_groups.name, не догадкой casefold.",
+      "parametersRaw": [
+        "\\PDO $db Целевая БД.",
+        "list<string> $labels Имена source snapshot."
+      ],
+      "returns": "void Проверяет collation study_groups.name, не догадкой casefold.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "count",
+        "query",
+        "DATABASE",
+        "fetch",
+        "preg_match",
+        "Failure",
+        "array_fill",
+        "CAST",
+        "prepare",
+        "MIN",
+        "COUNT",
+        "FROM",
+        "implode",
+        "execute"
+      ],
+      "lines": 12,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "GroupWriter::groups",
+      "file": "app/integrations/portal/group-catalogue/GroupWriter.php",
+      "line": 9,
+      "endLine": 27,
+      "signature": "function groups(\\PDO $db, array $plan): array",
+      "purpose": "Контракт результата: array<string,string> label→локальный ID; существующие записи не перезаписываются.",
+      "parametersRaw": [
+        "\\PDO $db БД в транзакции под command_mutex.",
+        "array $plan Проверенный бесконфликтный план."
+      ],
+      "returns": "array<string,string> label→локальный ID; существующие записи не перезаписываются.",
+      "throws": [],
+      "tables": [
+        "directory_groups",
+        "directory_sources",
+        "study_groups"
+      ],
+      "calls": [
+        "inTransaction",
+        "LogicException",
+        "prepare",
+        "directory_sources",
+        "VALUES",
+        "execute",
+        "uuid",
+        "study_groups",
+        "directory_groups",
+        "hash"
+      ],
+      "lines": 19,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "GroupWriter::uuid",
+      "file": "app/integrations/portal/group-catalogue/GroupWriter.php",
+      "line": 30,
+      "endLine": 37,
+      "signature": "function uuid(): string",
+      "purpose": "Контракт результата: string Новый криптографически случайный UUIDv4 без обращения к БД/внешним ID.",
+      "parametersRaw": [],
+      "returns": "string Новый криптографически случайный UUIDv4 без обращения к БД/внешним ID.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "random_bytes",
+        "chr",
+        "ord",
+        "bin2hex",
+        "substr"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Labels::read",
+      "file": "app/integrations/portal/group-catalogue/Labels.php",
+      "line": 13,
+      "endLine": 28,
+      "signature": "function read(\\PDO $source, int $limit): array",
+      "purpose": "Контракт результата: list<string> Полный сортированный список меток, без ФИО/email/телефонов.",
+      "parametersRaw": [
+        "\\PDO $source Отдельный источник с SELECT.",
+        "int $limit Явный предел полного списка."
+      ],
+      "returns": "list<string> Полный сортированный список меток, без ФИО/email/телефонов.",
+      "throws": [
+        "Failure При изменённой схеме, некорректном UTF-8 или limit+1; частичный список не возвращается."
+      ],
+      "tables": [],
+      "calls": [
+        "schema",
+        "query",
+        "TRIM",
+        "fetch",
+        "Failure",
+        "normalize",
+        "array_values",
+        "sort"
+      ],
+      "lines": 16,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Labels::normalize",
+      "file": "app/integrations/portal/group-catalogue/Labels.php",
+      "line": 31,
+      "endLine": 41,
+      "signature": "function normalize(mixed $value): ?string",
+      "purpose": "Контракт результата: ?string Непустая метка до15Unicodeсимволов; пустые пробелы дают null.",
+      "parametersRaw": [
+        "mixed $value Значение TRIM(group), не ID."
+      ],
+      "returns": "?string Непустая метка до15Unicodeсимволов; пустые пробелы дают null.",
+      "throws": [
+        "Failure При управляющих/неоднозначных краевых пробелах."
+      ],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "mb_check_encoding",
+        "Failure",
+        "trim",
+        "preg_match",
+        "mb_strlen",
+        "varchar"
+      ],
+      "lines": 11,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Labels::key",
+      "file": "app/integrations/portal/group-catalogue/Labels.php",
+      "line": 44,
+      "endLine": 47,
+      "signature": "function key(string $label): string",
+      "purpose": "Контракт результата: string Локальный label-based source key, не ID вуза; переименование создаёт другой ключ.",
+      "parametersRaw": [
+        "string $label Проверенная точная метка."
+      ],
+      "returns": "string Локальный label-based source key, не ID вуза; переименование создаёт другой ключ.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "rtrim",
+        "strtr",
+        "base64_encode",
+        "hash"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Labels::schema",
+      "file": "app/integrations/portal/group-catalogue/Labels.php",
+      "line": 50,
+      "endLine": 59,
+      "signature": "function schema(\\PDO $source): void",
+      "purpose": "Контракт результата: void Проверяет только известный varchar(15) utf8mb4.",
+      "parametersRaw": [
+        "\\PDO $source Read-only источник."
+      ],
+      "returns": "void Проверяет только известный varchar(15) utf8mb4.",
+      "throws": [
+        "Failure При несовпадении; строки людей не читаются."
+      ],
+      "tables": [],
+      "calls": [
+        "query",
+        "DATABASE",
+        "fetch",
+        "Failure",
+        "varchar"
+      ],
+      "lines": 10,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Options::read",
+      "file": "app/integrations/portal/group-catalogue/Options.php",
+      "line": 16,
+      "endLine": 32,
+      "signature": "function read(array $config): array",
+      "purpose": "Контракт результата: array Проверенные включение/provider/лимиты/политика; null не означает разрешение.",
+      "parametersRaw": [
+        "array $config Закрытый конфиг собственного модуля с sourceGroups и profiles.students."
+      ],
+      "returns": "array Проверенные включение/provider/лимиты/политика; null не означает разрешение.",
+      "throws": [
+        "Failure При выключенном/неизвестном параметре. Файлы/сеть пока не читаются."
+      ],
+      "tables": [],
+      "calls": [
+        "is_array",
+        "array_diff",
+        "array_keys",
+        "invalid",
+        "is_bool",
+        "Failure",
+        "is_string",
+        "preg_match",
+        "is_int",
+        "documentRoot",
+        "profile"
+      ],
+      "lines": 17,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Options::connect",
+      "file": "app/integrations/portal/group-catalogue/Options.php",
+      "line": 39,
+      "endLine": 47,
+      "signature": "function connect(array $options, ?callable $connector = null): array",
+      "purpose": "Контракт результата: array{pdo:\\PDO,fingerprint:string} Отдельное read-only соединение; пароль не возвращается.",
+      "parametersRaw": [
+        "array $options Результат read().",
+        "?callable $connector Только fake PDO теста."
+      ],
+      "returns": "array{pdo:\\PDO,fingerprint:string} Отдельное read-only соединение; пароль не возвращается.",
+      "throws": [
+        "Failure|\\Throwable Политика allowlist/TLS проверяется до открытия сети."
+      ],
+      "tables": [],
+      "calls": [
+        "read",
+        "Failure",
+        "SourceConnectionFactory",
+        "SourceConnectionPolicy",
+        "hash",
+        "json_encode",
+        "connect"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Options::profile",
+      "file": "app/integrations/portal/group-catalogue/Options.php",
+      "line": 50,
+      "endLine": 61,
+      "signature": "function profile(array $config): array",
+      "purpose": "Контракт результата: array Политика students без реквизитов.",
+      "parametersRaw": [
+        "array $config Доверенный server config."
+      ],
+      "returns": "array Политика students без реквизитов.",
+      "throws": [
+        "Failure При отсутствии/null/неверных типах; файлов и сети нет."
+      ],
+      "tables": [],
+      "calls": [
+        "is_array",
+        "array_diff",
+        "array_keys",
+        "invalid",
+        "Failure",
+        "is_string",
+        "array_is_list",
+        "is_bool"
+      ],
+      "lines": 12,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Options::invalid",
+      "file": "app/integrations/portal/group-catalogue/Options.php",
+      "line": 64,
+      "endLine": 67,
+      "signature": "function invalid(): never",
+      "purpose": "Контракт результата: never Безопасный отказ без исходных значений.",
+      "parametersRaw": [],
+      "returns": "never Безопасный отказ без исходных значений.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "Failure"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Presenter::catalogue",
+      "file": "app/integrations/portal/group-catalogue/Presenter.php",
+      "line": 12,
+      "endLine": 18,
+      "signature": "function catalogue(array $snapshot, string $provider): array",
+      "purpose": "Контракт результата: array Только список групп и metadata, без реквизитов и отдельных людей.",
+      "parametersRaw": [
+        "array $snapshot Приватный source snapshot.",
+        "string $provider Явный источник."
+      ],
+      "returns": "array Только список групп и metadata, без реквизитов и отдельных людей.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "count"
+      ],
+      "lines": 7,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Presenter::plan",
+      "file": "app/integrations/portal/group-catalogue/Presenter.php",
+      "line": 21,
+      "endLine": 31,
+      "signature": "function plan(array $plan, string $mode): array",
+      "purpose": "Контракт результата: array Без ФИО/email/номеров; sourceRowID в roster тоже является метаданными ПДн.",
+      "parametersRaw": [
+        "array $plan Приватный group/roster diff.",
+        "string $mode preview/apply."
+      ],
+      "returns": "array Без ФИО/email/номеров; sourceRowID в roster тоже является метаданными ПДн.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "roster"
+      ],
+      "lines": 11,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Presenter::roster",
+      "file": "app/integrations/portal/group-catalogue/Presenter.php",
+      "line": 34,
+      "endLine": 49,
+      "signature": "function roster(array $roster): array",
+      "purpose": "Контракт результата: array Счётчики/actions/sourceRowID; ФИО, номер и контакт не сериализуются.",
+      "parametersRaw": [
+        "array $roster Приватные people/prune."
+      ],
+      "returns": "array Счётчики/actions/sourceRowID; ФИО, номер и контакт не сериализуются.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "array_push",
+        "array_column",
+        "array_keys",
+        "count",
+        "array_filter",
+        "fn"
+      ],
+      "lines": 16,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterPlan::make",
+      "file": "app/integrations/portal/group-catalogue/RosterPlan.php",
+      "line": 13,
+      "endLine": 25,
+      "signature": "function make(\\PDO $db, string $source, array $snapshot, array $groupPlan): array",
+      "purpose": "Контракт результата: array Приватный план people/prune/scope/conflicts.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $source Источник.",
+        "array $snapshot Полный согласованный source snapshot.",
+        "array $groupPlan План полного каталога."
+      ],
+      "returns": "array Приватный план people/prune/scope/conflicts.",
+      "throws": [
+        "Failure Неизвестная выбранная группа не становится созданной по произвольному имени."
+      ],
+      "tables": [],
+      "calls": [
+        "scope",
+        "make",
+        "array_column",
+        "prune",
+        "array_values",
+        "array_filter",
+        "array_merge"
+      ],
+      "lines": 13,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterPlan::scope",
+      "file": "app/integrations/portal/group-catalogue/RosterPlan.php",
+      "line": 28,
+      "endLine": 42,
+      "signature": "function scope(\\PDO $db, string $source, array $selected, array $plan): array",
+      "purpose": "Контракт результата: array<string,?string> Метка→известный ID/null для действительно новой source-группы.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $source Источник.",
+        "list<string> $selected Проверенные названия.",
+        "array $plan Полный каталог."
+      ],
+      "returns": "array<string,?string> Метка→известный ID/null для действительно новой source-группы.",
+      "throws": [],
+      "tables": [
+        "directory_groups",
+        "study_groups"
+      ],
+      "calls": [
+        "array_key_exists",
+        "prepare",
+        "execute",
+        "key",
+        "fetch",
+        "Failure"
+      ],
+      "lines": 15,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterPlan::prune",
+      "file": "app/integrations/portal/group-catalogue/RosterPlan.php",
+      "line": 48,
+      "endLine": 65,
+      "signature": "function prune(\\PDO $db, string $source, array $groups, array $incoming): array",
+      "purpose": "Контракт результата: array Только принадлежащие источнику кандидаты отсоединения; отсутствующие люди сохраняются.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $source Источник.",
+        "list<string> $groups Известные локальные ID выбранных групп.",
+        "list<string> $incoming Полный набор номеров snapshot."
+      ],
+      "returns": "array Только принадлежащие источнику кандидаты отсоединения; отсутствующие люди сохраняются.",
+      "throws": [],
+      "tables": [
+        "source_student_identities"
+      ],
+      "calls": [
+        "prepare",
+        "IN",
+        "implode",
+        "array_fill",
+        "count",
+        "execute",
+        "fetchColumn",
+        "Failure",
+        "in_array",
+        "mapping",
+        "protected"
+      ],
+      "lines": 18,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterReader::read",
+      "file": "app/integrations/portal/group-catalogue/RosterReader.php",
+      "line": 13,
+      "endLine": 32,
+      "signature": "function read(\\PDO $source, array $groups, int $limit): array",
+      "purpose": "Контракт результата: list<array> Приватные записи ПДн, не DTO вывода. Телефон/guid/образование не читаются.",
+      "parametersRaw": [
+        "\\PDO $source Read-only consistent snapshot.",
+        "list<string> $groups Точные проверенные метки.",
+        "int $limit Полный предел строк; limit+1 всегда прерывает весь snapshot."
+      ],
+      "returns": "list<array> Приватные записи ПДн, не DTO вывода. Телефон/guid/образование не читаются.",
+      "throws": [],
+      "tables": [
+        "lkstudent"
+      ],
+      "calls": [
+        "schema",
+        "implode",
+        "array_fill",
+        "count",
+        "prepare",
+        "TRIM",
+        "IN",
+        "execute",
+        "fetch",
+        "Failure",
+        "normalize",
+        "in_array",
+        "duplicate",
+        "globalUniqueness"
+      ],
+      "lines": 20,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterReader::globalUniqueness",
+      "file": "app/integrations/portal/group-catalogue/RosterReader.php",
+      "line": 35,
+      "endLine": 44,
+      "signature": "function globalUniqueness(\\PDO $source, array $numbers): void",
+      "purpose": "Контракт результата: void Проверяет дубли даже вне выбранных групп; LIMIT1 по человеку не используется.",
+      "parametersRaw": [
+        "\\PDO $source Источник.",
+        "array<string,string> $numbers Номер→sourceRowID, только в памяти."
+      ],
+      "returns": "void Проверяет дубли даже вне выбранных групп; LIMIT1 по человеку не используется.",
+      "throws": [],
+      "tables": [
+        "lkstudent"
+      ],
+      "calls": [
+        "array_chunk",
+        "array_keys",
+        "prepare",
+        "TRIM",
+        "COUNT",
+        "IN",
+        "implode",
+        "array_fill",
+        "count",
+        "execute",
+        "array_map",
+        "fetch",
+        "duplicate"
+      ],
+      "lines": 10,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterReader::schema",
+      "file": "app/integrations/portal/group-catalogue/RosterReader.php",
+      "line": 47,
+      "endLine": 60,
+      "signature": "function schema(\\PDO $source): void",
+      "purpose": "Контракт результата: void Проверяет только нужные семь колонок; данные людей не читаются.",
+      "parametersRaw": [
+        "\\PDO $source Источник с известной схемой."
+      ],
+      "returns": "void Проверяет только нужные семь колонок; данные людей не читаются.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "query",
+        "DATABASE",
+        "IN",
+        "fetch",
+        "Failure",
+        "count"
+      ],
+      "lines": 14,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterReader::duplicate",
+      "file": "app/integrations/portal/group-catalogue/RosterReader.php",
+      "line": 63,
+      "endLine": 66,
+      "signature": "function duplicate(?string $rowId): never",
+      "purpose": "Контракт результата: never Нет snapshot — нет pruning.",
+      "parametersRaw": [
+        "?string $rowId Только ключ проблемной строки, без номера/имени/email."
+      ],
+      "returns": "never Нет snapshot — нет pruning.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "Failure"
+      ],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterWriter::apply",
+      "file": "app/integrations/portal/group-catalogue/RosterWriter.php",
+      "line": 13,
+      "endLine": 31,
+      "signature": "function apply(\\PDO $db, string $source, array $plan, array $groups): void",
+      "purpose": "Контракт результата: void Существующие люди/роли/история не удаляются; уведомления не создаются.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД в общей транзакции.",
+        "string $source Источник.",
+        "array $plan Приватный бесконфликтный полный diff.",
+        "array<string,string> $groups Фактические ID после GroupWriter."
+      ],
+      "returns": "void Существующие люди/роли/история не удаляются; уведомления не создаются.",
+      "throws": [],
+      "tables": [
+        "group_memberships",
+        "source_student_identities"
+      ],
+      "calls": [
+        "inTransaction",
+        "LogicException",
+        "create",
+        "person",
+        "prepare",
+        "execute"
+      ],
+      "lines": 19,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterWriter::create",
+      "file": "app/integrations/portal/group-catalogue/RosterWriter.php",
+      "line": 34,
+      "endLine": 43,
+      "signature": "function create(\\PDO $db, string $name): string",
+      "purpose": "Контракт результата: string Новый userID; email=NULL и заведомо непригодный локальный password verifier, без писем/ссылок.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД под mutex.",
+        "string $name Настоящее ФИО источника."
+      ],
+      "returns": "string Новый userID; email=NULL и заведомо непригодный локальный password verifier, без писем/ссылок.",
+      "throws": [],
+      "tables": [
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "uuid",
+        "bin2hex",
+        "random_bytes",
+        "prepare",
+        "users",
+        "VALUES",
+        "UTC_TIMESTAMP",
+        "execute",
+        "user_roles"
+      ],
+      "lines": 10,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "RosterWriter::person",
+      "file": "app/integrations/portal/group-catalogue/RosterWriter.php",
+      "line": 50,
+      "endLine": 63,
+      "signature": "function person(\\PDO $db, string $source, string $id, array $row, string $group, bool $existing): void",
+      "purpose": "Контракт результата: void Меняет только имя/source-map/свою membership; пароль/email/активность/роли имеющегося профиля не трогает.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД под mutex.",
+        "string $source Источник.",
+        "string $id Собственный userID.",
+        "array $row Канонические ПДн, не журналируются.",
+        "string $group ID группы.",
+        "bool $existing Существующая own-связь."
+      ],
+      "returns": "void Меняет только имя/source-map/свою membership; пароль/email/активность/роли имеющегося профиля не трогает.",
+      "throws": [],
+      "tables": [
+        "group_memberships",
+        "source_student_identities",
+        "users"
+      ],
+      "calls": [
+        "prepare",
+        "execute",
+        "UTC_TIMESTAMP",
+        "source_student_identities",
+        "VALUES",
+        "group_memberships"
+      ],
+      "lines": 14,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "Snapshot::read",
+      "file": "app/integrations/portal/group-catalogue/Snapshot.php",
+      "line": 13,
+      "endLine": 36,
+      "signature": "function read(array $options, array $selected, ?callable $connector = null, bool $all = false): array",
+      "purpose": "Контракт результата: array Приватный snapshot; rows содержат ПДн.",
+      "parametersRaw": [
+        "array $options Проверенная политика.",
+        "list<string> $selected Пусто — только метки; иначе полный состав выбранных групп.",
+        "?callable $connector Подмена только unit-тестом."
+      ],
+      "returns": "array Приватный snapshot; rows содержат ПДн.",
+      "throws": [
+        "\\Throwable При любой неполноте; внешние INSERT/UPDATE/DELETE/DDL не выполняются."
+      ],
+      "tables": [],
+      "calls": [
+        "Failure",
+        "connect",
+        "inTransaction",
+        "exec",
+        "beginTransaction",
+        "read",
+        "array_values",
+        "array_unique",
+        "sort",
+        "count",
+        "commit",
+        "rollBack"
+      ],
+      "lines": 24,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "StudentIdentity::resolveByTrustedStudentNumber",
+      "file": "app/integrations/portal/group-catalogue/StudentIdentity.php",
+      "line": 14,
+      "endLine": 27,
+      "signature": "function resolveByTrustedStudentNumber(\\PDO $db, string $source, string $number): ?array",
+      "purpose": "Контракт результата: ?array{id:string,roles:list<string>,active:bool,directoryEnabled:bool} Свежая локальная проекция/null.\nНе угадывает session-поля, не создаёт профиль/роль, не читает внешнюю БД, email или ФИО.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД мероприятий.",
+        "string $source Фиксированный источник из закрытого конфига владельца.",
+        "string $number Уже проверенный серверным ЛК номер, НИКОГДА не query/body/header/cookie клиента."
+      ],
+      "returns": "?array{id:string,roles:list<string>,active:bool,directoryEnabled:bool} Свежая локальная проекция/null.\nНе угадывает session-поля, не создаёт профиль/роль, не читает внешнюю БД, email или ФИО.",
+      "throws": [],
+      "tables": [
+        "source_student_identities",
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "preg_match",
+        "number",
+        "prepare",
+        "execute",
+        "fetch",
+        "fetchAll"
+      ],
+      "lines": 14,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "StudentPlan::make",
+      "file": "app/integrations/portal/group-catalogue/StudentPlan.php",
+      "line": 12,
+      "endLine": 23,
+      "signature": "function make(\\PDO $db, string $source, array $record): array",
+      "purpose": "Контракт результата: array Приватный план; Presenter не выводит ФИО/email/номер, но sourceRowID остаётся связанными данными.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $source Явный источник.",
+        "array $record Приватная каноническая запись."
+      ],
+      "returns": "array Приватный план; Presenter не выводит ФИО/email/номер, но sourceRowID остаётся связанными данными.",
+      "throws": [],
+      "tables": [
+        "source_student_identities"
+      ],
+      "calls": [
+        "mapping",
+        "prepare",
+        "execute",
+        "fetchColumn",
+        "protected"
+      ],
+      "lines": 12,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "StudentPlan::mapping",
+      "file": "app/integrations/portal/group-catalogue/StudentPlan.php",
+      "line": 29,
+      "endLine": 41,
+      "signature": "function mapping(\\PDO $db, string $source, string $number): ?array",
+      "purpose": "Контракт результата: ?array Связь/локальные flags и membership; пароль и MAX-секреты не читаются.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $source Источник.",
+        "string $number Проверенный номер."
+      ],
+      "returns": "?array Связь/локальные flags и membership; пароль и MAX-секреты не читаются.",
+      "throws": [],
+      "tables": [
+        "directory_users",
+        "group_memberships",
+        "onec_teacher_identities",
+        "source_student_identities",
+        "user_roles",
+        "users"
+      ],
+      "calls": [
+        "prepare",
+        "EXISTS",
+        "execute",
+        "fetch"
+      ],
+      "lines": 13,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "StudentRecord::normalize",
+      "file": "app/integrations/portal/group-catalogue/StudentRecord.php",
+      "line": 13,
+      "endLine": 34,
+      "signature": "function normalize(array $row): array",
+      "purpose": "Контракт результата: array Канонические rowId/number/group/name/email/hash плюс безопасные предупреждения.",
+      "parametersRaw": [
+        "array $row id/zachetka/group_name/surname/name/patronymic/email из одного source snapshot."
+      ],
+      "returns": "array Канонические rowId/number/group/name/email/hash плюс безопасные предупреждения.",
+      "throws": [
+        "Failure При отсутствующем номере/ФИО/ID; не подставляет вымышленные данные или email."
+      ],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "is_int",
+        "preg_match",
+        "Failure",
+        "number",
+        "normalize",
+        "text",
+        "implode",
+        "mb_strlen",
+        "filter_var",
+        "hash",
+        "json_encode"
+      ],
+      "lines": 22,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "StudentRecord::number",
+      "file": "app/integrations/portal/group-catalogue/StudentRecord.php",
+      "line": 37,
+      "endLine": 45,
+      "signature": "function number(mixed $value, ?string $rowId = null): string",
+      "purpose": "Контракт результата: string Ключ до45Unicodeсимволов.",
+      "parametersRaw": [
+        "mixed $value Номер как строка; ведущие нули сохраняются.",
+        "?string $rowId Только metadata ошибки."
+      ],
+      "returns": "string Ключ до45Unicodeсимволов.",
+      "throws": [
+        "Failure null/пусто/контрольные байты не дают частичного состава."
+      ],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "mb_check_encoding",
+        "Failure",
+        "trim",
+        "mb_strlen",
+        "preg_match"
+      ],
+      "lines": 9,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "StudentRecord::text",
+      "file": "app/integrations/portal/group-catalogue/StudentRecord.php",
+      "line": 48,
+      "endLine": 55,
+      "signature": "function text(mixed $value, int $max, string $rowId): string",
+      "purpose": "Контракт результата: string Trim UTF-8 без управляющих символов.",
+      "parametersRaw": [
+        "mixed $value Nullable строка source.",
+        "int $max Подтверждённый varchar.",
+        "string $rowId Ошибка без значения ПДн."
+      ],
+      "returns": "string Trim UTF-8 без управляющих символов.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "is_string",
+        "mb_check_encoding",
+        "mb_strlen",
+        "preg_match",
+        "Failure",
+        "preg_replace"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "SyncService::run",
+      "file": "app/integrations/portal/group-catalogue/SyncService.php",
+      "line": 13,
+      "endLine": 26,
+      "signature": "function run(array $config, array $command, ?callable $sourceConnector = null, ?callable $targetConnector = null): array",
+      "purpose": "Контракт результата: array Безопасный DTO; source rows не возвращаются.",
+      "parametersRaw": [
+        "array $config Закрытый конфиг.",
+        "array $command mode/roster/all/groups/hash из строгого CLI-парсера.",
+        "?callable $sourceConnector Fake только теста.",
+        "?callable $targetConnector Fake только теста."
+      ],
+      "returns": "array Безопасный DTO; source rows не возвращаются.",
+      "throws": [
+        "\\Throwable Ошибки очищает CLI-граница."
+      ],
+      "tables": [],
+      "calls": [
+        "read",
+        "Failure",
+        "catalogue",
+        "open",
+        "previousLabels",
+        "plan",
+        "apply"
+      ],
+      "lines": 14,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "SyncService::plan",
+      "file": "app/integrations/portal/group-catalogue/SyncService.php",
+      "line": 29,
+      "endLine": 36,
+      "signature": "function plan(array $target, array $options, array $snapshot, bool $roster): array",
+      "purpose": "Контракт результата: array Приватный план; ничего не записывает.",
+      "parametersRaw": [
+        "array $target PDO/fingerprint.",
+        "array $options Политика.",
+        "array $snapshot Полный read-only snapshot.",
+        "bool $roster Режим ПДн."
+      ],
+      "returns": "array Приватный план; ничего не записывает.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "make",
+        "hash",
+        "json_encode"
+      ],
+      "lines": 8,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "SyncService::apply",
+      "file": "app/integrations/portal/group-catalogue/SyncService.php",
+      "line": 42,
+      "endLine": 60,
+      "signature": "function apply(array $target, array $options, array $snapshot, array $command): array",
+      "purpose": "Контракт результата: array Итог атомарного apply; при ошибке полностью откатывает локальные изменения.",
+      "parametersRaw": [
+        "array $target Собственная БД.",
+        "array $options Явное allowApply.",
+        "array $snapshot Полный источник без partial.",
+        "array $command Подтверждённый hash."
+      ],
+      "returns": "array Итог атомарного apply; при ошибке полностью откатывает локальные изменения.",
+      "throws": [],
+      "tables": [
+        "command_mutex"
+      ],
+      "calls": [
+        "inTransaction",
+        "Failure",
+        "beginTransaction",
+        "query",
+        "fetchColumn",
+        "plan",
+        "hash_equals",
+        "groups",
+        "apply",
+        "commit",
+        "rollBack"
+      ],
+      "lines": 19,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "SyncService::previousLabels",
+      "file": "app/integrations/portal/group-catalogue/SyncService.php",
+      "line": 63,
+      "endLine": 75,
+      "signature": "function previousLabels(\\PDO $db, string $provider): array",
+      "purpose": "Контракт результата: list<string> Ранее привязанные метки для полного all-groups pruning; ручной rename даёт отказ.",
+      "parametersRaw": [
+        "\\PDO $db Собственная БД.",
+        "string $provider Источник меток."
+      ],
+      "returns": "list<string> Ранее привязанные метки для полного all-groups pruning; ручной rename даёт отказ.",
+      "throws": [],
+      "tables": [
+        "directory_groups",
+        "study_groups"
+      ],
+      "calls": [
+        "prepare",
+        "execute",
+        "fetch",
+        "count",
+        "Failure",
+        "normalize",
+        "key"
+      ],
+      "lines": 13,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
       "symbol": "CheckFailure::__construct",
       "file": "app/integrations/portal/source-check/CheckFailure.php",
       "line": 15,
@@ -12977,7 +15455,7 @@
       "parametersRaw": [
         "Request $request GET с params.requestId; владение мероприятием не даёт обхода этого условия."
       ],
-      "returns": "Response detail либо безопасный 404/401/403; общие отчёты и ПДн не передаются.",
+      "returns": "Response detail либо безопасный 404/401/403; ФИО автора разрешено, общие отчёты и чужие контакты/ID не передаются.",
       "throws": [],
       "tables": [],
       "calls": [
@@ -14575,6 +17053,7 @@
         "rows",
         "array_map",
         "fn",
+        "withAuthorName",
         "invitationView"
       ],
       "lines": 6,
@@ -14601,6 +17080,7 @@
         "service",
         "row",
         "problem",
+        "withAuthorName",
         "invitationView"
       ],
       "lines": 7,
@@ -14629,16 +17109,40 @@
         "json_encode",
         "command",
         "fn",
-        "respond"
+        "respond",
+        "withAuthorName"
       ],
       "lines": 7,
       "scope": "localMvcAndNativeBridge"
     },
     {
+      "symbol": "WorkspaceGateway::withAuthorName",
+      "file": "app/modules/events/Infrastructure/WorkspaceGateway.php",
+      "line": 75,
+      "endLine": 80,
+      "signature": "function withAuthorName(array $view): array",
+      "purpose": "Добавляет только отображаемое ФИО автора после проверки персонального приглашения.",
+      "parametersRaw": [
+        "array $view Доверенный invitationView с request.authorId; ID не берётся из формы."
+      ],
+      "returns": "array То же приглашение с request.authorName [ПДн]; UUID 1С и контакты не читаются.",
+      "throws": [
+        "\\PDOException При ошибке собственной БД; внешняя БД/сеть не открываются."
+      ],
+      "tables": [
+        "users"
+      ],
+      "calls": [
+        "row"
+      ],
+      "lines": 6,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
       "symbol": "WorkspaceGateway::verifiedViewer",
       "file": "app/modules/events/Infrastructure/WorkspaceGateway.php",
-      "line": 76,
-      "endLine": 97,
+      "line": 89,
+      "endLine": 110,
       "signature": "function verifiedViewer(): array",
       "purpose": "Сверяет явное сопоставление хоста с текущей локальной проекцией доступа.",
       "parametersRaw": [],
@@ -14671,8 +17175,8 @@
     {
       "symbol": "WorkspaceGateway::service",
       "file": "app/modules/events/Infrastructure/WorkspaceGateway.php",
-      "line": 104,
-      "endLine": 107,
+      "line": 117,
+      "endLine": 120,
       "signature": "function service(): WorkspaceService",
       "purpose": "Создаёт сервис с повторяемым серверным resolver, сохраняя прежние транзакционные проверки.",
       "parametersRaw": [],
@@ -14783,7 +17287,7 @@
       "parametersRaw": [
         "array<string,mixed> $item DTO invitationView() только после проверки владельца на сервере."
       ],
-      "returns": "array<string,mixed> Содержание события/состояние/счётчики мест без чужих групп и ПДн.",
+      "returns": "array<string,mixed> Содержание/счётчики и ФИО автора [ПДн]; без его ID/UUID 1С/контактов и чужих групп.",
       "throws": [],
       "tables": [],
       "calls": [
@@ -15015,6 +17519,40 @@
         "htmlspecialchars"
       ],
       "lines": 13,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "OneceventsController::__construct",
+      "file": "integrations/portal/svgu/application/controllers/OneceventsController.php",
+      "line": 19,
+      "endLine": 22,
+      "signature": "function __construct($route)",
+      "purpose": "Сохраняет только маршрут, обходя автоматическое создание чужой модели/БД/View.",
+      "parametersRaw": [
+        "array $route Родной Router; никакие route-параметры не выбирают личность/конфиг."
+      ],
+      "returns": "void Без сессии/БД/сети; родной index может открыть свою сессию независимо.",
+      "throws": [],
+      "tables": [],
+      "calls": [],
+      "lines": 4,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "OneceventsController::dispatchAction",
+      "file": "integrations/portal/svgu/application/controllers/OneceventsController.php",
+      "line": 25,
+      "endLine": 28,
+      "signature": "function dispatchAction()",
+      "purpose": "Контракт результата: void Единственный JSON-вход teacherAPI с отдельным Bearer; собственного HTML/layout/CSRF нет.",
+      "parametersRaw": [],
+      "returns": "void Единственный JSON-вход teacherAPI с отдельным Bearer; собственного HTML/layout/CSRF нет.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "run"
+      ],
+      "lines": 4,
       "scope": "localMvcAndNativeBridge"
     },
     {
@@ -15303,8 +17841,8 @@
     {
       "symbol": "LegacyGateway::create",
       "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
-      "line": 24,
-      "endLine": 36,
+      "line": 25,
+      "endLine": 29,
       "signature": "function create(array $config, HostContext $host): EventsGateway",
       "purpose": "Лениво создаёт PDO только после подтверждения личности/прав родным мостом.",
       "parametersRaw": [
@@ -15317,6 +17855,28 @@
       ],
       "tables": [],
       "calls": [
+        "openDatabase",
+        "WorkspaceGateway"
+      ],
+      "lines": 5,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "LegacyGateway::loadDomain",
+      "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+      "line": 37,
+      "endLine": 49,
+      "signature": "function loadDomain(array $config): array",
+      "purpose": "Загружает только наше доменное ядро по явному приватному конфигу; PDO/сессию не открывает.",
+      "parametersRaw": [
+        "array $config Проверенные projectRoot/documentRoot/appConfigFile и серверный POKEMON_CONFIG."
+      ],
+      "returns": "array Приватные настройки домена; не передавать браузеру или в журнал.",
+      "throws": [
+        "RuntimeException При коллизии функций/классов/конфига; timezone движка всегда восстанавливается."
+      ],
+      "tables": [],
+      "calls": [
         "configurationPaths",
         "assertCompatible",
         "preserveTimezone",
@@ -15325,18 +17885,40 @@
         "configuration_validate",
         "configuration_read",
         "app_config",
-        "RuntimeException",
-        "database",
-        "WorkspaceGateway"
+        "RuntimeException"
       ],
       "lines": 13,
       "scope": "localMvcAndNativeBridge"
     },
     {
+      "symbol": "LegacyGateway::openDatabase",
+      "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
+      "line": 56,
+      "endLine": 60,
+      "signature": "function openDatabase(array $config): PDO",
+      "purpose": "Общее отдельное соединение БД событий для браузерного модуля и сервисного 1С-входа.",
+      "parametersRaw": [
+        "array $config Только серверные приватные пути."
+      ],
+      "returns": "PDO Прежняя настроенная native-PDO БД событий.",
+      "throws": [
+        "\\Throwable При неверном конфиге/БД; не читает HTTP identity и не берёт БД оригинального движка."
+      ],
+      "tables": [],
+      "calls": [
+        "loadDomain",
+        "preserveTimezone",
+        "fn",
+        "database"
+      ],
+      "lines": 5,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
       "symbol": "LegacyGateway::configurationPaths",
       "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
-      "line": 44,
-      "endLine": 57,
+      "line": 68,
+      "endLine": 81,
       "signature": "function configurationPaths(array $config): string",
       "purpose": "Проверяет явные приватные пути и совпадение серверного окружения, не меняя его из HTTP.",
       "parametersRaw": [
@@ -15362,8 +17944,8 @@
     {
       "symbol": "LegacyGateway::assertCompatible",
       "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
-      "line": 64,
-      "endLine": 81,
+      "line": 88,
+      "endLine": 105,
       "signature": "function assertCompatible(string $root): void",
       "purpose": "Не допускает незаметной подмены одноимённых глобальных функций движка прежними helpers.",
       "parametersRaw": [
@@ -15394,8 +17976,8 @@
     {
       "symbol": "LegacyGateway::preserveTimezone",
       "file": "integrations/portal/svgu/bridge/LegacyGateway.php",
-      "line": 88,
-      "endLine": 96,
+      "line": 112,
+      "endLine": 120,
       "signature": "function preserveTimezone(callable $operation): mixed",
       "purpose": "Сохраняет часовой пояс хоста вокруг legacy-bootstrap и доменной сборки, включая исключения.",
       "parametersRaw": [
@@ -15688,6 +18270,33 @@
       "scope": "localMvcAndNativeBridge"
     },
     {
+      "symbol": "NativeOnecService::run",
+      "file": "integrations/portal/svgu/bridge/NativeOnecService.php",
+      "line": 18,
+      "endLine": 34,
+      "signature": "function run(): void",
+      "purpose": "Соединяет закрытый конфиг моста с общим teacherAPI; PDO создаётся только после сервисной аутентификации.",
+      "parametersRaw": [],
+      "returns": "void JSON ok/data/error; нативный index мог уже открыть сессию, но её содержимое игнорируется.\nНе меняет окружение/сессию, не редактирует движок и не запускает workers.",
+      "throws": [],
+      "tables": [],
+      "calls": [
+        "configuration",
+        "RuntimeException",
+        "loadDomain",
+        "onec_teacher_http",
+        "is_array",
+        "fn",
+        "openDatabase",
+        "error_log",
+        "get_class",
+        "http_response_code",
+        "header"
+      ],
+      "lines": 17,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
       "symbol": "PortalRuntime::installFactory",
       "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
       "line": 19,
@@ -15710,7 +18319,7 @@
       "symbol": "PortalRuntime::kernel",
       "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
       "line": 29,
-      "endLine": 44,
+      "endLine": 33,
       "signature": "function kernel(): BridgeKernel",
       "purpose": "Создаёт мост из собственного фиксированного config-location.php или явной серверной фабрики.",
       "parametersRaw": [],
@@ -15721,6 +18330,26 @@
       "tables": [],
       "calls": [
         "return",
+        "BridgeKernel",
+        "configuration"
+      ],
+      "lines": 5,
+      "scope": "localMvcAndNativeBridge"
+    },
+    {
+      "symbol": "PortalRuntime::configuration",
+      "file": "integrations/portal/svgu/bridge/PortalRuntime.php",
+      "line": 40,
+      "endLine": 54,
+      "signature": "function configuration(): array",
+      "purpose": "Общие закрытые пути для собственного browser/service-входа; query/env HTTP не выбирают конфиг.",
+      "parametersRaw": [],
+      "returns": "array Приватные настройки с выключенными по умолчанию адаптерами; никогда не отдавать в DTO.",
+      "throws": [
+        "RuntimeException При незаданном фиксированном config-location, PHP или расположении кода."
+      ],
+      "tables": [],
+      "calls": [
         "RuntimeException",
         "dirname",
         "is_string",
@@ -15728,10 +18357,9 @@
         "realpath",
         "documentRoot",
         "is_file",
-        "outsideRoot",
-        "BridgeKernel"
+        "outsideRoot"
       ],
-      "lines": 16,
+      "lines": 15,
       "scope": "localMvcAndNativeBridge"
     },
     {

@@ -21,13 +21,13 @@ def native_data_pages(text, grid, width, page_break, spacer):
     for row in [
         ('БД мероприятий', 'appConfigFile и явный серверный POKEMON_CONFIG', 'Прежние транзакции/локальный users.id; native identity mapping не угадывается'),
         ('БД существующего ЛК', 'profiles.lk + приватный settingsFile', '18 таблиц; SELECT metadata и WHERE 1=0; без чтения записей'),
-        ('Внешний lkstudent', 'profiles.students + отдельный settingsFile', 'id/group, отдельно guid/zachetka; mappingConfirmed=false'),
+        ('Внешний lkstudent', 'profiles.students + отдельный settingsFile', 'Минимальный roster; zachetka - ключ, доверенную личность подтверждает движок'),
         ('Расписание', 'profiles.schedule; схема не получена', 'SCHEMA_UNKNOWN; запросы по догадке и импорт отсутствуют')
     ]:
         rows.append([text(x, 'cell') for x in row])
     out += [grid(rows, [width*.2, width*.32, width*.48]), spacer(1, 10),
             text('CLI: EVENTS_PORTAL_CONFIG=/private/svgu.php bash scripts/php.sh scripts/sdo/portal-db-check.php lk --text', 'code'),
-            text('По HTTP CLI возвращает пустой404 до чтения настроек. Пустой allowlist запрещает сеть. Удалённый MySQL требует TLS/CA. До согласования admin guard нативная страница реквизитов не регистрируется.', 'small'), page_break()]
+            text('По HTTP CLI возвращает пустой404 до чтения настроек. Пустой allowlist запрещает сеть. Удалённый MySQL требует TLS/CA. По текущему решению реквизиты задаются закрытыми конфигами и CLI; нативная страница не регистрируется.', 'small'), page_break()]
     for number, table in enumerate(schema['tables']):
         if number and number % 2 == 0:
             out.append(page_break())

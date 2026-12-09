@@ -8,6 +8,7 @@ import sys
 from guide_render import GuideDocument, styles
 from guide_content import guide_story
 from mvc_catalog import institutional_status, module_metadata, update_backend_map
+from onec_catalog import onec_metadata
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def python_symbols():
     """Извлекает точные сигнатуры и docstrings локальных SDO-утилит без исполнения модулей."""
     out = []
-    for path in sorted((ROOT / 'scripts/sdo').glob('*.py')):
+    for path in sorted([* (ROOT / 'scripts/sdo').glob('*.py'), * (ROOT / 'scripts/onec').glob('*.py')]):
         source = path.read_text(); tree = ast.parse(source)
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -41,11 +42,11 @@ def load_catalog():
     for symbol in frontend['symbols']:
         symbol['language'] = 'javascript'
     manifest = update_backend_map(ROOT, php)
-    return {'version': 2, 'profile': 'sdo', 'metadataOnly': True, 'containsSecrets': False, 'scope': 'PHP приложения/API/worker/SDO CLI и отдельный MVC-срез, все JS-модули frontend, Python scripts/sdo. Без исполнения tests/private/deployment.',
+    return {'version': 2, 'profile': 'sdo', 'metadataOnly': True, 'containsSecrets': False, 'scope': 'PHP приложения/API/worker/SDO CLI и отдельный MVC-срез, все JS-модули frontend, Python scripts/sdo и scripts/onec. Без исполнения tests/private/deployment.',
             'php': php, 'javascript': frontend['symbols'], 'python': python_symbols(), 'backend': manifest,
             'frontendChains': frontend['chains'], 'frontendDirectories': frontend['directories'],
             'dependencyEvidence': dependencies(), 'institutionalStatus': institutional_status(),
-            'mvc': module_metadata(), 'branch': 'sdo'}
+            'mvc': module_metadata(), 'onec': onec_metadata(ROOT), 'branch': 'sdo'}
 
 
 def dependencies():
@@ -62,7 +63,7 @@ def main():
     (ROOT / 'docs/sdo/code-map.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n')
     if '--catalog-only' in sys.argv:
         return
-    sty = styles(); target = ROOT / 'output/pdf/sdo-developer-guide.pdf'; target.parent.mkdir(parents=True, exist_ok=True)
+    sty = styles(); target = ROOT / 'output/pdf/Справочник разработчика.pdf'; target.parent.mkdir(parents=True, exist_ok=True)
     document = GuideDocument(target, sty)
     document.multiBuild(guide_story(catalog, sty))
     print(json.dumps({'pdf': str(target), 'php': len(catalog['php']), 'javascript': len(catalog['javascript']),

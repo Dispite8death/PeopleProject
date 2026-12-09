@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:v8="http://v8.1c.ru/8.1/data/core" version="2.17">
+  <Form uuid="94c25e80-fbd1-4fc1-bfe9-30b04bc89687">
+    <Properties>
+      <Name>RequestCard</Name>
+      <Synonym><v8:item><v8:lang>ru</v8:lang><v8:content>Карточка заявки</v8:content>
+          </v8:item>
+          <v8:item>
+            <v8:lang>en</v8:lang>
+            <v8:content>Карточка заявки</v8:content>
+          </v8:item></Synonym>
+      <Comment>Самостоятельная карточка собственной заявки: сведения, группы, ответы и допустимые команды</Comment>
+      <FormType>Managed</FormType>
+      <IncludeHelpInContents>false</IncludeHelpInContents>
+      <UsePurposes><v8:Value xsi:type="app:ApplicationUsePurpose" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:app="http://v8.1c.ru/8.2/managed-application/core">PersonalComputer</v8:Value></UsePurposes>
+    </Properties>
+  </Form>
+</MetaDataObject>

@@ -29,6 +29,16 @@ final class PortalRuntime
     public static function kernel(): BridgeKernel
     {
         if (self::$factory !== null) return (self::$factory)();
+        return new BridgeKernel(self::configuration());
+    }
+
+    /**
+     * Общие закрытые пути для собственного browser/service-входа; query/env HTTP не выбирают конфиг.
+     * @return array Приватные настройки с выключенными по умолчанию адаптерами; никогда не отдавать в DTO.
+     * @throws RuntimeException При незаданном фиксированном config-location, PHP или расположении кода.
+     */
+    public static function configuration(): array
+    {
         if (PHP_VERSION_ID < 80500) throw new RuntimeException('Модулю требуется PHP 8.5.');
         $path = require dirname(__DIR__) . '/config-location.php';
         if (!is_string($path)) throw new RuntimeException('Модуль пока не подключён.');
@@ -40,6 +50,6 @@ final class PortalRuntime
         }
         ModuleConfig::outsideRoot($root . '/app/modules/events/autoload.php', $public);
         require_once $root . '/app/modules/events/autoload.php';
-        return new BridgeKernel($config);
+        return $config;
     }
 }

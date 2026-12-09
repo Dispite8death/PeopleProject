@@ -49,7 +49,7 @@ final class EventsController extends ModuleController
     /**
      * Показывает карточку только по собственному приглашению, включая прямую ссылку.
      * @param Request $request GET с params.requestId; владение мероприятием не даёт обхода этого условия.
-     * @return Response detail либо безопасный 404/401/403; общие отчёты и ПДн не передаются.
+     * @return Response detail либо безопасный 404/401/403; ФИО автора разрешено, общие отчёты и чужие контакты/ID не передаются.
      */
     public function detail(Request $request): Response
     {

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-09",
+  "platform": {
+    "product": "1C Enterprise training",
+    "version": "8.5.4.2072",
+    "os": "Linux"
+  },
+  "variant": "private ObjectModule smoke with dedicated auto-terminating Main test form",
+  "artifactSha256": "b023101baa3cc36fbe804ccd05f6298bbc278622e7f2f7774adbeaed41867d38",
+  "publicArtifactSha256": "378fb9962c1dc2d6b5caed520e76e70a0877912f91d7857eeff913739c226857",
+  "publicArtifactRuntimeVerified": false,
+  "objectModuleSha256": "436dda5ba3021677d2f988cbf6c17051102f902e7ce21c29da000e513329a2a5",
+  "objectModuleMatchesAfterOnlyConfigPathTransform": true,
+  "nativeXmlImport": true,
+  "nativeRoundtrip": true,
+  "nativeRuntime": true,
+  "checksCount": 23,
+  "fixtureCalls": 11,
+  "requestsCreated": 1,
+  "idempotentReplays": 1,
+  "syntheticLoopbackOnly": true,
+  "mailOrMaxSent": false,
+  "windowsProfVerified": false,
+  "securityWarningConfirmedByUser": true,
+  "managedFormsUiVerified": false,
+  "scope": "23 native checks cover ObjectModule registration/SafeMode/date conversion and JSON/HTTP/create/replay/pages/detail/lifecycle. Public forms require separate manual review; public EPF is not the private smoke binary."
+}

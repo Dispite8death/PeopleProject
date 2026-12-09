@@ -45,8 +45,11 @@ function account_access_issue(PDO $db, string $userId, array $input): array
         // Пока запрос ждал mutex, сессия и права могли быть отозваны.
         require_role(current_user($db), 'admin');
         reject_unknown_fields($input, []);
-        $user = row($db, 'SELECT active, session_version FROM users WHERE id = ?', [$userId]);
+        $user = row($db, 'SELECT active, session_version, email FROM users WHERE id = ?', [$userId]);
         if (!$user) problem(404, 'NOT_FOUND', 'Пользователь не найден.');
+        if (!is_string($user['email']) || filter_var($user['email'], FILTER_VALIDATE_EMAIL) === false) {
+            problem(409, 'EMAIL_REQUIRED', 'Для отдельного входа на сайт сначала укажите действительный email. Внешней учётке 1С он не требуется.');
+        }
         $previous = row($db, 'SELECT created_at FROM account_access_tokens WHERE user_id = ?', [$userId]);
         if ($previous && strtotime($previous['created_at'] . ' UTC') > time() - 30) {
             problem(429, 'TOO_MANY_ATTEMPTS', 'Новую ссылку можно получить через 30 секунд.');

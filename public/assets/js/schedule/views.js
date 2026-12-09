@@ -33,12 +33,14 @@ export const scheduleViews = {
   </div>`;
   },
   /**
-   * Показывает справочную квоту почты рядом с редактором расписаний.
+   * Показывает справочную квоту либо отсутствие ограничения рядом с расписанием.
    * @returns {string} Готовая строка либо разметка собственного шаблона.
    * @remarks Возвращает разметку или текст; пользовательские значения выводятся через экранирование.
    */
   renderQuota() {
     const q = this.quota;
+    if (q.unlimited === true) return `<details class="schedule-quota"><summary>Почтовые уведомления: без суточного ограничения</summary>
+<p>За последние ${esc(q.windowHours ?? 24)} часа учтено: <strong>${esc(q.used)}</strong>. В очереди: <strong>${esc(q.pending)}</strong>. Защита от повторов и неизвестных результатов сохраняется.</p></details>`;
     return `<details class="schedule-quota"><summary>Почтовые уведомления: ${esc(q.used)} из ${esc(q.limit)} за последние ${esc(q.windowHours ?? 24)} часа</summary>
 <p>Осталось отправок: <strong>${esc(q.remaining)}</strong>. В очереди: <strong>${esc(q.pending)}</strong>${q.deferred ? `, отложено из-за лимита: <strong>${esc(q.deferred)}</strong>` : ''}. Лишние письма остаются в очереди.${q.nextAvailableAt ? ` Ближайшее освобождение лимита: ${esc(new Intl.DateTimeFormat('ru-RU', {
       timeZone: 'Asia/Magadan',

@@ -12,16 +12,17 @@ declare(strict_types=1);
  * @param string $groupId Идентификатор существующей учебной группы.
  * @param string $startsAt Начало интервала в ISO 8601 с часовым поясом.
  * @param string $endsAt Конец интервала в ISO 8601 с часовым поясом; граница не включается.
+ * @param bool $requireActive true для legacy; false только для подтверждённой direct-группы без ответственных.
  * @return array{status:string,reason:string} Доступность группы; busy может содержать детали пересечения.
  * @throws PDOException Не удалось прочитать или изменить БД.
  */
-function schedule_availability(PDO $db, string $groupId, string $startsAt, string $endsAt): array
+function schedule_availability(PDO $db, string $groupId, string $startsAt, string $endsAt, bool $requireActive = true): array
 {
     // В БД даты заявки — UTC DATETIME; внешний интервал приходит в ISO 8601 с часовым поясом.
     if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $startsAt)) $startsAt = str_replace(' ', 'T', $startsAt) . 'Z';
     if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $endsAt)) $endsAt = str_replace(' ', 'T', $endsAt) . 'Z';
     $group = row($db, 'SELECT status FROM study_groups WHERE id = ?', [$groupId]);
-    if (!$group || $group['status'] !== 'active') return ['status' => 'unknown', 'reason' => 'Группа отсутствует или ещё не активирована.'];
+    if (!$group || ($requireActive && $group['status'] !== 'active')) return ['status' => 'unknown', 'reason' => 'Группа отсутствует или ещё не активирована.'];
     $stored = row($db, 'SELECT document_json FROM group_schedules WHERE group_id = ?', [$groupId]);
     return schedule_evaluate(schedule_settings($db), $stored ? json_decode($stored['document_json'], true, 32, JSON_THROW_ON_ERROR) : null, $startsAt, $endsAt);
 }
@@ -35,14 +36,15 @@ function schedule_availability(PDO $db, string $groupId, string $startsAt, strin
  * @param string $userId Внутренний идентификатор пользователя платформы, не MAX-id и не внешний логин.
  * @param string $startsAt Начало интервала в ISO 8601 с часовым поясом.
  * @param string $endsAt Конец интервала в ISO 8601 с часовым поясом; граница не включается.
+ * @param bool $requireActive true для legacy; direct-заявка передаёт false, сохраняя неизвестные расписания закрытыми.
  * @return array{status:string,reason:string} Доступность по расписанию текущей группы студента.
  * @throws PDOException Не удалось прочитать или изменить БД.
  */
-function schedule_student_availability(PDO $db, string $userId, string $startsAt, string $endsAt): array
+function schedule_student_availability(PDO $db, string $userId, string $startsAt, string $endsAt, bool $requireActive = true): array
 {
     $membership = row($db, 'SELECT group_id FROM group_memberships WHERE user_id = ?', [$userId]);
     if (!$membership) return ['status' => 'unknown', 'reason' => 'У студента не указана учебная группа.'];
-    return schedule_availability($db, $membership['group_id'], $startsAt, $endsAt) + ['groupId' => $membership['group_id']];
+    return schedule_availability($db, $membership['group_id'], $startsAt, $endsAt, $requireActive) + ['groupId' => $membership['group_id']];
 }
 
 /**

@@ -6,6 +6,7 @@ namespace PeopleProject\Svgu\Bridge;
 use PeopleProject\Events\Contracts\EventsGateway;
 use PeopleProject\Events\Contracts\HostContext;
 use PeopleProject\Events\Infrastructure\WorkspaceGateway;
+use PDO;
 use ReflectionFunction;
 use ReflectionClass;
 use RuntimeException;
@@ -23,16 +24,39 @@ final class LegacyGateway
      */
     public static function create(array $config, HostContext $host): EventsGateway
     {
+        $db = self::openDatabase($config);
+        return new WorkspaceGateway($db, $host);
+    }
+
+    /**
+     * Загружает только наше доменное ядро по явному приватному конфигу; PDO/сессию не открывает.
+     * @param array $config Проверенные projectRoot/documentRoot/appConfigFile и серверный POKEMON_CONFIG.
+     * @return array Приватные настройки домена; не передавать браузеру или в журнал.
+     * @throws RuntimeException При коллизии функций/классов/конфига; timezone движка всегда восстанавливается.
+     */
+    public static function loadDomain(array $config): array
+    {
         $root = self::configurationPaths($config);
         self::assertCompatible($root);
-        return self::preserveTimezone(static function () use ($root, $config, $host): EventsGateway {
+        return self::preserveTimezone(static function () use ($root, $config): array {
             require_once $root . '/app/database.php';
             require_once $root . '/app/backend/service.php';
+            require_once $root . '/app/integrations/onec/teacher.php';
             $expected = \configuration_validate(\configuration_read($config['appConfigFile']));
             if (\app_config() !== $expected) throw new RuntimeException('Доменный конфиг не согласован с мостом.');
-            $db = \database();
-            return new WorkspaceGateway($db, $host);
+            return $expected;
         });
+    }
+
+    /**
+     * Общее отдельное соединение БД событий для браузерного модуля и сервисного 1С-входа.
+     * @param array $config Только серверные приватные пути. @return PDO Прежняя настроенная native-PDO БД событий.
+     * @throws \Throwable При неверном конфиге/БД; не читает HTTP identity и не берёт БД оригинального движка.
+     */
+    public static function openDatabase(array $config): PDO
+    {
+        self::loadDomain($config);
+        return self::preserveTimezone(static fn(): PDO => \database());
     }
 
     /**

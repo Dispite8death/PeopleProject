@@ -18,7 +18,7 @@ trait WorkspaceWorkspace
         if (in_array('admin', $this->viewer['roles'], true)) {
             $users = array_map(fn($u) => user_view($this->db, $u), rows($this->db, 'SELECT id, name, email, active FROM users ORDER BY name'));
         }
-        $approvals = rows($this->db, 'SELECT a.* FROM group_approvals a JOIN study_groups g ON g.id = a.group_id WHERE COALESCE(g.curator_id, g.leader_id) = ?', [$this->viewer['id']]);
+        $approvals = rows($this->db, "SELECT a.* FROM group_approvals a JOIN study_groups g ON g.id=a.group_id JOIN requests r ON r.id=a.request_id WHERE r.workflow='approval' AND COALESCE(g.curator_id,g.leader_id)=?", [$this->viewer['id']]);
         return [
             'viewer' => $this->viewer, 'max' => max_status($this->db, $this->viewer['id']), 'notificationDelivery' => notification_status($this->db, $this->viewer['id']), 'groups' => $this->groups(), 'users' => $users,
             'requests' => array_map(fn($r) => $this->requestView($r), rows($this->db, 'SELECT * FROM requests WHERE author_id = ? ORDER BY created_at DESC, id', [$this->viewer['id']])),
@@ -44,7 +44,7 @@ trait WorkspaceWorkspace
         return analytics_read($this->db, function () use ($id): array {
             $r = $this->requestRow($id);
             $own = $r['author_id'] === $this->viewer['id'];
-            $representative = row($this->db, 'SELECT a.id FROM group_approvals a JOIN study_groups g ON g.id = a.group_id WHERE a.request_id = ? AND COALESCE(g.curator_id, g.leader_id) = ?', [$id, $this->viewer['id']]);
+            $representative = ($r['workflow'] ?? 'approval') === 'direct' ? null : row($this->db, 'SELECT a.id FROM group_approvals a JOIN study_groups g ON g.id = a.group_id WHERE a.request_id = ? AND COALESCE(g.curator_id, g.leader_id) = ?', [$id, $this->viewer['id']]);
             $invited = row($this->db, 'SELECT id FROM invitations WHERE request_id = ? AND user_id = ?', [$id, $this->viewer['id']]);
             if (!$own && !$representative && !$invited) problem(404, 'NOT_FOUND', 'Заявка не найдена.');
             if ($own) return request_report($this, $r);

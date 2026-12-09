@@ -13,16 +13,19 @@ def institutional_status():
                       'invitationsOrigin': 'отдельный плагин 1С без изменения типовой конфигурации',
                       'externalStudentTable': 'lkstudent', 'studentVisibility': 'только персональные приглашения',
                       'hostSourcesReceived': True, 'hostTables': 18, 'nativeRouterViewVerified': True,
+                      'studentMappingKey': 'lkstudent.zachetka, только из подтверждённого контекста ЛК',
+                      'newRequestWorkflow': 'direct; без старост/кураторов',
+                      'teacherContract': 'POST /events/service/onec/v1; source+UUID+FullName',
                       'nativeMenu': 'hardcoded; owner adds link; existing layout unchanged'},
         'unknown': ['Доверенный callback личности/полномочий и механизм административных прав',
-                    'Серверная личность, роли и CSRF движка', 'Связь host identity, local users.id, lkstudent.id/guid',
-                    'Версия/релиз и метаданные 1С; форма и пакет приглашений; транспорт/аутентификация/подпись',
+                    'Серверная личность и права движка; безопасный источник подтверждённого номера',
+                    'Версия/релиз 1С и проверка обработок в Windows ПРОФ; схема внешнего расписания',
                     'Сетевой адрес, read-only доступ и политика хранения персональных данных внешней MySQL'],
         'adapterDefaults': {'casEnabled': False, 'onecEnabled': False, 'externalSourceEnabled': False,
                             'externalSourceAllowedHosts': [], 'automaticImports': False},
         'boundaries': ['CAS адаптер не включается: сессия принадлежит ЛК, собственный CSRF изолирован в peopleproject_events.',
-                       'Прежний HTTP POST создания заявки не является согласованным приёмником приглашений 1С.',
-                       'Предложение ID+группа не принято как миграция; текущие users/роли/данные не изменены.',
+                       'Новый teacherAPI отделён от прежнего unversioned POST; все адаптеры default-disabled.',
+                       '018 хранит минимальную локальную проекцию; телефон/образовательные поля не импортируются.',
                        'iup.svgu.local.zip - образец MVC ИУП, не настоящий контракт ЛК.',
                        'tests/portal/serve.php - локальный синтетический стенд, не API или движок университета.']}
 
@@ -35,7 +38,7 @@ def module_metadata():
         'dispatch': 'EventsModule::handle(path, Request): Response',
         'manifest': 'app/modules/events/manifest.php', 'exampleBasePath': '/events',
         'compositionExample': 'examples/portal/compose.php',
-        'hostIntegrationKnown': False, 'shellOwnedBy': 'host', 'loginOwnedBy': 'host',
+        'hostIntegrationKnown': True, 'shellOwnedBy': 'host', 'loginOwnedBy': 'host',
         'nativeBridge': 'integrations/portal/svgu', 'nativeRouterViewVerified': True,
         'hostIdentityContractKnown': False, 'nativeAdminRoutesEnabled': False,
         'sourceCheckCli': 'scripts/sdo/portal-db-check.php',
@@ -45,8 +48,9 @@ def module_metadata():
         'sourceSettingsPublicFields': ['enabled', 'host', 'port', 'database', 'username', 'tls', 'hasPassword'],
         'sourceSettingsInputFields': ['enabled', 'host', 'port', 'database', 'username', 'tls', 'password', 'clearPassword'],
         'privateOnly': ['source password', 'allowlist', 'CA file', 'settings file path'],
-        'schemaChanged': False, 'externalReferenceDdl': 'docs/sdo/reference/lkstudent.schema.sql',
-        'personalDataCopied': False,
+        'schemaChanged': True, 'newMigrations': ['015', '016', '017', '018'],
+        'externalReferenceDdl': 'docs/sdo/reference/lkstudent.schema.sql',
+        'personalDataCopied': False, 'minimalProjectionImplemented': True,
         'legacyBridge': 'WorkspaceGateway -> WorkspaceService; явная локальная users/user_roles проекция',
         'browser': {'entry': 'public/assets/js/portal-events/index.js',
                     'api': 'mount(root, {fetch?, navigate?}) -> cleanup; unmount(root)',
@@ -57,7 +61,7 @@ def update_backend_map(root: Path, php: list):
     """Обновляет MVC-символы и точные исходные координаты, сохраняя прежние подробные доменные карты."""
     path = root / 'docs/sdo/backend-map.json'
     existing = json.loads(path.read_text())
-    prefixes = ('app/modules/events/', 'integrations/portal/svgu/', 'app/integrations/portal/source-check/')
+    prefixes = ('app/modules/events/', 'integrations/portal/svgu/', 'app/integrations/portal/', 'app/integrations/onec/')
     legacy = [item for item in existing['symbols'] if not item['file'].startswith(prefixes)]
     lookup = {(item['file'], item['name']): item for item in php}
     for item in legacy:

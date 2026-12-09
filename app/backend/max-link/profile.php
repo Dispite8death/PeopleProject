@@ -60,8 +60,8 @@ function max_status(PDO $db, string $userId): array
     $link = row($db, 'SELECT enabled, linked_at FROM max_links WHERE user_id = ?', [$userId]);
     $settings = max_settings();
     return [
-        'available' => (bool)max_configured(), 'linked' => $link !== null,
-        'notificationsEnabled' => $link && (bool)$link['enabled'] && notification_channel($db, $userId) === 'max',
+        'available' => max_profile_linking_enabled(), 'linked' => $link !== null,
+        'notificationsEnabled' => max_configured() && $link && (bool)$link['enabled'] && notification_channel($db, $userId) === 'max',
         'linkedAt' => $link ? str_replace(' ', 'T', $link['linked_at']) . 'Z' : null,
         'botUrl' => preg_match('/^[A-Za-z0-9_]+$/D', $settings['botUsername']) ? 'https://max.ru/' . $settings['botUsername'] : null,
     ];
@@ -80,7 +80,7 @@ function max_status(PDO $db, string $userId): array
  */
 function max_issue_code(PDO $db, array $input): array
 {
-    if (!max_configured()) problem(503, 'MAX_UNAVAILABLE', 'Подключение MAX пока не настроено.');
+    if (!max_profile_linking_enabled()) problem(503, 'MAX_LINKING_DISABLED', 'Привязка профилей к MAX выключена.');
     if (($input['consent'] ?? null) !== true) problem(422, 'VALIDATION_ERROR', 'Подтвердите согласие на привязку и личные уведомления.', ['consent' => 'Необходимо согласие.']);
     return max_atomic($db, function () use ($db) {
         $viewer = current_user($db); // Повторная проверка под блокировкой.

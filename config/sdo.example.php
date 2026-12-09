@@ -18,7 +18,7 @@ return [
     ],
     'mail' => [
         'enabled' => false,                   // Разработка не отправляет настоящую почту.
-        'dailyLimit' => 300,                  // Скользящие 24 часа, прежняя очередь сохраняется.
+        'dailyLimit' => null,                 // Университетский SMTP без квоты; missing=300 для старого Яндекса. Очередь/защита от дублей сохраняются.
         'host' => '', 'port' => 465, 'encryption' => 'smtps',
         'username' => '', 'password' => getenv('POKEMON_SMTP_PASSWORD') ?: '',
         'fromAddress' => '', 'fromName' => 'ПОКЕМОН',
@@ -26,6 +26,7 @@ return [
     ],
     'max' => [
         'enabled' => false,                   // MAX также выключен для локальных испытаний.
+        'profileLinkingEnabled' => false,     // Кодовая привязка к MAX выключена независимо от SMTP.
         'apiBase' => 'https://platform-api2.max.ru', 'botUsername' => '',
         'botToken' => getenv('POKEMON_MAX_TOKEN') ?: '', 'webhookSecret' => '',
         'caFile' => 'config/certs/russian-trusted-root.pem',

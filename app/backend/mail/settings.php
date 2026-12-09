@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Возвращает SMTP-настройки с безопасными значениями по умолчанию.
- * @return array<string,mixed> Настройки; выключенная почта не создаёт соединений.
+ * @return array<string,mixed> dailyLimit: отсутствует=300, null=без квоты, int1…300=квота;
+ * выключенная почта не создаёт соединений. null сохраняется без подстановки default.
  */
 function mail_settings(): array
 {
@@ -17,14 +18,15 @@ function mail_settings(): array
 
 /**
  * Проверяет локальную конфигурацию, не подключаясь к почтовому сервису.
- * @param array<string,mixed> $settings Настройки mail из приватного конфига.
+ * @param array<string,mixed> $settings Настройки mail из приватного конфига;
+ * dailyLimit отсутствует=300, явно null=без квоты, иначе только целое1…300.
  * @return bool true только для корректного включённого SMTPS/STARTTLS.
  */
 function mail_settings_valid(array $settings): bool
 {
     if (($settings['enabled'] ?? false) !== true) return false;
     $limit = array_key_exists('dailyLimit', $settings) ? $settings['dailyLimit'] : 300;
-    if (!is_int($limit) || $limit < 1 || $limit > 300) return false;
+    if ($limit !== null && (!is_int($limit) || $limit < 1 || $limit > 300)) return false;
     foreach (['host', 'encryption', 'username', 'password', 'fromAddress', 'fromName', 'appUrl'] as $key) {
         $value = $settings[$key] ?? null;
         if (!is_string($value) || $value === '' || str_contains($value, "\0")) return false;

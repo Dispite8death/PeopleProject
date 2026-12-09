@@ -16,7 +16,7 @@ config = json.loads(Path(source).read_text())
 if not config['database']['name'].endswith('_test'):
     raise SystemExit('Только БД с суффиксом _test.')
 # Никогда не используем настоящий токен, даже если исходный test config его содержит.
-config['max'] = {'enabled': True, 'botToken': 'fake-test-token-never-send', 'botUsername': 'test_only_bot'}
+config['max'] = {'enabled': True, 'profileLinkingEnabled': True, 'botToken': 'fake-test-token-never-send', 'botUsername': 'test_only_bot'}
 # External mail must never be inherited from a developer's config either.
 config['mail'] = {'enabled': False}
 php = ['bash', str(root / 'scripts/php.sh')] if os.name != 'nt' else ['php']

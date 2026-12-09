@@ -20,7 +20,7 @@ function user_view(PDO $db, array $user): array
     $active = array_key_exists('active', $user) ? (bool)$user['active']
         : (bool)(row($db, 'SELECT active FROM users WHERE id = ?', [$user['id']])['active'] ?? false);
     $view = [
-        'id' => $user['id'], 'name' => $user['name'], 'email' => $user['email'],
+        'id' => $user['id'], 'name' => $user['name'], 'email' => $user['email'] ?? '',
         'roles' => $roles, 'groupId' => $membership['group_id'] ?? null, 'active' => $active,
     ];
     if ((app_config()['portal']['mode'] ?? 'legacy') === 'sdo') {

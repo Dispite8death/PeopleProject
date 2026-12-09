@@ -52,12 +52,12 @@ final class EventsModel
     /**
      * Выбирает явный allowlist полей для студенческого браузера.
      * @param array<string,mixed> $item DTO invitationView() только после проверки владельца на сервере.
-     * @return array<string,mixed> Содержание события/состояние/счётчики мест без чужих групп и ПДн.
+     * @return array<string,mixed> Содержание/счётчики и ФИО автора [ПДн]; без его ID/UUID 1С/контактов и чужих групп.
      */
     private function compact(array $item): array
     {
         $keys = ['id', 'requestId', 'response', 'state', 'reservationPosition', 'reservedAt', 'allowedActions'];
-        $requestKeys = ['id', 'title', 'description', 'type', 'location', 'startsAt', 'endsAt', 'limit',
+        $requestKeys = ['id', 'title', 'description', 'type', 'location', 'authorName', 'startsAt', 'endsAt', 'limit',
             'lifecycle', 'recruitment', 'status', 'participantCount', 'reservedCount', 'needsRefill'];
         $result = array_intersect_key($item, array_fill_keys($keys, true));
         $result['request'] = array_intersect_key($item['request'], array_fill_keys($requestKeys, true));

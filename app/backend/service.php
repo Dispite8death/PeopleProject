@@ -13,6 +13,8 @@ require_once __DIR__ . '/workspace/views.php';
 require_once __DIR__ . '/workspace/workspace.php';
 require_once __DIR__ . '/workspace/availability.php';
 require_once __DIR__ . '/workspace/creation.php';
+require_once __DIR__ . '/workspace/direct-creation.php';
+require_once __DIR__ . '/workspace/direct-availability.php';
 require_once __DIR__ . '/workspace/approval.php';
 require_once __DIR__ . '/workspace/participation.php';
 require_once __DIR__ . '/workspace/reserve.php';
@@ -29,6 +31,8 @@ final class WorkspaceService
     use WorkspaceWorkspace;
     use WorkspaceAvailability;
     use WorkspaceCreation;
+    use WorkspaceDirectCreation;
+    use WorkspaceDirectAvailability;
     use WorkspaceApproval;
     use WorkspaceParticipation;
     use WorkspaceReserve;

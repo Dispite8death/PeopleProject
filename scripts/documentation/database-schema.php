@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Экспортирует только структуру отдельной локальной SDO-БД в JSON для PDF.
- * Запуск: POKEMON_CONFIG=.local/sdo/config.php bash scripts/php.sh scripts/documentation/database-schema.php
+ * Запуск: POKEMON_CONFIG=.local/sdo/test-config.json bash scripts/php.sh scripts/documentation/database-schema.php
  * Учётные данные, строки пользователей и содержимое таблиц не экспортируются.
  */
 if (PHP_SAPI !== 'cli') exit(1);
@@ -19,9 +19,9 @@ function schema_document_connection(): array
     if (!getenv('POKEMON_CONFIG')) throw new RuntimeException('Нужен явный приватный POKEMON_CONFIG.');
     $config = app_config();
     $settings = $config['database'];
-    if (($config['portal']['mode'] ?? '') !== 'sdo' || $settings['name'] !== 'peopleproject_sdo'
+    if (($config['portal']['mode'] ?? '') !== 'sdo' || $settings['name'] !== 'peopleproject_sdo_test'
         || $settings['host'] !== '127.0.0.1' || $settings['port'] !== 13327) {
-        throw new RuntimeException('Экспорт разрешён только из локальной dev-БД SDO на 13327.');
+        throw new RuntimeException('Экспорт разрешён только из локальной _test БД SDO на 13327.');
     }
     return ['db' => database(), 'name' => $settings['name']];
 }
@@ -83,7 +83,7 @@ function schema_document_indexes(array $rows): array
 
 /**
  * Снимает полную структуру схемы; значения данных и пароли не читаются.
- * @param PDO $db Проверенное dev-соединение приложения.
+ * @param PDO $db Проверенное _test соединение приложения.
  * @param string $schema Имя схемы, используемое только параметром SELECT.
  * @return array<string,mixed> Таблицы, столбцы, индексы, FK и признаки безопасного экспорта.
  */

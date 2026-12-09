@@ -18,13 +18,23 @@ function quota_verify(bool $condition, string $label): void
 
 $base = ['host' => 'smtp.example.test', 'username' => 'mail@example.test'];
 quota_verify(email_quota_policy($base)['limit'] === 300, 'Default is 300');
+quota_verify(!email_quota_policy($base)['unlimited'], 'Missing policy remains limited');
+quota_verify(email_quota_policy($base + ['dailyLimit' => null])['unlimited'] && email_quota_policy($base + ['dailyLimit' => null])['limit'] === null, 'Explicit null is unlimited, never default300');
 quota_verify(email_quota_policy($base)['windowSeconds'] === 86400, 'Fixed rolling 24 hours');
 quota_verify(email_quota_policy($base + ['dailyLimit' => 2])['limit'] === 2, 'A stricter local limit is supported');
-foreach ([0, -1, 301, '300', 3.5, null, true] as $bad) {
+foreach ([0, -1, 301, '300', 'null', '', [], 3.5, true, false] as $bad) {
     try {
         email_quota_policy($base + ['dailyLimit' => $bad]);
         throw new RuntimeException('Invalid policy accepted');
     } catch (InvalidArgumentException) { $checks++; }
+}
+$smtpSettings = $base + ['enabled' => true, 'port' => 465, 'encryption' => 'smtps',
+    'password' => 'fake-password-never-send', 'fromAddress' => 'sender@example.test',
+    'fromName' => 'Тест', 'appUrl' => 'https://example.test/', 'caFile' => ''];
+quota_verify(mail_settings_valid($smtpSettings), 'Missing dailyLimit remains valid');
+quota_verify(mail_settings_valid($smtpSettings + ['dailyLimit' => null]), 'Explicit unlimited is valid SMTP configuration');
+foreach ([false, 0, 'null', '300', 300.0] as $bad) {
+    quota_verify(!mail_settings_valid($smtpSettings + ['dailyLimit' => $bad]), 'Wrong type cannot accidentally disable quota');
 }
 $key = email_quota_account_key($base);
 quota_verify(strlen($key) === 64, 'Account key is a hash');

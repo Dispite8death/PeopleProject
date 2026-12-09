@@ -25,7 +25,7 @@ trait WorkspaceViews
             : ((bool)$r['needs_refill'] ? 'refill' : ($approved ? 'open' : 'awaiting_approvals'));
         $own = $r['author_id'] === $this->viewer['id'];
         return [
-            'id' => $r['id'], 'authorId' => $r['author_id'],
+            'id' => $r['id'], 'authorId' => $r['author_id'], 'workflow' => $r['workflow'] ?? 'approval',
             'title' => $r['title'], 'description' => $r['description'],
             'type' => $r['type'], 'location' => $r['location'],
             'startsAt' => str_replace(' ', 'T', $r['starts_at']) . 'Z',
@@ -51,10 +51,10 @@ trait WorkspaceViews
     public function approvalView(array $a): array
     {
         $r = $this->requestRow($a['request_id']);
-        $allowed = $this->responsible($a['group_id']) === $this->viewer['id']
+        $allowed = ($r['workflow'] ?? 'approval') !== 'direct' && $this->responsible($a['group_id']) === $this->viewer['id']
             && (bool)array_intersect(['curator', 'leader'], $this->viewer['roles'])
             && $a['decision'] === 'pending' && $r['lifecycle'] === 'active' && !$this->eventEnded($r);
-        $calendar = $r['audience'] === 'free' && $a['decision'] === 'pending'
+        $calendar = ($r['workflow'] ?? 'approval') !== 'direct' && $r['audience'] === 'free' && $a['decision'] === 'pending'
             ? schedule_availability($this->db, $a['group_id'], $r['starts_at'], $r['ends_at']) : null;
         $actions = $allowed ? ['approve', 'reject'] : [];
         if ($this->eventStarted($r) || ($calendar !== null && $calendar['status'] !== 'free')) $actions = array_values(array_diff($actions, ['approve']));
@@ -93,7 +93,7 @@ trait WorkspaceViews
         }
         $calendar = null;
         if ($request['audience'] === 'free' && $i['response'] === 'pending') {
-            $calendar = schedule_student_availability($this->db, $i['user_id'], $request['starts_at'], $request['ends_at']);
+            $calendar = schedule_student_availability($this->db, $i['user_id'], $request['starts_at'], $request['ends_at'], ($request['workflow'] ?? 'approval') !== 'direct');
             if ($calendar['status'] !== 'free') $allowed = array_values(array_diff($allowed, ['accept', 'reserve']));
         }
         $position = $i['response'] === 'reserved' ? (int)row($this->db, "SELECT COUNT(*) AS n FROM invitations WHERE request_id = ? AND response = 'reserved' AND (reserved_at < ? OR (reserved_at = ? AND id <= ?))", [$i['request_id'], $i['reserved_at'], $i['reserved_at'], $i['id']])['n'] : null;

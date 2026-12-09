@@ -19,7 +19,7 @@ function email_claim_next(PDO $db, array $settings): ?array
     if (!$item) return null;
     $user = row($db, 'SELECT name, email, active, directory_enabled FROM users WHERE id = ?', [$item['user_id']]);
     $reason = !$user || !(bool)$user['active'] || !(bool)$user['directory_enabled'] ? 'USER_INACTIVE'
-        : ($user['email'] !== $item['recipient_email'] ? 'EMAIL_CHANGED'
+        : (notification_recipient_email($db, $item['user_id'], $user['email']) !== $item['recipient_email'] ? 'EMAIL_CHANGED'
         : (notification_channel($db, $item['user_id']) !== 'email' ? 'CHANNEL_CHANGED'
         : (!email_notification_current($db, $item) ? 'NOTIFICATION_OBSOLETE' : null)));
     if ($reason !== null) {

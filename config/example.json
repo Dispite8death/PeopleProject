@@ -23,6 +23,7 @@
   },
   "max": {
     "enabled": false,
+    "profileLinkingEnabled": false,
     "apiBase": "https://platform-api2.max.ru",
     "botUsername": "se15130999_bot",
     "botToken": "",

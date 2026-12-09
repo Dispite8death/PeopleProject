@@ -31,6 +31,7 @@ function max_numeric_id(mixed $value): ?string
  */
 function max_link_from_code(PDO $db, string $sender, string $code): string
 {
+    if (!max_profile_linking_enabled()) return 'Привязка профилей к MAX выключена администратором.';
     $bucket = hash('sha256', 'link:' . $sender);
     execute_sql($db, 'INSERT IGNORE INTO max_rate_limits (bucket, attempts, window_started) VALUES (?, 0, ?)', [$bucket, time()]);
     $rate = row($db, 'SELECT * FROM max_rate_limits WHERE bucket = ?', [$bucket]);

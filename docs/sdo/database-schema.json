@@ -1,7 +1,7 @@
 {
-    "schema": "peopleproject_sdo",
+    "schema": "peopleproject_sdo_test",
     "profile": "sdo",
-    "generatedAtUtc": "2026-12-06T03:19:59+00:00",
+    "generatedAtUtc": "2026-12-09T11:35:31+00:00",
     "metadataOnly": true,
     "containsPersonalData": false,
     "containsSecrets": false,
@@ -2952,6 +2952,122 @@
             ]
         },
         {
+            "name": "onec_teacher_identities",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "source_id",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "platform_user_id",
+                    "position": 2,
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 3,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "identity_kind",
+                    "position": 4,
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "defaultValue": "'uuid'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "created_at",
+                    "position": 5,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "origin_owned",
+                    "position": 6,
+                    "type": "tinyint(1)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "source_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "platform_user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "source_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": [
+                {
+                    "name": "CONSTRAINT_1",
+                    "clause": "`identity_kind` in ('uuid','adapter')"
+                }
+            ]
+        },
+        {
             "name": "requests",
             "engine": "InnoDB",
             "collation": "utf8mb4_general_ci",
@@ -3101,8 +3217,19 @@
                     "comment": ""
                 },
                 {
-                    "name": "updated_at",
+                    "name": "workflow",
                     "position": 14,
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "defaultValue": "'approval'",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "updated_at",
+                    "position": 15,
                     "type": "datetime",
                     "nullable": false,
                     "defaultValue": "current_timestamp()",
@@ -3161,6 +3288,10 @@
                 }
             ],
             "checks": [
+                {
+                    "name": "chk_requests_workflow",
+                    "clause": "`workflow` in ('approval','direct')"
+                },
                 {
                     "name": "CONSTRAINT_1",
                     "clause": "`type` in ('help','event')"
@@ -3339,6 +3470,174 @@
             "checks": []
         },
         {
+            "name": "source_student_identities",
+            "engine": "InnoDB",
+            "collation": "utf8mb4_general_ci",
+            "comment": "",
+            "columns": [
+                {
+                    "name": "source",
+                    "position": 1,
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "student_number",
+                    "position": 2,
+                    "type": "varchar(45)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "PRI",
+                    "extra": "",
+                    "collation": "utf8mb4_bin",
+                    "comment": ""
+                },
+                {
+                    "name": "source_row_id",
+                    "position": 3,
+                    "type": "bigint(20) unsigned",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "user_id",
+                    "position": 4,
+                    "type": "varchar(36)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "UNI",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "origin_owned",
+                    "position": 5,
+                    "type": "tinyint(1)",
+                    "nullable": false,
+                    "defaultValue": "0",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                },
+                {
+                    "name": "notification_email",
+                    "position": 6,
+                    "type": "varchar(254)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "managed_group_id",
+                    "position": 7,
+                    "type": "varchar(36)",
+                    "nullable": true,
+                    "defaultValue": "NULL",
+                    "keyFlag": "MUL",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "source_hash",
+                    "position": 8,
+                    "type": "char(64)",
+                    "nullable": false,
+                    "defaultValue": null,
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": "utf8mb4_general_ci",
+                    "comment": ""
+                },
+                {
+                    "name": "last_seen_at",
+                    "position": 9,
+                    "type": "datetime",
+                    "nullable": false,
+                    "defaultValue": "current_timestamp()",
+                    "keyFlag": "",
+                    "extra": "",
+                    "collation": null,
+                    "comment": ""
+                }
+            ],
+            "indexes": [
+                {
+                    "name": "managed_group_id",
+                    "unique": false,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "managed_group_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "PRIMARY",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "source",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "student_number",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "source",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "source",
+                            "prefixLength": null,
+                            "order": "A"
+                        },
+                        {
+                            "name": "source_row_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                },
+                {
+                    "name": "user_id",
+                    "unique": true,
+                    "type": "BTREE",
+                    "columns": [
+                        {
+                            "name": "user_id",
+                            "prefixLength": null,
+                            "order": "A"
+                        }
+                    ]
+                }
+            ],
+            "checks": []
+        },
+        {
             "name": "study_groups",
             "engine": "InnoDB",
             "collation": "utf8mb4_general_ci",
@@ -3504,8 +3803,8 @@
                     "name": "email",
                     "position": 3,
                     "type": "varchar(254)",
-                    "nullable": false,
-                    "defaultValue": null,
+                    "nullable": true,
+                    "defaultValue": "NULL",
                     "keyFlag": "UNI",
                     "extra": "",
                     "collation": "utf8mb4_general_ci",
@@ -4058,6 +4357,19 @@
             "onUpdate": "RESTRICT"
         },
         {
+            "table": "onec_teacher_identities",
+            "name": "onec_teacher_identities_ibfk_1",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
             "table": "requests",
             "name": "requests_ibfk_1",
             "columns": [
@@ -4077,6 +4389,45 @@
                 "updated_by"
             ],
             "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "source_student_identities",
+            "name": "source_student_identities_ibfk_1",
+            "columns": [
+                "source"
+            ],
+            "targetTable": "directory_sources",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "source_student_identities",
+            "name": "source_student_identities_ibfk_2",
+            "columns": [
+                "user_id"
+            ],
+            "targetTable": "users",
+            "targetColumns": [
+                "id"
+            ],
+            "onDelete": "RESTRICT",
+            "onUpdate": "RESTRICT"
+        },
+        {
+            "table": "source_student_identities",
+            "name": "source_student_identities_ibfk_3",
+            "columns": [
+                "managed_group_id"
+            ],
+            "targetTable": "study_groups",
             "targetColumns": [
                 "id"
             ],

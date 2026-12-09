@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:v8="http://v8.1c.ru/8.1/data/core" version="2.17">
+  <AutoCommandBar name="FormCommandBar" id="-1">
+    <Autofill>false</Autofill>
+  </AutoCommandBar>
+  <Events>
+    <Event name="OnCreateAtServer">ПриСозданииНаСервере</Event>
+  </Events>
+  <ChildItems>
+    <UsualGroup name="CardActions" id="1">
+      <Group>Horizontal</Group>
+      <ShowTitle>false</ShowTitle>
+      <HorizontalStretch>true</HorizontalStretch>
+      <ChildItems>
+        <Button name="ОбновитьКарточкуButton" id="2">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ОбновитьКарточку</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Обновить карточку</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Обновить карточку</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+        <Button name="ИзменитьЗаявкуButton" id="4">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ИзменитьЗаявку</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Изменить заявку</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Изменить заявку</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+        <Button name="ОтменитьЗаявкуButton" id="6">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ОтменитьЗаявку</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Отменить заявку</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Отменить заявку</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+        <Button name="ЗавершитьЗаявкуButton" id="8">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ЗавершитьЗаявку</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Завершить заявку</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Завершить заявку</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+      </ChildItems>
+    </UsualGroup>
+    <LabelField name="CardTitle" id="10">
+      <DataPath>CardTitle</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Заявка</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Заявка</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+      <Height>1</Height>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>1</MaxHeight>
+      <AutoMaxWidth>false</AutoMaxWidth>
+      <MaxWidth>0</MaxWidth>
+    </LabelField>
+    <LabelField name="CardInfo" id="11">
+      <DataPath>CardInfo</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Время, место и состояние</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Время, место и состояние</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+      <Height>3</Height>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>3</MaxHeight>
+      <AutoMaxWidth>false</AutoMaxWidth>
+      <MaxWidth>0</MaxWidth>
+    </LabelField>
+    <InputField name="DescriptionText" id="12">
+      <DataPath>DescriptionText</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Описание заявки</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Описание заявки</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+      <ReadOnly>true</ReadOnly>
+      <MultiLine>true</MultiLine>
+      <Height>3</Height>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>3</MaxHeight>
+    </InputField>
+    <LabelField name="Summary" id="13">
+      <DataPath>Summary</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Сводка</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Сводка</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+      <Height>2</Height>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>2</MaxHeight>
+      <AutoMaxWidth>false</AutoMaxWidth>
+      <MaxWidth>0</MaxWidth>
+    </LabelField>
+    <UsualGroup name="CardTables" id="14">
+      <Group>Horizontal</Group>
+      <ShowTitle>false</ShowTitle>
+      <HorizontalStretch>true</HorizontalStretch>
+      <ChildItems>
+        <UsualGroup name="GroupSection" id="15">
+          <Group>Vertical</Group>
+          <ShowTitle>true</ShowTitle>
+          <HorizontalStretch>true</HorizontalStretch>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Группы</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Группы</v8:content>
+            </v8:item>
+          </Title>
+          <ChildItems>
+            <Table name="GroupTable" id="16">
+              <DataPath>GroupRows</DataPath>
+              <Representation>List</Representation>
+              <ReadOnly>true</ReadOnly>
+              <Height>12</Height>
+              <Title>
+                <v8:item>
+                  <v8:lang>ru</v8:lang>
+                  <v8:content>Приглашённые группы и ответы студентов</v8:content>
+                </v8:item>
+                <v8:item>
+                  <v8:lang>en</v8:lang>
+                  <v8:content>Приглашённые группы и ответы студентов</v8:content>
+                </v8:item>
+              </Title>
+              <ChildItems>
+                <InputField name="GroupGroupName" id="17">
+                  <DataPath>GroupRows.GroupName</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Группа</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Группа</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="GroupInvited" id="18">
+                  <DataPath>GroupRows.Invited</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Приглашены</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Приглашены</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="GroupAccepted" id="19">
+                  <DataPath>GroupRows.Accepted</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Участники</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Участники</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="GroupReserved" id="20">
+                  <DataPath>GroupRows.Reserved</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Запасные</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Запасные</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="GroupDeclined" id="21">
+                  <DataPath>GroupRows.Declined</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Отказались</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Отказались</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="GroupPending" id="22">
+                  <DataPath>GroupRows.Pending</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Без ответа</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Без ответа</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+              </ChildItems>
+              <ChangeRowSet>false</ChangeRowSet>
+              <ChangeRowOrder>false</ChangeRowOrder>
+              <AutoInsertNewRow>false</AutoInsertNewRow>
+              <AutoAddIncomplete>false</AutoAddIncomplete>
+              <AutoCommandBar name="GroupTableCommandBar" id="23">
+                <Autofill>false</Autofill>
+              </AutoCommandBar>
+              <HorizontalStretch>true</HorizontalStretch>
+              <VerticalStretch>true</VerticalStretch>
+              <SearchStringLocation>Top</SearchStringLocation>
+              <SearchOnInput>Use</SearchOnInput>
+            </Table>
+          </ChildItems>
+          <VerticalStretch>true</VerticalStretch>
+          <Width>65</Width>
+        </UsualGroup>
+        <UsualGroup name="StudentSection" id="24">
+          <Group>Vertical</Group>
+          <ShowTitle>true</ShowTitle>
+          <HorizontalStretch>true</HorizontalStretch>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Ответы студентов</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Ответы студентов</v8:content>
+            </v8:item>
+          </Title>
+          <ChildItems>
+            <UsualGroup name="ResponseActions" id="25">
+              <Group>Horizontal</Group>
+              <ShowTitle>false</ShowTitle>
+              <HorizontalStretch>true</HorizontalStretch>
+              <ChildItems>
+                <LabelField name="ResponseCount" id="26">
+                  <DataPath>ResponseCount</DataPath>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Ответы</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Ответы</v8:content>
+                    </v8:item>
+                  </Title>
+                  <HorizontalStretch>true</HorizontalStretch>
+                  <Height>1</Height>
+                  <VerticalStretch>false</VerticalStretch>
+                  <AutoMaxHeight>false</AutoMaxHeight>
+                  <MaxHeight>1</MaxHeight>
+                  <AutoMaxWidth>false</AutoMaxWidth>
+                  <MaxWidth>0</MaxWidth>
+                </LabelField>
+                <Button name="ЕщёОтветыButton" id="27">
+                  <Type>UsualButton</Type>
+                  <CommandName>Form.Command.ЕщёОтветы</CommandName>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Показать ещё ответы</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Показать ещё ответы</v8:content>
+                    </v8:item>
+                  </Title>
+                </Button>
+              </ChildItems>
+            </UsualGroup>
+            <Table name="StudentTable" id="29">
+              <DataPath>StudentRows</DataPath>
+              <Representation>List</Representation>
+              <ReadOnly>true</ReadOnly>
+              <Height>12</Height>
+              <Title>
+                <v8:item>
+                  <v8:lang>ru</v8:lang>
+                  <v8:content>Адресаты только выбранной своей заявки</v8:content>
+                </v8:item>
+                <v8:item>
+                  <v8:lang>en</v8:lang>
+                  <v8:content>Адресаты только выбранной своей заявки</v8:content>
+                </v8:item>
+              </Title>
+              <ChildItems>
+                <InputField name="StudentTableStudentName" id="30">
+                  <DataPath>StudentRows.StudentName</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Студент</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Студент</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="StudentTableGroupName" id="31">
+                  <DataPath>StudentRows.GroupName</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Группа</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Группа</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="StudentTableResponse" id="32">
+                  <DataPath>StudentRows.Response</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Ответ</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Ответ</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+                <InputField name="StudentTableReservePosition" id="33">
+                  <DataPath>StudentRows.ReservePosition</DataPath>
+                  <ReadOnly>true</ReadOnly>
+                  <Title>
+                    <v8:item>
+                      <v8:lang>ru</v8:lang>
+                      <v8:content>Позиция в резерве</v8:content>
+                    </v8:item>
+                    <v8:item>
+                      <v8:lang>en</v8:lang>
+                      <v8:content>Позиция в резерве</v8:content>
+                    </v8:item>
+                  </Title>
+                </InputField>
+              </ChildItems>
+              <ChangeRowSet>false</ChangeRowSet>
+              <ChangeRowOrder>false</ChangeRowOrder>
+              <AutoInsertNewRow>false</AutoInsertNewRow>
+              <AutoAddIncomplete>false</AutoAddIncomplete>
+              <AutoCommandBar name="StudentTableCommandBar" id="34">
+                <Autofill>false</Autofill>
+              </AutoCommandBar>
+              <HorizontalStretch>true</HorizontalStretch>
+              <VerticalStretch>true</VerticalStretch>
+              <SearchStringLocation>Top</SearchStringLocation>
+              <SearchOnInput>Use</SearchOnInput>
+            </Table>
+          </ChildItems>
+          <VerticalStretch>true</VerticalStretch>
+          <Width>75</Width>
+        </UsualGroup>
+      </ChildItems>
+    </UsualGroup>
+  </ChildItems>
+  <Attributes>
+    <Attribute name="Object" id="1">
+      <Type>
+        <v8:Type>cfg:ExternalDataProcessorObject.PeopleProject</v8:Type>
+      </Type>
+      <MainAttribute>true</MainAttribute>
+    </Attribute>
+    <Attribute name="CurrentExternalId" id="2">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>36</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="CardTitle" id="3">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>160</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="CardInfo" id="4">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>4096</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="DescriptionText" id="5">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>5000</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="Summary" id="6">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>0</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="ResponseCount" id="7">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>160</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="StudentOffset" id="8">
+      <Type>
+        <v8:Type>xs:decimal</v8:Type>
+        <v8:NumberQualifiers>
+          <v8:Digits>10</v8:Digits>
+          <v8:FractionDigits>0</v8:FractionDigits>
+          <v8:AllowedSign>Nonnegative</v8:AllowedSign>
+        </v8:NumberQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="LifecycleKey" id="9">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>36</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="LifecycleSubject" id="10">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>36</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="LifecycleAction" id="11">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>15</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="CanEdit" id="12">
+      <Type>
+        <v8:Type>xs:boolean</v8:Type>
+      </Type>
+    </Attribute>
+    <Attribute name="CanCancel" id="13">
+      <Type>
+        <v8:Type>xs:boolean</v8:Type>
+      </Type>
+    </Attribute>
+    <Attribute name="CanComplete" id="14">
+      <Type>
+        <v8:Type>xs:boolean</v8:Type>
+      </Type>
+    </Attribute>
+    <Attribute name="GroupRows" id="15">
+      <Type>
+        <v8:Type>v8:ValueTable</v8:Type>
+      </Type>
+      <Columns>
+        <Column name="GroupName" id="1">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>160</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Invited" id="2">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Accepted" id="3">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Reserved" id="4">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Declined" id="5">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Pending" id="6">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+      </Columns>
+    </Attribute>
+    <Attribute name="StudentRows" id="16">
+      <Type>
+        <v8:Type>v8:ValueTable</v8:Type>
+      </Type>
+      <Columns>
+        <Column name="StudentName" id="1">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>160</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="GroupName" id="2">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>160</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Response" id="3">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>60</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="ReservePosition" id="4">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>20</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+      </Columns>
+    </Attribute>
+  </Attributes>
+  <Commands>
+    <Command name="ОбновитьКарточку" id="3">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Обновить карточку</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Обновить карточку</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ОбновитьКарточку</Action>
+    </Command>
+    <Command name="ИзменитьЗаявку" id="5">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Изменить заявку</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Изменить заявку</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ИзменитьЗаявку</Action>
+    </Command>
+    <Command name="ОтменитьЗаявку" id="7">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Отменить заявку</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Отменить заявку</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ОтменитьЗаявку</Action>
+    </Command>
+    <Command name="ЗавершитьЗаявку" id="9">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Завершить заявку</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Завершить заявку</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ЗавершитьЗаявку</Action>
+    </Command>
+    <Command name="ЕщёОтветы" id="28">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Показать ещё ответы</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Показать ещё ответы</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ЕщёОтветы</Action>
+    </Command>
+  </Commands>
+</Form>

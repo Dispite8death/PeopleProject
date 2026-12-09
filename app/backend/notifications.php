@@ -4,6 +4,7 @@ require_once __DIR__ . '/support.php';
 require_once __DIR__ . '/notification-preferences.php';
 require_once __DIR__ . '/max-action-ui.php';
 require_once __DIR__ . '/notification-policy.php';
+require_once __DIR__ . '/notification-recipient.php';
 
 /**
  * Записывает событие в личную историю и, если оно разрешено политикой, ставит доставку ровно в выбранный канал.
@@ -39,7 +40,10 @@ function notify_user(PDO $db, string $userId, ?string $requestId, string $title,
         }
     } elseif ($channel === 'email' && mail_configured()) {
         $recipient = row($db, 'SELECT email FROM users WHERE id = ? AND active = 1 AND directory_enabled = 1', [$userId]);
-        if ($recipient) execute_sql($db, 'INSERT INTO email_outbox (id, event_key, user_id, notification_id, recipient_email) VALUES (?, ?, ?, ?, ?)', [new_id(), 'notification:' . $id, $userId, $id, $recipient['email']]);
+        $email = $recipient ? notification_recipient_email($db, $userId, $recipient['email']) : null;
+        if ($email !== null) {
+            execute_sql($db, 'INSERT INTO email_outbox (id, event_key, user_id, notification_id, recipient_email) VALUES (?, ?, ?, ?, ?)', [new_id(), 'notification:' . $id, $userId, $id, $email]);
+        }
     }
 }
 

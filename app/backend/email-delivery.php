@@ -4,6 +4,7 @@ require_once __DIR__ . '/notification-preferences.php';
 require_once __DIR__ . '/mail-template.php';
 require_once __DIR__ . '/email-quota.php';
 require_once __DIR__ . '/notification-policy.php';
+require_once __DIR__ . '/notification-recipient.php';
 
 /** Обработка очереди email с повторной проверкой политики и квоты. Совместимый фасад для существующих вызовов. */
 require_once __DIR__ . '/email-delivery/policy.php';

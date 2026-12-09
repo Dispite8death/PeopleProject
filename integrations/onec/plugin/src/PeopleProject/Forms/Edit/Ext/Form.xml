@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:v8="http://v8.1c.ru/8.1/data/core" version="2.17">
+  <AutoCommandBar name="FormCommandBar" id="-1">
+    <Autofill>false</Autofill>
+  </AutoCommandBar>
+  <Events>
+    <Event name="OnCreateAtServer">ПриСозданииНаСервере</Event>
+  </Events>
+  <ChildItems>
+    <Button name="СохранитьИзмененияButton" id="20">
+      <Type>UsualButton</Type>
+      <CommandName>Form.Command.СохранитьИзменения</CommandName>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Сохранить / повторить тот же пакет</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Сохранить / повторить тот же пакет</v8:content>
+        </v8:item>
+      </Title>
+    </Button>
+    <LabelField name="ImmutableInterval" id="3">
+      <DataPath>ImmutableInterval</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Время мероприятия (не изменяется)</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Время мероприятия (не изменяется)</v8:content>
+        </v8:item>
+      </Title>
+      <ReadOnly>true</ReadOnly>
+      <HorizontalStretch>true</HorizontalStretch>
+      <Height>2</Height>
+    </LabelField>
+    <InputField name="RequestTitle" id="4">
+      <DataPath>RequestTitle</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Название</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Название</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+    </InputField>
+    <InputField name="Description" id="5">
+      <DataPath>Description</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Описание</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Описание</v8:content>
+        </v8:item>
+      </Title>
+      <MultiLine>true</MultiLine>
+      <Height>6</Height>
+      <HorizontalStretch>true</HorizontalStretch>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>6</MaxHeight>
+    </InputField>
+    <InputField name="Location" id="6">
+      <DataPath>Location</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Место</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Место</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+    </InputField>
+    <CheckBoxField name="Unlimited" id="7">
+      <DataPath>Unlimited</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Без ограничения участников</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Без ограничения участников</v8:content>
+        </v8:item>
+      </Title>
+      <Events>
+        <Event name="OnChange">БезОграниченияПриИзменении</Event>
+      </Events>
+    </CheckBoxField>
+    <InputField name="Capacity" id="8">
+      <DataPath>Capacity</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Количество участников</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Количество участников</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+    </InputField>
+  </ChildItems>
+  <Attributes>
+    <Attribute name="Object" id="1">
+      <Type>
+        <v8:Type>cfg:ExternalDataProcessorObject.PeopleProject</v8:Type>
+      </Type>
+      <MainAttribute>true</MainAttribute>
+    </Attribute>
+    <Attribute name="ExternalId" id="3">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>36</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="ImmutableInterval" id="4">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>120</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="RequestTitle" id="5">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>160</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="Description" id="6">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>5000</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="Location" id="7">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>255</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="Unlimited" id="8">
+      <Type>
+        <v8:Type>xs:boolean</v8:Type>
+      </Type>
+    </Attribute>
+    <Attribute name="Capacity" id="9">
+      <Type>
+        <v8:Type>xs:decimal</v8:Type>
+        <v8:NumberQualifiers>
+          <v8:Digits>10</v8:Digits>
+          <v8:FractionDigits>0</v8:FractionDigits>
+          <v8:AllowedSign>Nonnegative</v8:AllowedSign>
+        </v8:NumberQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="CanEdit" id="10">
+      <Type>
+        <v8:Type>xs:boolean</v8:Type>
+      </Type>
+    </Attribute>
+    <Attribute name="Frozen" id="11">
+      <Type>
+        <v8:Type>xs:boolean</v8:Type>
+      </Type>
+    </Attribute>
+    <Attribute name="PendingBody" id="12">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>0</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="OperationKey" id="13">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>36</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="LastSavedBody" id="14">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>0</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+  </Attributes>
+  <Commands>
+    <Command name="СохранитьИзменения" id="1">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Сохранить изменения / повторить</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Сохранить изменения / повторить</v8:content>
+        </v8:item>
+      </Title>
+      <Action>СохранитьИзменения</Action>
+    </Command>
+  </Commands>
+</Form>

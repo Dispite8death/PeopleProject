@@ -68,5 +68,5 @@ test('load fetches quota and respects pagination without client-side slicing or 
  const manager=ui(),calls=[];
  manager.getApi=()=>({getEmailQueue:async filters=>{calls.push(filters);return {items:[pending],pagination:{page:2,pages:3,perPage:25,total:60},counts:{pending:40,sent:20},serverTime:now};},getNotificationQuota:async()=>({used:300,limit:300,remaining:0,pending:40,deferred:40,windowHours:24,nextAvailableAt:'2026-12-05T04:00:00Z'})});
  await manager.load({state:'pending',search:'student',page:2,perPage:100});assert.equal(calls[0].perPage,25);assert.equal(manager.data.items[0].recipient.email,'student@example.test');
- const html=manager.render();assert(html.includes('Страница 2 из 3'));assert(html.includes('Найдено писем: 60'));assert(html.includes('Отложено из-за лимита'));assert(html.includes('300'));assert(html.includes('Общий лимит отправок'));assert(html.includes('name="search"'));
+ const html=manager.render();assert(html.includes('Страница 2 из 3'));assert(html.includes('Найдено писем: 60'));assert(html.includes('Отложено из-за лимита'));assert(html.includes('300'));assert(html.includes('Настройки отправки'));assert(html.includes('name="search"'));
 });

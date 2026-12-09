@@ -51,6 +51,13 @@ $kernel = new BridgeKernel($config);
 $json = ['Accept' => 'application/json'];
 $list = $kernel->handle('/events', new Request('GET'));
 svgu_legacy_check($list->status === 200 && str_contains($list->body, '/events/requests/event-one'), 'Real legacy PDO lookup must list own invitation.');
+$teacherName = row(database(), 'SELECT name FROM users WHERE id=?', ['teacher'])['name'];
+svgu_legacy_check(str_contains($list->body, htmlspecialchars($teacherName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')), 'Invited student sees author display name from local profile.');
+$studentModel = new \PeopleProject\Events\Models\EventsModel($gateway);
+$card = $studentModel->detail('event-one');
+svgu_legacy_check($card['request']['authorName'] === $teacherName, 'Personal DTO includes exact author name.');
+svgu_legacy_check(!isset($card['request']['authorId']) && !isset($card['request']['instructorExternalId'])
+    && !isset($card['request']['email']), 'Personal DTO excludes internal author ID, platform UUID and contact.');
 svgu_legacy_check(!str_contains($list->body, 'event-private'), 'Real legacy list excludes uninvited event.');
 $private = $kernel->handle('/events/requests/event-private', new Request('GET', [], [], $json));
 svgu_legacy_check($private->status === 404, 'Real legacy detail hides uninvited event.');

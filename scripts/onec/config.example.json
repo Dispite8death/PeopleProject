@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "executable": null,
+  "filebase": ".local/onec-training/peopleproject_build_test",
+  "source": "integrations/onec/plugin/src/PeopleProject.xml",
+  "output": "output/onec/PeopleProject.epf",
+  "privateDirectory": ".local/onec-training",
+  "headless": true,
+  "timeoutSeconds": 90,
+  "testArtifact": false
+}

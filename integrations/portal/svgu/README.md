@@ -10,6 +10,8 @@
 | --- | --- |
 | `application/config/routes/routes.events.php` | `<ЛК>/application/config/routes/routes.events.php` |
 | `application/controllers/EventsController.php` | `<ЛК>/application/controllers/EventsController.php` |
+| `application/config/routes/routes.onecevents.php` | `<ЛК>/application/config/routes/routes.onecevents.php` |
+| `application/controllers/OneceventsController.php` | `<ЛК>/application/controllers/OneceventsController.php` |
 | `application/views/events/module.php` | `<ЛК>/application/views/events/module.php` |
 | `autoload.php`, `bootstrap.php`, `config-location.php` | `<ЛК>/modules/peopleproject-events/` |
 | весь каталог `bridge/` | `<ЛК>/modules/peopleproject-events/bridge/` |
@@ -60,6 +62,43 @@ bash scripts/php.sh tests/svgu-portal-native.php \
 ```
 
 Без приватного original и SHA-манифеста второй тест завершится кодом 77 без скачивания или подмены оригинала. Он использует только настоящие `Router`, `Controller`, `View` и layout в отдельном временном overlay; `index.php`, конфиги, vendor, модели и БД оригинала не запускаются. Все исходные SHA проверяются до и после. Тестовый callback личности и fake gateway — исключительно синтетический стенд, **не пример production-авторизации**. Проверяются персональная видимость, методы, CSRF/ротация, неприкосновенность session-ключей, отсутствие admin/config-маршрутов, закрытый runtime и отсутствие конфигурации из HTTP. Внешних писем, API-запросов и реальной БД в этих проверках нет.
+
+## Отдельный сервис преподавателей 1С
+
+Новый `OneceventsController` принимает `/events/service/onec/v1/...` независимо от браузерного раздела. Для него не нужны callbacks личности/готовности layout, cookie или CSRF ЛК; родной index может уже открыть сессию, но сервис её не читает и не меняет. `onecService.enabled=false` в bridge-конфиге оставляет вход закрытым независимо от browser `enabled`. Bearer/TLS и политика дополнительно задаются в приватном `appConfigFile.integrations.onec`: `enabled`, `token`, `source`, **`groupProvider`**, **`provisionPolicy`**, `allowLoopbackHttp=false`. CORS не включается, входящие Cookie и Origin отвергаются. Для тестов открытый HTTP разрешается только loopback-политикой. Старый endpoint создания сохранён отдельно для совместимости.
+
+Все методы — POST JSON. Общая оболочка: `schemaVersion:1`, `instructorExternalId` — UUID текущего пользователя платформы, `instructorName` — его полное имя, обязательная строка 1–120 символов. Эти данные извлекает **сервер 1С**, не поля формы. ФИО служит отображению, а не поиску/слиянию пользователей; email из 1С не требуется. Успех `{ok:true,data}`, ошибка `{ok:false,error:{code,message,fields}}`.
+
+| Метод после `/events/service/onec/v1` | Дополнительные поля | Результат `data` |
+| --- | --- | --- |
+| `/groups/query` | `offset?`, `limit?`, `search?` | `groups`, `pagination` |
+| `/availability/query` | `startsAt`, `endsAt`, `offset?`, `limit?`, `search?` | `groups`, `interval`, `hasKnownSchedule`, `pagination` |
+| `/requests` | `externalId`, `request` | Узкая карточка, 201 при создании/200 при точном повторе |
+| `/requests/query` | `offset?`, `limit?`, `lifecycle?` | `requests`, `pagination`, `totals` всех своих заявок |
+| `/requests/detail` | `externalId` | `request`, `summary`, группы рассылки `groups` с числом ответов |
+| `/requests/responses/query` | `externalId`, `offset?`, `limit?` | `students`, `pagination` |
+| `/requests/update` | `externalId`, `request` с разрешёнными изменениями | Узкая карточка |
+| `/requests/lifecycle` | `externalId`, `action: cancel|complete` | Узкая карточка |
+
+Страница ограничена 100 строками, `offset` — 0–100000. Даты — ISO 8601 с timezone; подбор допускает не более 31 суток. `search` фильтрует выдачу свободности, а не сам доменный алгоритм. Создание принимает `title` (1–160), `description` (1–5000), `type: event|help`, `location` (до 255), `startsAt`, `endsAt`, `audience: selected|all|free`, `limit` (обязательный `null` или положительное целое), `groupExternalIds` для ручного выбора. Редактирование допускает только `title`, `description`, `location`, `limit`; время/тип/аудитория не меняются прежним доменом. Неизвестные поля отклоняются.
+
+`requests/query.totals` содержит `total`, `active`, `cancelled`, `completed` по всему собственному source+UUID+локальному автору, независимо от текущей страницы и фильтра lifecycle. `pagination.total` относится к выбранному фильтру. Все числа и строки текущей страницы читаются в одном согласованном снимке; чужие источники или UUID в сводку не попадают.
+
+Группа имеет `externalId|null`, `name`, `selectable`, `reason`, `availability`; свободность дополнительно содержит численность. Доступна группа с явной `directory_groups`-привязкой к `groupProvider` и подтверждённым составом студентов (`active=1`, `directory_enabled=1`, роль student). Староста, куратор и прежний draft/active статус не являются условием direct-приглашения. Группы без привязки или состава видны с объяснением, выбрать их нельзя. `all/free` вычисляются только внутри серверного mapped-каталога с составом и не приглашают посторонние legacy-группы. Расписание используется только существующее локальное; неизвестную внешнюю схему сервис не угадывает.
+
+Новый teacherAPI **всегда** выбирает `workflow=direct` сервером. После создания сразу появляются персональные приглашения студентов и соответствующие задания уведомлений; согласование старостой/куратором отсутствует. Миграция 017 сохраняет `workflow=approval` у старых заявок. Технические строки старого реестра групп direct-заявки не являются решениями людей и не показываются как «согласовано». `request.workflow` явно различает режимы; direct-сводка групп содержит только `total`, а каждая строка `groups` — `externalId`, `name`, `counts:{total,pending,accepted,reserved,declined}`. Персональные строки ответов доступны отдельной ограниченной страницей.
+
+Персональные строки доступны **только автору этого source+UUID и фактическому локальному автору заявки**: `studentName`, `groupName`, `status`, `reservePosition`. Скрытые причины/контакты не выдаются, `withdrawn` представлен как `declined`. Даже несколько UUID одного локального человека не открывают origin другого UUID. Для create/update/lifecycle требуется стабильный `Idempotency-Key`; точный повтор не создаёт заявку и не повторяет уведомления. 422 откатывает незавершённую команду, а после тайм-аута следует повторить прежнее тело и ключ.
+
+Миграция 015 создаёт **отдельную** `onec_teacher_identities(source_id,platform_user_id,user_id)`: UUID платформы не занимает привязку каталога/CAS в `directory_users`. Миграция 016 разрешает `users.email=NULL` и добавляет `origin_owned`. Политики:
+
+- `disabled`/отсутствие — teacherAPI закрыт.
+- `admitted-platform-users` — каждый пользователь, которому администратор 1С разрешил плагин, считается преподавателем. Первое обращение под общей блокировкой создаёт отдельного автора с `active=0`, `email=NULL`, случайным недоступным паролем и только ролью teacher. Нет локального входа, писем активации или прав admin. Совпавшие ФИО не связывают профили. Имя обновляется только у своего auto-profile, который не стал локальным admin и не связан с каталогом.
+- `explicit-bindings` — альтернативный ручной режим с проверкой существующей локальной роли teacher. CLI `scripts/sdo/onec-bind.php --source=... --platform-user=UUID --user=existing-id --confirm` работает только с явным приватным `POKEMON_CONFIG`; существующие профили и роли не создаёт/не меняет. Перепривязка занятого UUID другому профилю запрещена. Нестандартный стабильный adapter ID требует и отдельного CLI-флага, и явного серверного `allowAdapterInstructorIds`; UUID — основной контракт.
+
+Любая политика сохраняет отзыв `directory_enabled=0`; источник его не снимает. Локальные/CLI-bound/admin-профили не переименовываются. Подтверждение допуска к плагину и формирование доверенного текущего пользователя остаются обязанностью администратора и сервера 1С.
+
+Полная HTTP/PDO-регрессия сервиса: `POKEMON_CONFIG=.local/sdo/test-config.json python3 tests/onec-teacher-http.py`. Скрипт работает только со своим loopback:13327 `_test`, останавливает только собственные процессы, проверяет настоящий нативный контроллер при наличии приватного original и не отправляет внешних писем/MAX.
 
 ### Проверка реальной доменной сборки
 

@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:v8="http://v8.1c.ru/8.1/data/core" version="2.17">
+  <AutoCommandBar name="FormCommandBar" id="-1">
+    <Autofill>false</Autofill>
+  </AutoCommandBar>
+  <Events>
+    <Event name="OnCreateAtServer">ПриСозданииНаСервере</Event>
+  </Events>
+  <ChildItems>
+    <LabelField name="GlobalSummary" id="1">
+      <DataPath>GlobalSummary</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Все ваши заявки</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Все ваши заявки</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+      <Height>1</Height>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>1</MaxHeight>
+      <AutoMaxWidth>false</AutoMaxWidth>
+      <MaxWidth>0</MaxWidth>
+    </LabelField>
+    <UsualGroup name="ListActions" id="2">
+      <Group>Horizontal</Group>
+      <ShowTitle>false</ShowTitle>
+      <HorizontalStretch>true</HorizontalStretch>
+      <ChildItems>
+        <Button name="ОбновитьЗаявкиButton" id="3">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ОбновитьЗаявки</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Обновить</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Обновить</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+        <Button name="ОткрытьКарточкуButton" id="5">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ОткрытьКарточку</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Открыть карточку</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Открыть карточку</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+        <Button name="ЕщёЗаявкиButton" id="7">
+          <Type>UsualButton</Type>
+          <CommandName>Form.Command.ЕщёЗаявки</CommandName>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Показать ещё заявки</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Показать ещё заявки</v8:content>
+            </v8:item>
+          </Title>
+        </Button>
+        <InputField name="LifecycleFilter" id="9">
+          <DataPath>LifecycleFilter</DataPath>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Состояние</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Состояние</v8:content>
+            </v8:item>
+          </Title>
+          <HorizontalStretch>false</HorizontalStretch>
+          <ListChoiceMode>true</ListChoiceMode>
+          <TextEdit>false</TextEdit>
+          <DropListButton>true</DropListButton>
+          <ChoiceButton>false</ChoiceButton>
+          <Width>28</Width>
+          <Events>
+            <Event name="OnChange">ФильтрПриИзменении</Event>
+          </Events>
+        </InputField>
+      </ChildItems>
+    </UsualGroup>
+    <LabelField name="ListCount" id="10">
+      <DataPath>ListCount</DataPath>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Список</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Список</v8:content>
+        </v8:item>
+      </Title>
+      <HorizontalStretch>true</HorizontalStretch>
+      <Height>1</Height>
+      <VerticalStretch>false</VerticalStretch>
+      <AutoMaxHeight>false</AutoMaxHeight>
+      <MaxHeight>1</MaxHeight>
+      <AutoMaxWidth>false</AutoMaxWidth>
+      <MaxWidth>0</MaxWidth>
+    </LabelField>
+    <Table name="RequestTable" id="11">
+      <DataPath>Requests</DataPath>
+      <Representation>List</Representation>
+      <ReadOnly>true</ReadOnly>
+      <Height>12</Height>
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Только собственные заявки</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Только собственные заявки</v8:content>
+        </v8:item>
+      </Title>
+      <ChildItems>
+        <InputField name="RequestTableRequestTitle" id="12">
+          <DataPath>Requests.RequestTitle</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Заявка</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Заявка</v8:content>
+            </v8:item>
+          </Title>
+          <Width>34</Width>
+        </InputField>
+        <InputField name="RequestTableStartsAt" id="13">
+          <DataPath>Requests.StartsAt</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Начало (часовой пояс указан)</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Начало (часовой пояс указан)</v8:content>
+            </v8:item>
+          </Title>
+          <Width>30</Width>
+        </InputField>
+        <InputField name="RequestTableLocation" id="14">
+          <DataPath>Requests.Location</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Место</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Место</v8:content>
+            </v8:item>
+          </Title>
+          <Width>22</Width>
+        </InputField>
+        <InputField name="RequestTableLifecycle" id="15">
+          <DataPath>Requests.Lifecycle</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Состояние</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Состояние</v8:content>
+            </v8:item>
+          </Title>
+          <Width>12</Width>
+        </InputField>
+        <InputField name="RequestTableAccepted" id="16">
+          <DataPath>Requests.Accepted</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Участники</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Участники</v8:content>
+            </v8:item>
+          </Title>
+          <Width>10</Width>
+        </InputField>
+        <InputField name="RequestTableReserved" id="17">
+          <DataPath>Requests.Reserved</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Запасные</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Запасные</v8:content>
+            </v8:item>
+          </Title>
+          <Width>9</Width>
+        </InputField>
+        <InputField name="RequestTableCapacity" id="18">
+          <DataPath>Requests.Capacity</DataPath>
+          <ReadOnly>true</ReadOnly>
+          <Title>
+            <v8:item>
+              <v8:lang>ru</v8:lang>
+              <v8:content>Лимит</v8:content>
+            </v8:item>
+            <v8:item>
+              <v8:lang>en</v8:lang>
+              <v8:content>Лимит</v8:content>
+            </v8:item>
+          </Title>
+          <Width>13</Width>
+        </InputField>
+      </ChildItems>
+      <ChangeRowSet>false</ChangeRowSet>
+      <ChangeRowOrder>false</ChangeRowOrder>
+      <AutoInsertNewRow>false</AutoInsertNewRow>
+      <AutoAddIncomplete>false</AutoAddIncomplete>
+      <AutoCommandBar name="RequestTableCommandBar" id="19">
+        <Autofill>false</Autofill>
+      </AutoCommandBar>
+      <HorizontalStretch>true</HorizontalStretch>
+      <VerticalStretch>true</VerticalStretch>
+      <SearchStringLocation>Top</SearchStringLocation>
+      <SearchOnInput>Use</SearchOnInput>
+      <Events>
+        <Event name="Selection">ЗаявкаВыбор</Event>
+      </Events>
+    </Table>
+  </ChildItems>
+  <Attributes>
+    <Attribute name="Object" id="1">
+      <Type>
+        <v8:Type>cfg:ExternalDataProcessorObject.PeopleProject</v8:Type>
+      </Type>
+      <MainAttribute>true</MainAttribute>
+    </Attribute>
+    <Attribute name="GlobalSummary" id="2">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>0</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="ListCount" id="3">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>160</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="LifecycleFilter" id="4">
+      <Type>
+        <v8:Type>xs:string</v8:Type>
+        <v8:StringQualifiers>
+          <v8:Length>20</v8:Length>
+          <v8:AllowedLength>Variable</v8:AllowedLength>
+        </v8:StringQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="RequestOffset" id="5">
+      <Type>
+        <v8:Type>xs:decimal</v8:Type>
+        <v8:NumberQualifiers>
+          <v8:Digits>10</v8:Digits>
+          <v8:FractionDigits>0</v8:FractionDigits>
+          <v8:AllowedSign>Nonnegative</v8:AllowedSign>
+        </v8:NumberQualifiers>
+      </Type>
+    </Attribute>
+    <Attribute name="Requests" id="6">
+      <Type>
+        <v8:Type>v8:ValueTable</v8:Type>
+      </Type>
+      <Columns>
+        <Column name="ExternalId" id="1">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>36</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="RequestTitle" id="2">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>160</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="StartsAt" id="3">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>50</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Location" id="4">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>255</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Lifecycle" id="5">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>60</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Accepted" id="6">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Reserved" id="7">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>32</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="EndsAt" id="8">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>50</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="RequestType" id="9">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>40</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+        <Column name="Capacity" id="10">
+          <Type>
+            <v8:Type>xs:string</v8:Type>
+            <v8:StringQualifiers>
+              <v8:Length>40</v8:Length>
+              <v8:AllowedLength>Variable</v8:AllowedLength>
+            </v8:StringQualifiers>
+          </Type>
+        </Column>
+      </Columns>
+    </Attribute>
+  </Attributes>
+  <Commands>
+    <Command name="ОбновитьЗаявки" id="4">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Обновить</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Обновить</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ОбновитьЗаявки</Action>
+    </Command>
+    <Command name="ОткрытьКарточку" id="6">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Открыть карточку</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Открыть карточку</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ОткрытьКарточку</Action>
+    </Command>
+    <Command name="ЕщёЗаявки" id="8">
+      <Title>
+        <v8:item>
+          <v8:lang>ru</v8:lang>
+          <v8:content>Показать ещё заявки</v8:content>
+        </v8:item>
+        <v8:item>
+          <v8:lang>en</v8:lang>
+          <v8:content>Показать ещё заявки</v8:content>
+        </v8:item>
+      </Title>
+      <Action>ЕщёЗаявки</Action>
+    </Command>
+  </Commands>
+</Form>

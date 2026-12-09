@@ -1,0 +1,63 @@
+{
+  "mode": "http",
+  "apiBase": "/api/v1",
+  "timezone": "Asia/Magadan",
+  "portal": {"mode": "sdo"},
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "name": "pokemon_events",
+    "user": "pokemon_runtime",
+    "password": ""
+  },
+  "mail": {
+    "enabled": false,
+    "dailyLimit": null,
+    "host": "",
+    "port": 465,
+    "encryption": "smtps",
+    "username": "",
+    "password": "",
+    "fromAddress": "",
+    "fromName": "ПОКЕМОН",
+    "appUrl": "https://lk.example.edu/events"
+  },
+  "max": {
+    "enabled": false,
+    "profileLinkingEnabled": false,
+    "apiBase": "https://platform-api2.max.ru",
+    "botUsername": "",
+    "botToken": "",
+    "webhookSecret": "",
+    "caFile": "config/certs/russian-trusted-root.pem"
+  },
+  "integrations": {
+    "onec": {
+      "enabled": false,
+      "source": "onec-university",
+      "authorProvider": "svgu-directory",
+      "groupProvider": "svgu-directory",
+      "provisionPolicy": "disabled",
+      "allowAdapterInstructorIds": false,
+      "token": "",
+      "allowLoopbackHttp": false
+    },
+    "directory": {
+      "enabled": false,
+      "provider": "svgu-directory",
+      "label": "Университетский справочник",
+      "endpoint": "",
+      "token": "",
+      "allowLoopbackHttp": false,
+      "maxBytes": 2097152,
+      "timeout": 15
+    },
+    "cas": {
+      "enabled": false,
+      "serverUrl": "",
+      "serviceUrl": "",
+      "provider": "svgu-directory",
+      "allowLoopbackHttp": false
+    }
+  }
+}

@@ -48,9 +48,9 @@ function notification_external_policy(string $channel, string $eventKey, ?string
 function notification_external_allowed(PDO $db, string $userId, ?string $requestId, string $eventKey, string $channel): bool
 {
     if ($requestId === null) return notification_external_policy($channel, $eventKey, null, $userId, null);
-    $request = row($db, 'SELECT author_id FROM requests WHERE id = ?', [$requestId]);
+    $request = row($db, 'SELECT author_id,workflow FROM requests WHERE id = ?', [$requestId]);
     if (!$request) return false;
-    $responsible = row($db, 'SELECT a.id FROM group_approvals a JOIN study_groups g ON g.id = a.group_id WHERE a.request_id = ? AND COALESCE(g.curator_id, g.leader_id) = ? LIMIT 1', [$requestId, $userId]) !== null;
+    $responsible = $request['workflow'] !== 'direct' && row($db, 'SELECT a.id FROM group_approvals a JOIN study_groups g ON g.id = a.group_id WHERE a.request_id = ? AND COALESCE(g.curator_id, g.leader_id) = ? LIMIT 1', [$requestId, $userId]) !== null;
     if (!notification_external_policy($channel, $eventKey, $requestId, $userId, $request['author_id'], $responsible)) return false;
     $invitation = row($db, 'SELECT id, response FROM invitations WHERE request_id = ? AND user_id = ?', [$requestId, $userId]);
     if (str_starts_with($eventKey, 'full:')) return true; // Author acting in their organizer role.

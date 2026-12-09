@@ -41,13 +41,13 @@ interface MaxTransport
  *
  * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
  *
- * @return array{enabled:bool,botToken:string,botUsername:string,apiBase:string,caFile:string,webhookSecret:string} Серверная конфигурация; botToken/webhookSecret секретны и не выдаются клиенту.
+ * @return array{enabled:bool,profileLinkingEnabled:bool,botToken:string,botUsername:string,apiBase:string,caFile:string,webhookSecret:string} Параметры транспорта и отдельного разрешения привязки; секреты клиенту не выдаются.
  */
 function max_settings(): array
 {
     $config = app_config()['max'] ?? [];
     $config += [
-        'enabled' => false, 'botToken' => '', 'botUsername' => '',
+        'enabled' => false, 'profileLinkingEnabled' => false, 'botToken' => '', 'botUsername' => '',
         'apiBase' => 'https://platform-api2.max.ru',
         'caFile' => 'config/certs/russian-trusted-root.pem',
         'webhookSecret' => '',
@@ -67,6 +67,16 @@ function max_configured(): bool
     $settings = max_settings();
     return $settings['enabled'] === true && is_string($settings['botToken']) && $settings['botToken'] !== ''
         && is_string($settings['botUsername']) && preg_match('/^[a-zA-Z0-9_]+$/D', $settings['botUsername']);
+}
+
+/**
+ * Разрешает новые MAX-привязки только отдельным явным флагом и настроенным транспортом.
+ * @return bool Отсутствующее поле, null/строка или выключенный MAX дают false.
+ * Не читает ПДн, не меняет существующие связи/выбранную почту и не открывает сеть.
+ */
+function max_profile_linking_enabled(): bool
+{
+    return max_configured() && (max_settings()['profileLinkingEnabled'] ?? false) === true;
 }
 
 final class MaxApiClient implements MaxTransport

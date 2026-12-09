@@ -12,6 +12,7 @@ require_once dirname(__DIR__) . '/backend/email-quota.php';
 require_once dirname(__DIR__) . '/backend/email-admin.php';
 require_once dirname(__DIR__) . '/backend/participation-profiles.php';
 require_once dirname(__DIR__) . '/integrations/onec/requests.php';
+require_once dirname(__DIR__) . '/integrations/onec/teacher.php';
 require_once dirname(__DIR__) . '/integrations/directory/source.php';
 require_once dirname(__DIR__) . '/integrations/directory/bind.php';
 require_once dirname(__DIR__) . '/integrations/cas/login.php';

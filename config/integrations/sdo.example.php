@@ -17,7 +17,10 @@ return [
     'onec' => [
         'enabled' => false,                   // Приём от «1С:Университет ПРОФ» после согласования обмена.
         'source' => 'onec-university',         // Постоянный ключ источника входящих заявок.
-        'authorProvider' => 'svgu-directory',  // Автор ищется по внешнему ID справочника, не email.
+        'authorProvider' => 'svgu-directory',  // Только прежний unversioned endpoint: ID автора из каталога.
+        'groupProvider' => 'svgu-directory',   // Новый teacherAPI: явный источник directory_groups, отдельно от UUID пользователя 1С.
+        'provisionPolicy' => 'disabled',       // После согласования: admitted-platform-users (все допущенные 1С) либо explicit-bindings.
+        'allowAdapterInstructorIds' => false, // По умолчанию только canonical UUID платформы; нестандартный ID требует явной политики.
         'token' => getenv('POKEMON_ONEC_TOKEN') ?: '', // Сервисный Bearer-secret >=32 байт.
         'allowLoopbackHttp' => false,         // Никакого открытого HTTP вне loopback-разработки.
     ],

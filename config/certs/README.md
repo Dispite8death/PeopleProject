@@ -1,5 +1,7 @@
 # Корневой сертификат для API MAX
 
+Текст подготовлен агентом Codex.
+
 `russian-trusted-root.pem` — публичный Russian Trusted Root CA. Это не секретный ключ и не токен бота.
 
 Источник: https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt — сервер Госуслуг, на который ссылаются официальные инструкции по установке сертификатов. Страница: https://www.gosuslugi.ru/crt.

@@ -32,6 +32,7 @@ function api_request_path(): array
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
     if (!is_string($path)) problem(400, 'BAD_REQUEST', 'Некорректный путь.');
+    if (onec_teacher_path($path) !== null) return [$method, $path];
     $parts = explode('/', $path);
     $types = ['auth', 'workspace', 'requests', 'group-approvals', 'invitations', 'admin', 'profile', 'max', 'feedback', 'integrations'];
     if (!CheckURI($parts) || !CheckV($parts, 1) || !CheckType($parts, $types)) problem(404, 'NOT_FOUND', 'Маршрут не найден.');

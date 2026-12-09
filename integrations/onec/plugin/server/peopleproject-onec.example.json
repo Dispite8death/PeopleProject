@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "testMode": false,
+  "identityAdapter": "platform-user",
+  "host": "",
+  "port": 443,
+  "protocol": "https",
+  "basePath": "/events/service/onec/v1",
+  "token": "",
+  "allowPlainHttpFixture": false,
+  "timezoneOffsetMinutes": 660,
+  "syntheticInstructorExternalId": null,
+  "syntheticInstructorName": null
+}

@@ -32,3 +32,8 @@ with tempfile.TemporaryDirectory(prefix='email-quota-') as folder:
     env = dict(os.environ, POKEMON_CONFIG=str(path))
     for args in [['scripts/migrate.php'], ['tests/backend-fixture.php', 'prepare'], ['tests/email-quota.php']]:
         subprocess.run(php + args, cwd=ROOT, env=env, check=True)
+    config['mail']['dailyLimit'] = None
+    path.write_text(json.dumps(config))
+    path.chmod(0o600)
+    for args in [['tests/backend-fixture.php', 'prepare'], ['tests/email-quota-unlimited.php']]:
+        subprocess.run(php + args, cwd=ROOT, env=env, check=True)

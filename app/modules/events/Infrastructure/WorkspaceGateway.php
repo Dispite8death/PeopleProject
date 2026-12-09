@@ -33,7 +33,7 @@ final class WorkspaceGateway implements EventsGateway
     {
         $service = $this->service();
         $items = \rows($this->db, 'SELECT * FROM invitations WHERE user_id=? ORDER BY id', [$service->viewer['id']]);
-        return array_map(fn(array $item): array => $service->invitationView($item), $items);
+        return array_map(fn(array $item): array => $this->withAuthorName($service->invitationView($item)), $items);
     }
 
     /**
@@ -47,7 +47,7 @@ final class WorkspaceGateway implements EventsGateway
         $service = $this->service();
         $item = \row($this->db, 'SELECT * FROM invitations WHERE request_id=? AND user_id=?', [$requestId, $service->viewer['id']]);
         if (!$item) \problem(404, 'NOT_FOUND', 'Приглашение не найдено.');
-        return $service->invitationView($item);
+        return $this->withAuthorName($service->invitationView($item));
     }
 
     /**
@@ -63,7 +63,20 @@ final class WorkspaceGateway implements EventsGateway
         $service = $this->service();
         $signature = hash('sha256', 'portal-events/respond ' . $invitationId . ' ' . json_encode($input, JSON_THROW_ON_ERROR));
         $result = $service->command($operationKey, $signature, 200, fn(): array => $service->respond($invitationId, $input));
-        return $result['data'];
+        return $this->withAuthorName($result['data']);
+    }
+
+    /**
+     * Добавляет только отображаемое ФИО автора после проверки персонального приглашения.
+     * @param array $view Доверенный invitationView с request.authorId; ID не берётся из формы.
+     * @return array То же приглашение с request.authorName [ПДн]; UUID 1С и контакты не читаются.
+     * @throws \PDOException При ошибке собственной БД; внешняя БД/сеть не открываются.
+     */
+    private function withAuthorName(array $view): array
+    {
+        $author = \row($this->db, 'SELECT name FROM users WHERE id=?', [$view['request']['authorId']]);
+        $view['request']['authorName'] = $author['name'] ?? '';
+        return $view;
     }
 
     /**

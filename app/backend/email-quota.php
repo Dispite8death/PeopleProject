@@ -4,22 +4,24 @@ require_once __DIR__ . '/support.php';
 require_once __DIR__ . '/mail-transport.php';
 
 /**
- * Читает политику скользящей почтовой квоты и ограничивает суточный предел диапазоном 1–300 писем.
+ * Читает явную политику: отсутствующий dailyLimit сохраняет300, null отключает ограничение.
  *
  * Прямой записи в БД и сетевой отправки не выполняет; учитывайте вызываемые помощники.
  *
- * @param ?array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
- * @return array{limit:int,windowHours:int,windowSeconds:int} Лимит 1–300, окно 24 часа/86400 секунд.
+ * @param ?array $settings SMTP-настройки; null читает закрытый серверный конфиг. dailyLimit
+ * отсутствует=300, явно null=unlimited, иначе строго int1…300; false/0/строка не отключают квоту.
+ * @return array{limit:?int,unlimited:bool,windowHours:int,windowSeconds:int} Окно статистики24ч;
+ * limit=null означает отсутствие квоты, а не ноль или скрытый предел300.
  * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
  */
 function email_quota_policy(?array $settings = null): array
 {
     $settings ??= mail_settings();
     $limit = array_key_exists('dailyLimit', $settings) ? $settings['dailyLimit'] : 300;
-    if (!is_int($limit) || $limit < 1 || $limit > 300) {
-        throw new InvalidArgumentException('Почтовый лимит должен быть целым числом от 1 до 300.');
+    if ($limit !== null && (!is_int($limit) || $limit < 1 || $limit > 300)) {
+        throw new InvalidArgumentException('Почтовый лимит: null без ограничения либо целое от 1 до 300.');
     }
-    return ['limit' => $limit, 'windowHours' => 24, 'windowSeconds' => 86400];
+    return ['limit' => $limit, 'unlimited' => $limit === null, 'windowHours' => 24, 'windowSeconds' => 86400];
 }
 
 /**
@@ -71,13 +73,14 @@ function email_quota_lock_account(PDO $db, string $accountKey): void
 }
 
 /**
- * Считает принятые, неопределённые и выполняемые отправки за последние 24 часа и ближайшее освобождение слота.
+ * Считает историю последних24часов и резервы даже без ограничения; unlimited не очищает ledger/lease.
  *
  * Читает: email_outbox, email_quota_usage.
  *
  * @param PDO $db Соединение PDO с отдельной БД платформы; пароли внешних систем здесь не хранятся.
  * @param ?array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
- * @return array{limit:int,windowHours:int,windowSeconds:int,used:int,remaining:int,reserved:int,accepted:int,uncertain:int,pending:int,deferred:int,nextAvailableAt:?string,configured:bool} Расход скользящей квоты, очередь и ближайший срок освобождения слота; неопределённые отправки также расходуют квоту.
+ * @return array{limit:?int,unlimited:bool,windowHours:int,windowSeconds:int,used:int,remaining:?int,reserved:int,accepted:int,uncertain:int,pending:int,deferred:int,nextAvailableAt:?string,configured:bool}
+ * В unlimited limit/remaining/nextAvailableAt=null, deferred=0; used и состояния остаются честной статистикой.
  * @throws PDOException Не удалось прочитать или изменить БД.
  */
 function email_quota_status(PDO $db, ?array $settings = null): array
@@ -94,7 +97,7 @@ function email_quota_status(PDO $db, ?array $settings = null): array
     $reserved = (int)$counts['reserved'];
     $used = $reserved + (int)$counts['accepted'] + (int)$counts['uncertain'];
     $next = null;
-    if ($used >= $policy['limit'] && $reserved < $policy['limit']) {
+    if (!$policy['unlimited'] && $used >= $policy['limit'] && $reserved < $policy['limit']) {
         // После снижения лимита или учёта прежних отправок может понадобиться освобождение нескольких слотов.
         $offset = $used - $policy['limit'];
         $expires = row($db, "SELECT DATE_ADD(counted_at, INTERVAL 86400 SECOND) AS expires
@@ -105,17 +108,18 @@ function email_quota_status(PDO $db, ?array $settings = null): array
     }
     $pending = (int)row($db, "SELECT COUNT(*) AS n FROM email_outbox WHERE state = 'pending'")['n'];
     return $policy + [
-        'used' => $used, 'remaining' => max(0, $policy['limit'] - $used),
+        'used' => $used, 'remaining' => $policy['unlimited'] ? null : max(0, $policy['limit'] - $used),
         'reserved' => $reserved, 'accepted' => (int)$counts['accepted'],
         'uncertain' => (int)$counts['uncertain'], 'pending' => $pending,
-        'deferred' => $used >= $policy['limit'] ? $pending : 0,
+        'deferred' => !$policy['unlimited'] && $used >= $policy['limit'] ? $pending : 0,
         'nextAvailableAt' => $next,
         'configured' => mail_settings_valid($settings),
     ];
 }
 
 /**
- * Атомарно занимает слот для конкретной попытки отправки; при исчерпании квоты возвращает null без вызова SMTP.
+ * Атомарно регистрирует попытку; конечная квота может вернуть null до SMTP. В unlimited
+ * ограничение пропускается, но уникальная попытка/резерв/учёт uncertain сохраняются.
  *
  * Читает: email_quota_usage. Изменяет: email_quota_usage.
  *
@@ -123,7 +127,7 @@ function email_quota_status(PDO $db, ?array $settings = null): array
  * @param array $settings Проверенные настройки соответствующей подсистемы, загруженные на сервере.
  * @param string $outboxId Идентификатор конкретного задания доставки.
  * @param int $attempt Номер попытки отправки, начиная с единицы.
- * @return ?string Строка результата либо null, если применимого значения нет.
+ * @return ?string ID резерва ledger; null только при исчерпании конечной квоты. Unlimited не возвращает null из-за счётчика.
  * @throws PDOException Не удалось прочитать или изменить БД.
  * @throws InvalidArgumentException Операция не может быть выполнена по проверенному внутреннему контракту.
  * @throws LogicException Операция не может быть выполнена по проверенному внутреннему контракту.
@@ -137,7 +141,8 @@ function email_quota_reserve(PDO $db, array $settings, string $outboxId, int $at
     if (row($db, 'SELECT id FROM email_quota_usage WHERE account_key = ? AND attempt_key = ?', [$account, $key])) {
         throw new LogicException('Эта попытка доставки уже учтена; повтор требует проверки.');
     }
-    if (email_quota_status($db, $settings)['remaining'] === 0) return null;
+    $policy = email_quota_policy($settings);
+    if (!$policy['unlimited'] && email_quota_status($db, $settings)['remaining'] === 0) return null;
     $id = new_id();
     execute_sql($db, "INSERT INTO email_quota_usage (id, account_key, attempt_key, outbox_id, attempt_number, state, counted_at)
         VALUES (?, ?, ?, ?, ?, 'reserved', UTC_TIMESTAMP(6))", [$id, $account, $key, $outboxId, $attempt]);

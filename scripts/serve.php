@@ -2,7 +2,7 @@
 declare(strict_types=1);
 // Только маршрутизатор встроенного PHP-сервера для локальной разработки.
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if (is_string($path) && str_starts_with($path, '/api/')) {
+if (is_string($path) && (str_starts_with($path, '/api/') || str_starts_with($path, '/events/service/onec/v1'))) {
     require dirname(__DIR__) . '/API/engine.php';
     return true;
 }

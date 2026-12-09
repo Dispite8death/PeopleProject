@@ -20,6 +20,7 @@ $invitations = is_array($data['invitations'] ?? null) ? $data['invitations'] : [
           <div class="pp-events__heading"><h3><?= $e($request['title'] ?? '') ?></h3><span class="pp-events__badge"><?= $e(ViewText::state($invitation['state'] ?? null)) ?></span></div>
           <p class="pp-events__description"><?= $e($request['description'] ?? '') ?></p>
           <dl class="pp-events__facts">
+            <div><dt>Организатор</dt><dd><?= $e($request['authorName'] ?? '') ?: 'Не указан' ?></dd></div>
             <div><dt>Начало</dt><dd><?= $e(ViewText::date($request['startsAt'] ?? null, $data['timezone'] ?? 'Asia/Magadan')) ?></dd></div>
             <div><dt>Место</dt><dd><?= $e($request['location'] ?? '') ?: 'Не указано' ?></dd></div>
           </dl>

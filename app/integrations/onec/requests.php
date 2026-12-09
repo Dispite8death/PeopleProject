@@ -8,10 +8,21 @@ require_once __DIR__ . '/mapping.php';
  * @param array<string,mixed> $settings Уже проверенный onec_authenticate() источник.
  * @param array<string,mixed> $input Оболочка onec_validate() и реквизиты заявки.
  * @param string $operationKey Стабильный Idempotency-Key команды на сервере 1С.
+ * @param ?callable(PDO,array):void $originGuard Дополнительная проверка владения под mutex перед cached-result; null сохраняет прежний контракт.
+ * @param ?callable(PDO,string):array $authorResolver Явный resolver нового teacherAPI; null оставляет прежний directory_users lookup.
+ * @param ?callable(WorkspaceService,array):array $requestCreator Серверный direct-workflow; null сохраняет прежнее согласование.
  * @return array{status:int,data:array<string,mixed>} 201 при создании, 200 при точном повторе.
  * @throws ApiProblem При нарушении контракта, прав, привязок или конфликте идемпотентности.
  */
-function onec_receive(PDO $db, array $settings, array $input, string $operationKey): array
+function onec_receive(
+    PDO $db,
+    array $settings,
+    array $input,
+    string $operationKey,
+    ?callable $originGuard = null,
+    ?callable $authorResolver = null,
+    ?callable $requestCreator = null
+): array
 {
     $input = onec_validate($input);
     if (!preg_match('/^[A-Za-z0-9_-]{8,128}$/D', $operationKey)) problem(400, 'IDEMPOTENCY_REQUIRED', 'Нужен стабильный Idempotency-Key.');
@@ -20,12 +31,14 @@ function onec_receive(PDO $db, array $settings, array $input, string $operationK
     $db->beginTransaction();
     try {
         row($db, 'SELECT id FROM command_mutex WHERE id=1 FOR UPDATE');
-        $author = onec_author($db, $settings, $input['instructorExternalId']);
+        $author = $authorResolver === null ? onec_author($db, $settings, $input['instructorExternalId']) : $authorResolver($db, $input['instructorExternalId']);
+        if ($originGuard !== null) $originGuard($db, $author);
         $previous = onec_previous($db, $source, $operationKey, $input['externalId'], $hash);
         $status = $previous ? 200 : 201;
         if (!$previous) {
             $service = new WorkspaceService($db, $author);
-            $request = $service->create(onec_request_input($db, $settings, $input['request']));
+            $requestInput = onec_request_input($db, $settings, $input['request']);
+            $request = $requestCreator === null ? $service->create($requestInput) : $requestCreator($service, $requestInput);
             execute_sql($db, 'INSERT INTO integration_requests(provider_id,external_id,payload_hash,request_id,instructor_external_id) VALUES(?,?,?,?,?)',
                 [$source, $input['externalId'], $hash, $request['id'], $input['instructorExternalId']]);
         }

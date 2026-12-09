@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" version="2.17">
+  <ExternalDataProcessor uuid="3dc5f449-3abe-479e-a031-02f97d38fb4b">
+    <InternalInfo>
+      <xr:ContainedObject><xr:ClassId>c3831ec8-d8d5-4f93-8a22-f9bfae07327f</xr:ClassId><xr:ObjectId>50bcb0a2-8872-4211-8bda-9ad97202c673</xr:ObjectId></xr:ContainedObject>
+      <xr:GeneratedType name="ExternalDataProcessorObject.PeopleProject" category="Object"><xr:TypeId>1d729d9d-f1c0-41ab-a920-9293cc15c9da</xr:TypeId><xr:ValueId>b0892079-d8a0-49ed-bd51-174ba538515a</xr:ValueId></xr:GeneratedType>
+    </InternalInfo>
+    <Properties>
+      <Name>PeopleProject</Name>
+      <Synonym><v8:item><v8:lang>ru</v8:lang><v8:content>ПОКЕМОН: заявки преподавателя</v8:content>
+          </v8:item>
+          <v8:item>
+            <v8:lang>en</v8:lang>
+            <v8:content>ПОКЕМОН: заявки преподавателя</v8:content>
+          </v8:item></Synonym>
+      <Comment>Внешняя управляемая обработка. Не изменяет типовую конфигурацию. Сервис по умолчанию выключен.</Comment>
+      <DefaultForm>ExternalDataProcessor.PeopleProject.Form.Main</DefaultForm>
+      <AuxiliaryForm/>
+    </Properties>
+    <ChildObjects><Form>Main</Form><Form>Reports</Form><Form>Edit</Form>
+      <Form>RequestCard</Form></ChildObjects>
+  </ExternalDataProcessor>
+</MetaDataObject>

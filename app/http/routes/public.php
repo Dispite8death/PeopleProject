@@ -10,6 +10,10 @@ declare(strict_types=1);
  */
 function api_service_route(string $method, string $path): void
 {
+    if (onec_teacher_path($path) !== null) {
+        onec_teacher_http(integration_settings('onec'), static fn(): PDO => database());
+        exit;
+    }
     if (str_starts_with($path, '/api/v1/integrations/onec/')) {
         $settings = onec_authenticate();
         if ($path === '/api/v1/integrations/onec/requests' && $method === 'POST') {

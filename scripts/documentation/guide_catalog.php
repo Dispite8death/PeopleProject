@@ -13,7 +13,7 @@ function guide_source_paths(string $root): array
     foreach (['public/index.php', 'router.php', 'scripts/sdo/directory.php', 'scripts/email-worker.php',
         'scripts/max-worker.php', 'scripts/migrate.php', 'config/sdo.example.php', 'config/integrations/sdo.example.php',
         'config/modules/events.example.php', 'config/modules/svgu.example.php',
-        'scripts/sdo/portal-db-check.php'] as $path) {
+        'scripts/sdo/portal-db-check.php', 'scripts/sdo/onec-bind.php', 'scripts/sdo/source-groups.php'] as $path) {
         if (is_file($root . '/' . $path)) $paths[] = $root . '/' . $path;
     }
     sort($paths, SORT_STRING);

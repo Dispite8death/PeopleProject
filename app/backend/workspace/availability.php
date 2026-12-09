@@ -59,7 +59,7 @@ trait WorkspaceAvailability
     private function requireFreeStudent(array $request, string $userId): void
     {
         if ($request['audience'] !== 'free') return;
-        $calendar = schedule_student_availability($this->db, $userId, $request['starts_at'], $request['ends_at']);
+        $calendar = schedule_student_availability($this->db, $userId, $request['starts_at'], $request['ends_at'], ($request['workflow'] ?? 'approval') !== 'direct');
         if ($calendar['status'] !== 'free') problem(409, $calendar['status'] === 'busy' ? 'SCHEDULE_CONFLICT' : 'SCHEDULE_UNAVAILABLE', $calendar['reason']);
     }
 }
