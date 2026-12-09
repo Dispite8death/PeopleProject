@@ -1,0 +1,160 @@
+/* Оформление ответов: HTML не поступает из сообщений, элементы создаёт renderer. */
+.markdown-body {
+  white-space:normal;
+  min-width:0
+}
+.markdown-body > :first-child { margin-top:0 }
+.markdown-body > :last-child { margin-bottom:0 }
+.markdown-body p { margin:0 0 .85em }
+.markdown-body h1,.markdown-body h2,.markdown-body h3,
+.markdown-body h4,.markdown-body h5,.markdown-body h6 {
+  color:#294b3b;
+  line-height:1.35;
+  font-weight:650;
+  margin:1.25em 0 .55em;
+  overflow-wrap:anywhere
+}
+.markdown-body h1 { font-size:1.5em }
+.markdown-body h2 { font-size:1.3em }
+.markdown-body h3 { font-size:1.12em }
+.markdown-body h4,.markdown-body h5,.markdown-body h6 { font-size:1em }
+.markdown-body strong { font-weight:650 }
+.markdown-body em { font-style:italic }
+.markdown-body del { color:#6c766c }
+.markdown-body ul,.markdown-body ol {
+  margin:.5em 0 1em;
+  padding-left:1.6em
+}
+.markdown-body li { margin:.35em 0; padding-left:.15em }
+.markdown-body li > p { margin:.35em 0 }
+.markdown-body li > ul,.markdown-body li > ol { margin:.3em 0 }
+.markdown-body li::marker { color:#52705c }
+.markdown-body blockquote {
+  margin:1em 0;
+  padding:.6em 1em;
+  border-left:3px solid #94b39a;
+  background:#f4f7f0;
+  color:#536451
+}
+.markdown-body blockquote > :first-child { margin-top:0 }
+.markdown-body blockquote > :last-child { margin-bottom:0 }
+.markdown-body hr {
+  border:0;
+  border-top:1px solid #dce5d9;
+  margin:1.4em 0
+}
+.markdown-body a {
+  color:#25604d;
+  text-decoration:underline;
+  text-underline-offset:.18em;
+  overflow-wrap:anywhere
+}
+.markdown-body a:hover { color:#173e31 }
+.markdown-body a:focus-visible,.md-copy:focus-visible {
+  outline:2px solid #8bb59c;
+  outline-offset:3px
+}
+.markdown-body code {
+  font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font-size:.9em
+}
+.markdown-body :not(pre) > code {
+  padding:.12em .35em;
+  border-radius:4px;
+  background:#edf2e9;
+  border:1px solid #e0e8da;
+  color:#31543e;
+  white-space:break-spaces;
+  overflow-wrap:anywhere
+}
+.md-code {
+  max-width:100%;
+  min-width:0;
+  margin:1em 0;
+  overflow:hidden;
+  border:1px solid #2a4436;
+  border-radius:10px;
+  background:#13281e;
+  color:#edf5ee
+}
+.md-code-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 12px;
+  background:#1d3528;
+  border-bottom:1px solid #304d3b;
+  font-size:11px;
+  line-height:1.4
+}
+.md-language {
+  color:#c6d9c8;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.md-copy {
+  flex:none;
+  border:1px solid #516e58;
+  border-radius:5px;
+  background:transparent;
+  color:#e1eee2;
+  padding:5px 9px;
+  font-size:11px;
+  line-height:1.2;
+  cursor:pointer
+}
+.md-copy:hover { background:#304b39; color:#fff }
+.markdown-body .md-code pre {
+  margin:0;
+  padding:15px 16px;
+  overflow-x:auto;
+  max-width:100%;
+  white-space:pre;
+  tab-size:4;
+  line-height:1.55;
+  scrollbar-color:#5a7760 #13281e
+}
+.markdown-body .md-code pre code {
+  display:block;
+  color:inherit;
+  background:none;
+  border:0;
+  padding:0;
+  font-size:13px;
+  white-space:pre;
+  overflow-wrap:normal
+}
+.md-table-wrap {
+  max-width:100%;
+  overflow-x:auto;
+  margin:1em 0;
+  border:1px solid #dce5d8;
+  border-radius:8px
+}
+.md-table-wrap table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+  line-height:1.55
+}
+.md-table-wrap th,.md-table-wrap td {
+  padding:9px 12px;
+  border-bottom:1px solid #e0e7dd;
+  border-right:1px solid #e0e7dd;
+  text-align:left;
+  min-width:100px;
+  vertical-align:top
+}
+.md-table-wrap th { background:#eef3e8; color:#36503c; font-weight:650 }
+.md-table-wrap tbody tr:nth-child(even) { background:#f8faf5 }
+.md-table-wrap tr:last-child td { border-bottom:0 }
+.md-table-wrap th:last-child,.md-table-wrap td:last-child { border-right:0 }
+@media (max-width:650px) {
+  .markdown-body h1 { font-size:1.35em }
+  .markdown-body h2 { font-size:1.2em }
+  .md-code-head { padding:7px 10px }
+  .markdown-body .md-code pre { padding:12px }
+  .md-table-wrap th,.md-table-wrap td { padding:8px 10px }
+}

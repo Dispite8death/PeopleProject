@@ -135,7 +135,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(404,{'error':{'message':'Не найдено.'}})
         names = ['index.html','styles.css','main.js','api.js','dom.js','auth.js','jobs.js',
                  'navigation.js','chat.js','files.js','base.css','auth.css','layout.css',
-                 'chat.css','panels.css','responsive.css','projects.js']
+                 'chat.css','panels.css','responsive.css','projects.js',
+                 'markdown.js','markdown-inline.js','markdown-widgets.js','markdown.css']
         allowed = {'/'+name:name for name in names}
         allowed['/'] = 'index.html'
         if path not in allowed or not (self.config.web/allowed[path]).is_file():

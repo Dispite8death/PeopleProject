@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
 import shlex
 import subprocess
 
@@ -14,7 +15,8 @@ SERVER = ('admin.py', 'api.py', 'auth.py', 'broker.py', 'config.py', 'errors.py'
           'http_server.py', 'main.py', 'security.py', 'setup_qr.py', 'store.py', 'uploads.py')
 WEB = ('index.html', 'styles.css', 'main.js', 'api.js', 'dom.js', 'auth.js', 'jobs.js',
        'navigation.js', 'chat.js', 'files.js', 'base.css', 'auth.css', 'layout.css',
-       'chat.css', 'panels.css', 'responsive.css', 'projects.js')
+       'chat.css', 'panels.css', 'responsive.css', 'projects.js', 'markdown.js',
+       'markdown-inline.js', 'markdown-widgets.js', 'markdown.css')
 REMOTE = r'''
 import ast,base64,grp,hashlib,json,os,pathlib,pwd,sqlite3,subprocess,sys,time,urllib.request
 payload=json.load(sys.stdin)
@@ -48,7 +50,7 @@ if action=='stage':
     assert state.stat().st_uid==user.pw_uid or not any(state.iterdir())
     os.chown(state,user.pw_uid,user.pw_gid)
     files=payload['files']
-    assert len(files)==29 and len(json.dumps(files))<2*1024*1024
+    assert len(files)==33 and len(json.dumps(files))<2*1024*1024
     digest=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
     assert payload['release']==digest
     release=directory(str(releases/digest[:20]))
@@ -134,6 +136,37 @@ else:
 '''
 
 
+def validate_static_policy(server_source, nginx_source, web_files):
+    """Сверяет три allowlist до сети; API, HTML и неизвестные файлы не являются статикой."""
+    tree = ast.parse(server_source)
+    assignments = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                   and any(isinstance(target, ast.Name) and target.id == 'names'
+                           for target in node.targets)]
+    if len(assignments) != 1:
+        raise ValueError('Не найден однозначный серверный static allowlist.')
+    names = ast.literal_eval(assignments[0].value)
+    if len(web_files) != len(set(web_files)) or set(names) != set(web_files):
+        raise ValueError('Сервер и WEB должны разрешать один и тот же набор файлов.')
+    expressions = re.findall(r'^\s*location ~ (\S+) \{$', nginx_source, re.MULTILINE)
+    if len(expressions) != 1:
+        raise ValueError('Нужен один точный static regex в собственном nginx-vhost.')
+    pattern = re.compile(expressions[0])
+    static = set(web_files) - {'index.html'}
+    expression = expressions[0]
+    if not expression.startswith('^/(') or not expression.endswith(')$'):
+        raise ValueError('Static regex должен быть закрытым перечислением имён.')
+    alternatives = expression[3:-2].split('|')
+    expected = {name.replace('.', r'\.') for name in static}
+    if len(alternatives) != len(static) or set(alternatives) != expected:
+        raise ValueError('В static regex допустимы только известные CSS/JS имена.')
+    if not all(pattern.fullmatch('/' + name) for name in static):
+        raise ValueError('Nginx не охватывает все CSS/JS файлы интерфейса.')
+    forbidden = ('/', '/index.html', '/api/session', '/api/login', '/api/setup/begin',
+                 '/api/uploads', '/agent/poll', '/uploads/any', '/unknown.js', '/.env')
+    if any(pattern.fullmatch(path) for path in forbidden):
+        raise ValueError('Static regex не должен охватывать HTML, API или чужие файлы.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
@@ -144,6 +177,8 @@ def main():
     args = parser.parse_args()
     payload = {'action': args.action}
     if args.action == 'stage':
+        validate_static_policy((ROOT / 'server/http_server.py').read_text(),
+                               (HERE / 'nginx-https.conf').read_text(), WEB)
         files = {}
         for directory, names in (('server', SERVER), ('web', WEB)):
             for name in names:

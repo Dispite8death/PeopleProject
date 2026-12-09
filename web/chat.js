@@ -1,6 +1,7 @@
 import {query} from './api.js';
 import {$,node,date,notice,toast} from './dom.js';
 import * as jobs from './jobs.js';
+import {renderMarkdown} from './markdown.js';
 
 let getContext;
 let onCreated;
@@ -11,6 +12,7 @@ let generation = 0;
 const reads = new Set();
 let attached = [];
 let lastOperation = null;
+let renderedSignature = '';
 let sending = false;
 let uploading = false;
 const drafts = new Map();
@@ -25,6 +27,7 @@ function saveDraft() {
 
 /** Пустая лента не выдаётся за загруженную историю существующего чата. */
 export function clear() {
+  renderedSignature = '';
   saveDraft(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
   $('messages').replaceChildren();
   const empty = node('div','empty-state');
@@ -89,8 +92,11 @@ async function refresh(older = false, quiet = false) {
 
 /** Выводит только публичные role/text/time; произвольный HTML и скрытые метаданные игнорируются. */
 function renderMessages() {
-  $('messages').replaceChildren();
   const list = [...messages.values()].sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt]));
+  if (signature === renderedSignature) return;
+  renderedSignature = signature;
+  $('messages').replaceChildren();
   if (!list.length) $('messages').append(node('p','muted small','Сообщений в полученной истории пока нет.'));
   for (const item of list) {
     if (typeof item.text !== 'string' || !item.text.trim()) continue;
@@ -99,7 +105,10 @@ function renderMessages() {
     const heading = node('div','message-head');
     heading.append(node('strong','',user ? 'Вы' : getContext().source === 'chatgpt' ? 'ChatGPT' : 'Codex'));
     if (item.createdAt) heading.append(node('time','',date(item.createdAt)));
-    article.append(heading,node('div','message-body',item.text));
+    const body = node('div','message-body' + (user ? '' : ' markdown-body'));
+    if (user) body.textContent = item.text;
+    else body.append(renderMarkdown(item.text));
+    article.append(heading,body);
     $('messages').append(article);
   }
 }

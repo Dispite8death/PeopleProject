@@ -1,7 +1,7 @@
 [
   {
     "path": "README.txt",
-    "sha256": "a50fb6e8b078b41b7c29b8f3e916566834243a1652f2fc9dce97720e57db0902"
+    "sha256": "c305a308bff0c70481ac3307bc016bcd986d69c845a92206d7e795fc8a103791"
   },
   {
     "path": "deploy/bootstrap.py",
@@ -25,7 +25,7 @@
   },
   {
     "path": "deploy/deploy.py",
-    "sha256": "3ef43922febb6830e763d40c12fd1955270de95a5cb2187df9ffa0e17a2dd590"
+    "sha256": "4452634774226b561e11941b9c43dfde169b27fd64589b9a698729fc0d1980fd"
   },
   {
     "path": "deploy/nginx-http.conf",
@@ -33,7 +33,7 @@
   },
   {
     "path": "deploy/nginx-https.conf",
-    "sha256": "1363c7305bf76a1f1b960eaab45479e4c47ef72d81a0743ea056f580af2f324e"
+    "sha256": "0988bf7f07570ceddc226e70858fade5cef4acc277efa42bb1cfaee0e590632a"
   },
   {
     "path": "deploy/nginx-maintenance.conf",
@@ -46,6 +46,10 @@
   {
     "path": "deploy/service.env.example",
     "sha256": "3c81a5eb29b1fe29ecb66f4fbd3235ae71760d33f2e6c342c03b91eb33fe1c5f"
+  },
+  {
+    "path": "deploy/test_static_policy.py",
+    "sha256": "4d667fc8621323bca3f8d4cdf6ad455f328e3be8efbb725fc3d4cdfd18c29412"
   },
   {
     "path": "host/ADAPTER-NOTES.txt",
@@ -161,7 +165,7 @@
   },
   {
     "path": "server/http_server.py",
-    "sha256": "d59439ca90d91351a14fe6e04650496fb869e1b681d1dfb08cb308d8064e0766"
+    "sha256": "005724d660df02edf616105c4268f84caf351e676488eb33fd6587cffb934a7b"
   },
   {
     "path": "server/main.py",
@@ -188,8 +192,16 @@
     "sha256": "1d9dfdf3b6010a93eb421fb49f39e7e497843377735e07c905f531d2c58367ff"
   },
   {
+    "path": "tests/markdown-fake-dom.mjs",
+    "sha256": "1d0d92f1f95a097127657474110c525f3cbe9f83a11c7fcf6fe9a8374420e7f1"
+  },
+  {
     "path": "tests/preview.py",
-    "sha256": "bc0c9ecdc438f77669dd78050ea618188487b5a4281c68502e6799cf81759b51"
+    "sha256": "67287407397532b0fd0ede94cf5a57adcedf378efa364fbb08a7782ce0ad2bba"
+  },
+  {
+    "path": "tests/test_markdown.mjs",
+    "sha256": "aba797781db3f4304e44b2d050e72a9fe6b86cb62e6ef555bb2f2241e57d4a08"
   },
   {
     "path": "tests/test_service.py",
@@ -217,7 +229,7 @@
   },
   {
     "path": "web/chat.js",
-    "sha256": "14bfdbb36396b704f403811caf04844f994415dab7c3ab9efa7cb8aebfa33b60"
+    "sha256": "cfbdd297f5734b670ab436278117a374195ff5b8e550b220e7074aa852dcf161"
   },
   {
     "path": "web/dom.js",
@@ -244,6 +256,22 @@
     "sha256": "11f770f15aba110d49261eff09858aeabfc9e2a162ba63d6ba957ac30a5cb30e"
   },
   {
+    "path": "web/markdown-inline.js",
+    "sha256": "02c35eef5013e6dc432cc2473bed94f13ddfcf6fc4cfbdbd8c636c2b33bd476f"
+  },
+  {
+    "path": "web/markdown-widgets.js",
+    "sha256": "36f25c2cc8d8b2111d6f0a46615c43c23ca8d3620eaf64ccbd74952d952e905f"
+  },
+  {
+    "path": "web/markdown.css",
+    "sha256": "704b55c0e8904a60951ce661ac289a1e270615e04f624b9b841333c08f65bedf"
+  },
+  {
+    "path": "web/markdown.js",
+    "sha256": "076a67b34818e6db2201e2f45e71a1b8a84da3226aceed3ca1d9e9eb863d9d85"
+  },
+  {
     "path": "web/navigation.js",
     "sha256": "6e3cebeff15eb44ce0de69a02a43df78a8d6860ce6992bd36043a6d39194a1ab"
   },
@@ -261,6 +289,6 @@
   },
   {
     "path": "web/styles.css",
-    "sha256": "5da16c3dd991e12e083093dc839ac9da8871293676f598f968c812beb4598747"
+    "sha256": "153b4c0324db2e4e6a255871b4a7174351f1062ae1863edfae6141f30a01b8a8"
   }
 ]

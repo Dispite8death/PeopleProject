@@ -26,6 +26,28 @@ from uploads import Uploads
 USERNAME = "qa_owner"
 PASSWORD = "temporary-qa-password-only"
 PUBLIC_RFC_SECRET = base64.b32encode(b"12345678901234567890").decode("ascii")
+MARKDOWN_EXAMPLE = """## Форматированный ответ
+
+**Готово:** выделение, *курсив* и `inline_code`.
+
+- Первый пункт
+  - Вложенный пункт
+- Второй пункт
+
+> Это пример цитаты.
+
+| Возможность | Проверка |
+| --- | --- |
+| Таблицы | **Работают** |
+| Ссылки | [Документация](https://example.invalid/docs) |
+
+```python
+def greet(name):
+    return f"Привет, {name}!"
+```
+
+Проверка безопасности: <img src=x onerror=alert(1)> остаётся текстом.
+"""
 
 
 class FixtureDesktop:
@@ -57,7 +79,8 @@ class FixtureDesktop:
                  "Добавь пример для узкого экрана.",
                  "Для телефона расположим элементы в один столбец, основные действия оставим видимыми."]
         return [{"id": f"{identity}-message-{index+offset}", "role": "user" if index % 2 == 0 else "assistant",
-                 "text": texts[index % len(texts)], "createdAt": self.history_start + (index + offset) * 45}
+                 "text": MARKDOWN_EXAMPLE if index == 11 else texts[index % len(texts)],
+                 "createdAt": self.history_start + (index + offset) * 45}
                 for index in range(12)]
 
     def dispatch(self, kind, payload, request_id):
