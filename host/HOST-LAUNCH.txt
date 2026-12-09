@@ -5,6 +5,10 @@
 Приватный descriptor: /home/nicolake/.config/codex-remote/desktop-context.private.json
 State/receipts/inbox: /home/nicolake/.local/state/codex-remote-host
 Каталоги с приватными данными0700; оба JSON0600. В Git они не входят.
+Полное тело ответа чтения durable только до успешного HTTPACK от VPS. После ACK
+локальный дубликат немедленно очищается; ID/fingerprint/provenance остаются для
+защиты от повторов. При потере ACK тело сохраняется для повторной отправки результата.
+Это не удаляет историю Codex/ChatGPT или пользовательские файлы и не делает VACUUM.
 
 host-agent.private.json:
 - relayOrigin/hostId/hostName/token получены собственной настройкой relay;

@@ -9,6 +9,8 @@ from pathlib import Path
 
 from relay_client import RelayError, identifier
 
+READ_KINDS = ("projects", "threads", "thread", "project_dirs")
+
 
 class Ledger:
     """БД принадлежит только личному агенту, не является историей/БД приложения Codex."""
@@ -31,6 +33,7 @@ class Ledger:
                         "fingerprint TEXT NOT NULL, state TEXT NOT NULL, envelope TEXT, updated REAL NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS provenance (request_id TEXT PRIMARY KEY, "
                         "channel TEXT NOT NULL, host_id TEXT NOT NULL, queued_at REAL)")
+        self._prune_read_bodies()
         self.db.commit()
         self._recover()
 
@@ -78,10 +81,20 @@ class Ledger:
         return [(row["id"], json.loads(row["envelope"])) for row in rows]
 
     def acknowledged(self, request_id):
-        """Через неделю очищает тело ответа; identity/fingerprint навсегда сохраняют запрет replay."""
+        """После успешного HTTPACK сразу очищает read body; ID/fingerprint не удаляются."""
         self.db.execute("UPDATE receipts SET state='acked',updated=? WHERE id=?", (time.time(), request_id))
+        self._prune_read_bodies(request_id)
         self.db.execute("UPDATE receipts SET envelope=NULL WHERE state='acked' AND updated<?", (time.time() - 7 * 86400,))
         self.db.commit()
+
+    def _prune_read_bodies(self, request_id=None):
+        """Убирает только ACKed дубли чтения, включая старые; pending terminal остаётся durable."""
+        query = "UPDATE receipts SET envelope=NULL WHERE state='acked' AND envelope IS NOT NULL AND kind IN (?,?,?,?)"
+        parameters = READ_KINDS
+        if request_id is not None:
+            query += " AND id=?"
+            parameters += (request_id,)
+        self.db.execute(query, parameters)
 
     def close(self):
         """Закрывает только собственную SQLite receipts, не трогая Codex history."""

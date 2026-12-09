@@ -1,7 +1,7 @@
 [
   {
     "path": "README.txt",
-    "sha256": "b67ceb11d13d6bcc423f72eb6c84885d48a9d42138e0679ee49697237068295a"
+    "sha256": "a50fb6e8b078b41b7c29b8f3e916566834243a1652f2fc9dce97720e57db0902"
   },
   {
     "path": "deploy/bootstrap.py",
@@ -53,7 +53,7 @@
   },
   {
     "path": "host/HOST-LAUNCH.txt",
-    "sha256": "703f128ae0f2649a693fe96ea5ccac816e6629255a91dee5e5f0c916d190782b"
+    "sha256": "c6e6640a1ff245015916f10df0d04fa33dbf80dcb265d782664ecebf7f50f6ce"
   },
   {
     "path": "host/PROJECT-REGISTRATION-RESEARCH.txt",
@@ -85,7 +85,7 @@
   },
   {
     "path": "host/ledger.py",
-    "sha256": "7d7ed12bf9ffc9606815776b8fb883381702d437bb91a5f2ae199531c84a02b8"
+    "sha256": "b4b6b3ebb4b05cfc748b204315f6477b63fc19962f97619b0b1cc79834bf38ff"
   },
   {
     "path": "host/project_registry.py",
@@ -101,11 +101,11 @@
   },
   {
     "path": "host/smoke_live_read.py",
-    "sha256": "e5512b00a6285b47b28c8110b90778e15096e5d36499bb77484934366f141ffa"
+    "sha256": "aa113cd49ede567bc90a18b405ee0069618cb2685e5b5f143de0b281884890ed"
   },
   {
     "path": "host/test_agent.py",
-    "sha256": "88309b108aed977178524428e5183d26b89b2d40bf4c98103a5bc292a94c4a70"
+    "sha256": "d9b19684fb9e25b0dba17012cbf3cec7a28ebd801a634009d7075bb57dd99d4b"
   },
   {
     "path": "host/test_chatgpt_source.py",
@@ -122,6 +122,10 @@
   {
     "path": "host/test_http_loopback.py",
     "sha256": "7681fd656d73061d4d765ccdab213841847ae5110965ed48c0d9a4f8d6c634fc"
+  },
+  {
+    "path": "host/test_ledger_retention.py",
+    "sha256": "0317f3b1290647e590b8bbcd14b3ec02f3debee43e23cd062c1b58990020ac0f"
   },
   {
     "path": "host/test_project_registry.py",

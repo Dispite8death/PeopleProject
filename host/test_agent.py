@@ -85,6 +85,22 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(self.relay.acks), 1)
         self.assertEqual(self.agent.ledger.pending(), [])
 
+    def test_read_body_durable_until_http_ack_then_immediately_removed(self):
+        self.relay.jobs = [{"id": "read-body", "kind": "thread", "payload": {"threadId": "thread1"}}]
+        self.relay.fail_ack = True
+        value = {"messages": [{"role": "assistant", "text": "SYNTHETIC_READ_BODY"}]}
+        with patch.object(self.adapter, "dispatch", return_value=value) as dispatch:
+            with self.assertRaises(RelayError):
+                self.agent.cycle()
+            self.assertIn("SYNTHETIC_READ_BODY", json.dumps(self.agent.ledger.pending()))
+            self.relay.fail_ack = False
+            self.agent.cycle()
+            self.assertEqual(dispatch.call_count, 1)
+        row = self.agent.ledger.db.execute("SELECT state,envelope,fingerprint FROM receipts WHERE id='read-body'").fetchone()
+        self.assertEqual(row["state"], "acked")
+        self.assertIsNone(row["envelope"])
+        self.assertTrue(row["fingerprint"])
+
     def test_replayed_claim_does_not_execute_twice(self):
         self.agent.process(message())
         self.agent.process(message())

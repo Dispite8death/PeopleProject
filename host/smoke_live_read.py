@@ -100,6 +100,8 @@ class Smoke:
         result = self.get("/api/requests/" + queued["id"])
         self.check(result["state"] == "delivered")
         self.check(self.agent.ledger.pending() == [])
+        self.last_ack = {"hostId": self.host, "requestId": queued["id"],
+                         "state": "delivered", "result": result["result"]}
         return result["result"]
 
     def run(self):
@@ -154,8 +156,7 @@ class Smoke:
 
     def ack_replay(self):
         """Потерянный ACK безопасно повторяет только exact terminal-result в настоящем Broker."""
-        row = self.agent.ledger.db.execute("SELECT envelope FROM receipts WHERE state='acked' LIMIT 1").fetchone()
-        envelope = json.loads(row[0])
+        envelope = self.last_ack
         before = len(self.guard.calls)
         self.check(self.agent.relay.acknowledge(envelope).get("ok") is True)
         self.check(len(self.guard.calls) == before)
