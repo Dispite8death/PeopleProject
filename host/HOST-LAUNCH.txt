@@ -1,0 +1,62 @@
+Личный мост: реальные пути и безопасный запуск.
+
+Исходники: /home/nicolake/Рабочий стол/Project/CodexRemote/host
+Приватный конфиг: /home/nicolake/.config/codex-remote/host-agent.private.json
+Приватный descriptor: /home/nicolake/.config/codex-remote/desktop-context.private.json
+State/receipts/inbox: /home/nicolake/.local/state/codex-remote-host
+Каталоги с приватными данными0700; оба JSON0600. В Git они не входят.
+
+host-agent.private.json:
+- relayOrigin/hostId/hostName/token получены собственной настройкой relay;
+- testMode=false, настоящий HTTPS с проверкой сертификата;
+- contextFile/stateDirectory — пути выше;
+- baseDirectory=/home/nicolake/Рабочий стол/Project, подтверждён владельцем;
+- первоначально allowWrites=false для настоящей проверки чтения;
+- после проверки allowWrites=true разрешает прямой ввод владельца защищённой панели:
+  сообщения/новые чаты в существующих проектах;
+- allowProjectRegistration=false остаётся выключенным независимо от allowWrites.
+  Единственный локальный probe регистрации не подтвердился; готовность не заявляется.
+Пример agent.example.json сохраняет оба разрешения false.
+
+Ручной запуск (не перезапускает приложение Codex):
+python3 "/home/nicolake/Рабочий стол/Project/CodexRemote/host/agent.py" --config /home/nicolake/.config/codex-remote/host-agent.private.json
+
+Итоговая user-служба: codex-personal-bridge.service.
+Устанавливается только после readonly proof; запускается от nicolake.
+Статус: systemctl --user status codex-personal-bridge.service
+Перезапуск ТОЛЬКО bridge: systemctl --user restart codex-personal-bridge.service
+Не перезапускать desktop, Codex, VPN или сетевые интерфейсы ради bridge.
+Пароли/token никогда не помещаются в аргументы процесса, stdout и отчёт.
+
+Нужны включённый ПК, его сеть и уже живой авторизованный Codex desktop.
+Выключенный ПК не продолжает модельную работу: на VPS только ожидает очередь.
+Настоящие сообщения модели автоматический smoke не отправляет;
+ручная проверка отправки остаётся первому входу владельца.
+ChatGPT: существующие чаты/текст. Новый обычный ChatGPT и его вложения не поддержаны;
+WorkCloud вместо обычного ChatGPT не создаётся.
+
+После restart/update Codex:
+1. Старый socket inode/version/hash блокирует обращения — это fail-closed.
+2. В НОВОМ настоящем ходе уже открытого Codex явно выполнить:
+   python3 "/home/nicolake/Рабочий стол/Project/CodexRemote/host/refresh_context.py" --output /home/nicolake/.config/codex-remote/desktop-context.private.json
+   Это readonly list_projects через фактический executor pipe. Произвольные сокеты
+   не ищутся, daemon не стартует, SQLite/JSONL приложения не редактируются.
+   В обычном терминале без executor env команда безопасно откажется.
+3. Перезапустить только user-службу bridge. Receipts остаются на месте;
+   неясные записи не повторяются автоматически.
+Обновлённая версия приложения может потребовать проверки адаптера и его version gate.
+
+История:
+- оба источника выводятся по50чатов из native history, затем nextCursor;
+- перваяCodexстраница также содержит закреплённые; дубликаты удаляются;
+- projectId фильтруется после нативной страницы. Пустая страница при nextCursor
+  не означает отсутствие старых чатов в проекте;
+- сообщения хронологические, конечное число int|float UNIX seconds;
+- старую страницу добавляют перед текущей с dedup ID;
+- popover approvals/pending questions не экспортируются данным read_thread;
+  обычные текстовые вопросы ассистента видны в истории.
+
+Чистый source export: host/SOURCE-ALLOWLIST.json.
+VPS получает только server/web. Host descriptor, state, receipts/inbox остаются на ПК.
+Не переносить в Git *.private.json, proof/diagnostics, SQLite, auth.json, ключи,
+реальные токены/пароли, университетские файлы и прежние рабочие конфиги.

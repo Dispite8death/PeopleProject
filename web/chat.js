@@ -1,0 +1,189 @@
+import {query} from './api.js';
+import {$,node,date,notice,toast} from './dom.js';
+import * as jobs from './jobs.js';
+
+let getContext;
+let onCreated;
+let activeKey = '';
+let messages = new Map();
+let nextCursor = null;
+let generation = 0;
+const reads = new Set();
+let attached = [];
+let lastOperation = null;
+let sending = false;
+let uploading = false;
+const drafts = new Map();
+
+/** Ключ черновика существует только в памяти текущей страницы. */
+function key(context) { return [context.hostId,context.source,context.threadId || 'new:' + context.projectId].join(':'); }
+
+/** Сохраняет незавершённый ввод при переключении чатов, не записывая его в localStorage. */
+function saveDraft() {
+  if (activeKey) drafts.set(activeKey,{text:$('message-text').value,files:attached});
+}
+
+/** Пустая лента не выдаётся за загруженную историю существующего чата. */
+export function clear() {
+  saveDraft(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
+  $('messages').replaceChildren();
+  const empty = node('div','empty-state');
+  empty.append(node('span','empty-icon','↗'),node('h2','','Выберите чат'),node('p','','История появится после ответа домашнего компьютера.'));
+  $('messages').append(empty);
+  $('thread-title').textContent = 'Выберите чат';
+  $('load-older').hidden = true;
+  $('message-text').value = '';
+  $('message-text').disabled = true; $('send').disabled = true;
+  $('attachment-input').disabled = true; $('refresh-thread').disabled = true;
+  renderAttachments(); notice('chat-notice');
+}
+
+/** Открывает реальный чат либо форму первой команды нового чата. */
+export async function open() {
+  clear();
+  const context = getContext();
+  activeKey = key(context);
+  const draft = drafts.get(activeKey);
+  $('message-text').value = draft?.text || '';
+  attached = draft?.files || [];
+  $('thread-title').textContent = context.threadTitle;
+  $('project-caption').textContent = context.source === 'chatgpt' ? 'ChatGPT' : 'Codex · ' + (context.projects.find(p => (p.id || p.cwd) === context.projectId)?.name || 'Проект');
+  $('message-text').disabled = false; $('send').disabled = false;
+  $('attachment-input').disabled = context.source === 'chatgpt';
+  $('refresh-thread').disabled = !context.threadId;
+  $('message-text').placeholder = context.newThread ? 'С чего начнём новый чат?' : 'Напишите сообщение…';
+  $('messages').replaceChildren(); renderAttachments(); hostChanged();
+  if (context.newThread) {
+    notice('chat-notice','Новый чат будет создан после отправки первого сообщения.');
+    $('message-text').focus();
+    return;
+  }
+  await refresh();
+}
+
+/** Обновляет текущую страницу или добавляет старую, сохраняя уже загруженную историю. */
+async function refresh(older = false, quiet = false) {
+  const context = getContext();
+  const readKey = activeKey;
+  if (!context.threadId || reads.has(readKey) || !readKey) return;
+  const version = generation;
+  const previousHeight = $('history').scrollHeight;
+  const nearBottom = $('history').scrollHeight - $('history').scrollTop - $('history').clientHeight < 180;
+  reads.add(readKey); $('load-older').disabled = true;
+  if (!quiet) notice('chat-notice',older ? 'Загружаем предыдущие сообщения…' : 'Читаем чат на домашнем компьютере…');
+  try {
+    const result = await jobs.remote(query('/api/thread',{hostId:context.hostId,threadId:context.threadId,source:context.source,cursor:older ? nextCursor : null}),'История · ' + context.threadTitle);
+    if (version !== generation) return;
+    const incoming = result?.messages || [];
+    const ordered = older ? [...incoming,...messages.values()] : [...messages.values(),...incoming];
+    messages = new Map(ordered.map(message => [message.id,message]));
+    if (older || !nextCursor) nextCursor = result?.nextCursor || null;
+    $('load-older').hidden = !nextCursor;
+    renderMessages();
+    notice('chat-notice',(result?.pendingInputs?.length || 0) ? 'В чате есть сообщение, ожидающее обработки.' : '');
+    if (older) $('history').scrollTop += $('history').scrollHeight - previousHeight;
+    else if (nearBottom || messages.size === incoming.length) $('history').scrollTop = $('history').scrollHeight;
+  } catch (error) { if (version === generation && !quiet) notice('chat-notice',error.message,true); }
+  finally { reads.delete(readKey); if (version === generation) $('load-older').disabled = false; }
+}
+
+/** Выводит только публичные role/text/time; произвольный HTML и скрытые метаданные игнорируются. */
+function renderMessages() {
+  $('messages').replaceChildren();
+  const list = [...messages.values()].sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+  if (!list.length) $('messages').append(node('p','muted small','Сообщений в полученной истории пока нет.'));
+  for (const item of list) {
+    if (typeof item.text !== 'string' || !item.text.trim()) continue;
+    const user = item.role === 'user';
+    const article = node('article','message ' + (user ? 'user' : 'assistant'));
+    const heading = node('div','message-head');
+    heading.append(node('strong','',user ? 'Вы' : getContext().source === 'chatgpt' ? 'ChatGPT' : 'Codex'));
+    if (item.createdAt) heading.append(node('time','',date(item.createdAt)));
+    article.append(heading,node('div','message-body',item.text));
+    $('messages').append(article);
+  }
+}
+
+/** Прикрепляет подтверждённый сервером файл только к поддерживаемому Codex-режиму. */
+export function attach(files,expectedContext = null) {
+  if (expectedContext && key(expectedContext) !== activeKey) return toast('Файлы сохранены в библиотеке. Прикрепите их к нужному чату.');
+  if (!activeKey || getContext().source === 'chatgpt') return toast('Выберите чат Codex для прикрепления файла.');
+  attached = [...new Map([...attached,...files].map(file => [file.id,file])).values()];
+  renderAttachments(); saveDraft();
+}
+
+/** Чипы не читают файл повторно и не добавляют его содержимое в HTML. */
+function renderAttachments() {
+  $('attachments').replaceChildren();
+  for (const file of attached) {
+    const chip = node('div','attachment-chip');
+    const remove = node('button','','✕'); remove.type = 'button'; remove.setAttribute('aria-label','Убрать ' + file.name);
+    remove.addEventListener('click',() => { attached = attached.filter(item => item.id !== file.id); renderAttachments(); saveDraft(); });
+    chip.append(node('span','',file.name),remove); $('attachments').append(chip);
+  }
+}
+
+/** Создаёт стабильный ID операции и сохраняет тот же пакет при потерянном ответе POST. */
+async function send(event) {
+  event.preventDefault();
+  if (sending || uploading) return;
+  const context = getContext();
+  const text = $('message-text').value.trim();
+  if (!activeKey || (!text && !attached.length)) return;
+  if (context.source === 'chatgpt' && (context.newThread || attached.length)) return toast('В ChatGPT сейчас поддерживается только текст существующих чатов.');
+  const payload = {hostId:context.hostId,source:context.source,text,attachmentIds:attached.map(file => file.id)};
+  if (context.newThread) payload.projectId = context.projectId;
+  else payload.threadId = context.threadId;
+  const signature = JSON.stringify(payload);
+  const operation = lastOperation?.signature === signature ? lastOperation : {signature,requestId:crypto.randomUUID(),payload};
+  if (operation.uncertain) return notice('chat-notice','Результат этой отправки не подтверждён. Проверьте чат; повтор заблокирован.',true);
+  lastOperation = operation;
+  sending = true; $('send').disabled = true;
+  $('message-text').disabled = true; $('attachment-input').disabled = true;
+  const version = generation;
+  try {
+    const job = await jobs.start(context.newThread ? '/api/threads' : '/api/messages',{...payload,requestId:operation.requestId},context.threadTitle);
+    if (job.state === 'uncertain') { operation.uncertain = true; throw new Error('Результат не подтверждён. Проверьте чат, не повторяйте сообщение.'); }
+    if (version === generation) { $('message-text').value = ''; attached = []; renderAttachments(); saveDraft(); }
+    toast('Сохранено в очереди доставки.');
+    followSend(job,context,version);
+  } catch (error) { notice('chat-notice',error.message + ' Ввод сохранён; повтор использует тот же идентификатор.',true); }
+  finally {
+    sending = false;
+    if (version === generation) { $('send').disabled = uploading; $('message-text').disabled = false; $('attachment-input').disabled = context.source === 'chatgpt'; }
+  }
+}
+
+/** Отслеживает доставку без автоповтора; только затем перечитывает реальную историю. */
+async function followSend(job,context,version) {
+  try {
+    const result = await jobs.wait(job.id);
+    if (version !== generation) return;
+    lastOperation = null;
+    if (context.newThread) await onCreated(result);
+    else await refresh(false,true);
+    toast('Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
+  } catch (error) {
+    if (error.code === 'uncertain' && lastOperation?.requestId === job.id) lastOperation.uncertain = true;
+    if (version === generation) notice('chat-notice',error.message,true);
+  }
+}
+
+/** Компактно предупреждает о реально отсутствующем домашнем компьютере перед загрузкой. */
+export function hostChanged() {
+  if (!getContext) return;
+  const context = getContext();
+  $('composer-hint').textContent = context.source === 'chatgpt' ? 'Только текст в существующий чат.' : context.host?.online ? 'Файлы: до 20 МБ каждый.' : 'Компьютер оффлайн. Задача будет ждать на VPS.';
+}
+
+/** Однократные подписки; запросы истории продолжаются только при видимой авторизованной странице. */
+export function initialize(context,created) {
+  getContext = context; onCreated = created;
+  $('composer').addEventListener('submit',send);
+  $('message-text').addEventListener('input',saveDraft);
+  window.addEventListener('remote-upload-state',event => { uploading = event.detail.busy; $('send').disabled = uploading || sending || !activeKey; });
+  $('refresh-thread').addEventListener('click',() => refresh());
+  $('load-older').addEventListener('click',() => refresh(true));
+  setInterval(() => { if (!$('app').hidden && !document.hidden && getContext().host?.online) refresh(false,true); },12000);
+  window.addEventListener('remote-session-ended',() => { clear(); drafts.clear(); lastOperation = null; });
+}

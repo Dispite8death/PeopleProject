@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Личный исходящий агент relay: работает только с уже открытым Codex desktop."""
+
+import argparse
+import fcntl
+import json
+import os
+import random
+import signal
+import time
+from pathlib import Path
+
+from desktop_adapter import DesktopAdapter
+from desktop_transport import DesktopError, NativeDesktop
+from inbox import Inbox
+from ledger import Ledger
+from project_registry import ProjectRegistry
+from relay_client import RelayClient, RelayError, identifier, private_json
+
+
+FIELDS = {
+    "projects": {"source"}, "threads": {"projectId", "source", "cursor"},
+    "thread": {"threadId", "cursor", "source"},
+    "message": {"threadId", "text", "attachmentIds", "requestId", "source"},
+    "new_thread": {"projectId", "text", "attachmentIds", "requestId", "source"},
+    "project_dirs": {"source"},
+    "register_project": {"source", "directoryName", "mode", "requestId"},
+}
+
+
+class Agent:
+    """Последовательный single-instance обработчик; никакого shell или произвольного RPC."""
+
+    def __init__(self, config, adapter, relay=None):
+        """Принимает настройки администратора; секретный token не попадает в журнал/ошибки."""
+        self.config, self.adapter = config, adapter
+        self.relay = relay or RelayClient(config)
+        self.host_id = identifier(config.get("hostId"))
+        self.name = config.get("hostName", "Личный компьютер")
+        if not isinstance(self.name, str) or not 0 < len(self.name) <= 100:
+            raise RelayError("invalid_host_name")
+        if not isinstance(config.get("allowWrites", False), bool):
+            raise RelayError("invalid_write_setting")
+        if not isinstance(config.get("allowProjectRegistration", False), bool):
+            raise RelayError("invalid_project_registration_setting")
+        self.allow_writes = config.get("allowWrites", False)
+        self.directory = Path(config["stateDirectory"])
+        if not self.directory.is_absolute():
+            raise RelayError("absolute_state_directory_required")
+        self._lock()
+        self.ledger = Ledger(self.directory, self.host_id)
+        self.inbox = Inbox(self.directory)
+        self.last_heartbeat = 0
+        self.stopping = False
+
+    def _lock(self):
+        """flock берётся ДО recovery receipts; второй процесс не меняет claimed первого."""
+        self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self.directory.is_symlink() or self.directory.stat().st_uid != os.getuid():
+            raise RelayError("unsafe_state_directory")
+        self.directory.chmod(0o700)
+        descriptor = os.open(self.directory / "agent.lock", os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        self.lock_file = os.fdopen(descriptor, "w")
+        try:
+            fcntl.flock(self.lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            self.lock_file.close()
+            raise RelayError("agent_already_running") from None
+
+    @property
+    def capabilities(self):
+        """Панель получает write-capabilities только при локальном allowWrites=true."""
+        values = ["projects", "threads", "thread", "chatgpt_threads", "chatgpt_thread", "project_dirs"]
+        if self.allow_writes:
+            values += ["message", "new_thread", "uploads", "chatgpt_message"]
+            if self.config.get("allowProjectRegistration") is True:
+                values.append("register_project")
+        return values
+
+    def cycle(self):
+        """ACK retry → heartbeat → poll → durable claim → desktop → durable result → ACK."""
+        self.acknowledge_pending()
+        if time.monotonic() - self.last_heartbeat >= 20:
+            self.relay.heartbeat(self.name, self.capabilities)
+            self.last_heartbeat = time.monotonic()
+        jobs = self.relay.poll().get("jobs")
+        if not isinstance(jobs, list) or len(jobs) > 5:
+            raise RelayError("invalid_job_list")
+        for job in jobs:
+            self.process(job)
+        self.acknowledge_pending()
+        return len(jobs)
+
+    def process(self, job):
+        """После claim даже при crash запись не повторится; файлы не запускаются."""
+        if not isinstance(job, dict):
+            raise RelayError("invalid_job")
+        identity = identifier(job.get("id"))
+        kind, payload = job.get("kind"), job.get("payload")
+        if not isinstance(kind, str) or not isinstance(payload, dict):
+            raise RelayError("invalid_job")
+        if not self.ledger.claim(job):
+            return
+        writing = kind in ("message", "new_thread", "register_project")
+        try:
+            self.validate(kind, payload, identity)
+            if writing and not self.allow_writes:
+                raise DesktopError("mutation_disabled")
+            if kind == "register_project" and self.config.get("allowProjectRegistration") is not True:
+                raise DesktopError("project_registration_disabled")
+            if kind in ("message", "new_thread"):
+                payload = self.inbox.prompt(self.relay, payload)
+            result = self.dispatch(kind, payload, identity)
+            if len(json.dumps(result, ensure_ascii=False).encode()) > 3 * 1024 * 1024:
+                raise DesktopError("delivery_uncertain" if writing else "result_too_large")
+            self.ledger.finish(identity, "delivered", result)
+        except (DesktopError, RelayError) as error:
+            uncertain = error.code == "delivery_uncertain"
+            self.ledger.finish(identity, "uncertain" if uncertain else "failed", {}, error.code)
+        except Exception:
+            self.ledger.finish(identity, "uncertain" if writing else "failed", {},
+                               "delivery_uncertain" if writing else "local_processing_failed")
+
+    @staticmethod
+    def validate(kind, payload, request_id):
+        """Никакой remote-config, пути назначения или неизвестные поля не принимаются."""
+        if kind not in FIELDS or set(payload) - FIELDS[kind]:
+            raise RelayError("unsupported_job_fields")
+        if payload.get("source", "codex") not in ("codex", "chatgpt"):
+            raise RelayError("unsupported_chat_source")
+        if kind in ("project_dirs", "register_project") and payload.get("source", "codex") != "codex":
+            raise RelayError("project_source_must_be_codex")
+        if payload.get("source") == "chatgpt":
+            if kind == "new_thread":
+                raise RelayError("ordinary_chatgpt_create_unavailable")
+            if payload.get("attachmentIds"):
+                raise RelayError("chatgpt_uploads_not_supported")
+        if "cursor" in payload and (not isinstance(payload["cursor"], str) or not 0 < len(payload["cursor"]) <= 4096):
+            raise RelayError("invalid_cursor")
+        for field in ("threadId", "projectId"):
+            if field in payload:
+                identifier(payload[field])
+        if "requestId" in payload and payload["requestId"] != request_id:
+            raise RelayError("request_id_mismatch")
+        if "text" in payload and (not isinstance(payload["text"], str) or len(payload["text"]) > 32000):
+            raise RelayError("invalid_prompt")
+
+    def dispatch(self, kind, payload, request_id):
+        """Только два проектных действия используют локальный конфиг baseDirectory, а не путь из UI."""
+        if kind in ("project_dirs", "register_project"):
+            registry = ProjectRegistry(self.config, self.adapter)
+            if kind == "project_dirs":
+                return registry.directories()
+            return registry.register(payload.get("directoryName"), payload.get("mode"))
+        return self.adapter.dispatch(kind, payload, request_id)
+
+    def acknowledge_pending(self):
+        """Повторяет только сообщение о результате, никогда команду в Codex."""
+        for identity, envelope in self.ledger.pending():
+            self.relay.acknowledge(envelope)
+            self.ledger.acknowledged(identity)
+
+    def run(self):
+        """1–3 секунды между poll; при недоступности исходящей сети backoff не больше 30s."""
+        failures = 0
+        while not self.stopping:
+            try:
+                self.cycle()
+                failures = 0
+            except (DesktopError, RelayError, OSError):
+                failures += 1
+            delay = min(30, 2 ** min(failures, 5)) if failures else random.uniform(1, 3)
+            deadline = time.monotonic() + delay
+            while not self.stopping and time.monotonic() < deadline:
+                time.sleep(min(0.5, max(0, deadline - time.monotonic())))
+
+    def close(self):
+        """Закрывает собственные journal/lock; desktop, сеть и пользовательские чаты не останавливает."""
+        self.ledger.close()
+        self.lock_file.close()
+
+
+def main():
+    """Запуск из приватного JSON. --once полезен только для явно контролируемой проверки."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--once", action="store_true")
+    arguments = parser.parse_args()
+    os.umask(0o077)
+    config = private_json(arguments.config)
+    native = NativeDesktop(private_json(config["contextFile"]), config.get("allowWrites") is True)
+    adapter = DesktopAdapter(native)
+    agent = Agent(config, adapter)
+    def stop(_signum, _frame):
+        agent.stopping = True
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    try:
+        agent.cycle() if arguments.once else agent.run()
+    finally:
+        agent.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (DesktopError, RelayError) as error:
+        print(json.dumps({"error": error.code}))
+        raise SystemExit(1)
+    except Exception:
+        print('{"error":"local_startup_failed"}')
+        raise SystemExit(1)

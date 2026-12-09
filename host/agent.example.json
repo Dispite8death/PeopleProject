@@ -1,0 +1,12 @@
+{
+  "relayOrigin": "https://relay.example.invalid",
+  "hostId": "personal-linux",
+  "hostName": "Мой компьютер",
+  "token": "",
+  "allowWrites": false,
+  "allowProjectRegistration": false,
+  "testMode": false,
+  "contextFile": "/ABSOLUTE_PRIVATE_PATH/desktop-context.private.json",
+  "stateDirectory": "/ABSOLUTE_PRIVATE_PATH/state",
+  "baseDirectory": "/ABSOLUTE_AUTHORIZED_PATH/projects"
+}

@@ -1,0 +1,7 @@
+/* Стили разбиты по назначению; внешние шрифты и CDN не используются. */
+@import url("./base.css");
+@import url("./auth.css");
+@import url("./layout.css");
+@import url("./chat.css");
+@import url("./panels.css");
+@import url("./responsive.css");

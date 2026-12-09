@@ -1,0 +1,150 @@
+import {api,query} from './api.js';
+import {$,node,date,notice,action} from './dom.js';
+import * as jobs from './jobs.js';
+import * as chat from './chat.js';
+import * as files from './files.js';
+import * as projects from './projects.js';
+
+const state = {hosts:[],hostId:'',source:'codex',projects:[],projectId:'',threads:[],threadId:'',threadTitle:'',newThread:false,cursor:null};
+let initialized = false;
+let generation = 0;
+
+/** Текущий контекст используется только для явных API-полей, не для авторизации. */
+export function context() { return {...state,host:state.hosts.find(item => item.id === state.hostId)}; }
+
+/** Полностью обновляет список после смены компьютера/сервиса; старый async-ответ игнорируется. */
+async function loadProjects(preferredId = '') {
+  const version = ++generation;
+  state.projects = []; state.projectId = ''; state.threads = []; state.threadId = ''; state.newThread = false;
+  chat.clear(); renderThreads();
+  $('project-select').replaceChildren(node('option','','Загрузка проектов…'));
+  notice('navigation-notice','Запрос отправлен домашнему компьютеру.');
+  $('new-thread').disabled = true;
+  sourceHint();
+  try {
+    const value = await jobs.remote(query('/api/projects',{hostId:state.hostId,source:state.source}),'Загрузить проекты');
+    if (version !== generation) return;
+    state.projects = value?.projects || [];
+    $('project-select').replaceChildren();
+    for (const project of state.projects) {
+      const option = node('option','',project.name || project.cwd || project.path || project.id);
+      option.value = project.id || project.cwd || project.path;
+      $('project-select').append(option);
+    }
+    state.projectId = $('project-select').value;
+    if (preferredId && state.projects.some(project => (project.id || project.cwd) === preferredId)) {
+      $('project-select').value = preferredId; state.projectId = preferredId;
+    }
+    if (!state.projects.length) $('project-select').append(new Option(state.source === 'chatgpt' ? 'Личные чаты' : 'Проекты не найдены',''));
+    $('new-thread').disabled = state.source !== 'codex' || !state.projectId;
+    await loadThreads();
+  } catch (error) { if (version === generation) notice('navigation-notice',error.message,true); }
+}
+
+/** Запрашивает следующую страницу, не подменяя старый список вымышленными чатами. */
+async function loadThreads(append = false) {
+  const version = generation;
+  if (!state.hostId) return;
+  $('more-threads').disabled = true;
+  notice('navigation-notice',append ? 'Загружаем ещё чаты…' : 'Получаем список чатов…');
+  try {
+    const value = await jobs.remote(query('/api/threads',{hostId:state.hostId,projectId:state.projectId,source:state.source,cursor:append ? state.cursor : null}),'Загрузить чаты');
+    if (version !== generation) return;
+    const items = value?.threads || [];
+    const combined = append ? [...state.threads,...items] : items;
+    state.threads = [...new Map(combined.map(item => [item.id,item])).values()];
+    state.cursor = value?.nextCursor || null;
+    $('more-threads').hidden = !state.cursor;
+    renderThreads();
+    notice('navigation-notice',state.threads.length ? '' : state.cursor
+      ? 'На этой странице чатов проекта нет. Загрузите более старые.'
+      : 'В этом разделе пока нет доступных чатов.');
+  } catch (error) { notice('navigation-notice',error.message,true); }
+  finally { $('more-threads').disabled = false; }
+}
+
+/** Показывает названия и время только полученных чатов. */
+function renderThreads() {
+  $('thread-list').replaceChildren();
+  for (const item of state.threads) {
+    const button = action('',() => selectThread(item),'thread-button' + (item.id === state.threadId ? ' active' : ''));
+    button.append(node('strong','',item.title || 'Без названия'));
+    if (item.updatedAt) button.append(node('time','',date(item.updatedAt)));
+    $('thread-list').append(button);
+  }
+}
+
+/** Открывает один реальный чат; личность и доступ по-прежнему проверяет сервер. */
+async function selectThread(item) {
+  state.threadId = item.id; state.threadTitle = item.title || 'Без названия'; state.newThread = false;
+  renderThreads();
+  window.dispatchEvent(new Event('remote-close-drawers'));
+  await chat.open();
+}
+
+/** Новый чат создаётся первой отправкой, а не нажатием кнопки просмотра. */
+function newThread() {
+  if (state.source !== 'codex' || !state.projectId) return;
+  state.threadId = ''; state.threadTitle = 'Новый чат'; state.newThread = true;
+  renderThreads(); chat.open();
+  window.dispatchEvent(new Event('remote-close-drawers'));
+}
+
+/** Не обещает неподдерживаемые действия обычного ChatGPT. */
+function sourceHint() {
+  const registration = context().host?.capabilities?.includes('register_project') === true;
+  $('add-project').disabled = state.source !== 'codex' || !registration;
+  $('source-hint').textContent = state.source === 'chatgpt' ? 'Существующие чаты и текст. Создание чата и вложения пока недоступны.' : registration ? '' : 'Доступны проекты, уже добавленные в домашний Codex.';
+  $('project-caption').textContent = state.source === 'chatgpt' ? 'ChatGPT' : 'Codex';
+}
+
+/** Состояние онлайн приходит с VPS; отсутствие сведений не считается подключением. */
+async function refreshHosts(first = false) {
+  const value = await api('/api/hosts');
+  state.hosts = value.hosts || [];
+  const previous = state.hostId;
+  $('host-select').replaceChildren();
+  for (const host of state.hosts) {
+    const option = new Option(host.name || host.id,host.id);
+    $('host-select').append(option);
+  }
+  if (state.hosts.some(host => host.id === previous)) $('host-select').value = previous;
+  state.hostId = $('host-select').value;
+  const host = context().host;
+  $('host-status').className = 'host-status ' + (host?.online ? 'online' : 'offline');
+  $('host-status').textContent = host ? (host.online ? 'Компьютер на связи' : 'Компьютер оффлайн') : 'Компьютер ещё не подключён';
+  $('host-status').title = host?.lastSeen ? 'Последний ответ: ' + date(host.lastSeen) : '';
+  chat.hostChanged();
+  $('add-project').disabled = state.source !== 'codex' || !host?.capabilities?.includes('register_project');
+  if (first && state.hostId) await loadProjects();
+  if (!state.hostId) notice('navigation-notice','Подключите домашний агент. Доступных компьютеров пока нет.');
+}
+
+/** Подписки устанавливаются один раз; повторный вход не создаёт повторные обработчики отправки. */
+export async function initialize() {
+  if (!initialized) {
+    initialized = true;
+    chat.initialize(context,created);
+    files.initialize(context,chat.attach);
+    projects.initialize(context,result => loadProjects(result?.projectId || ''));
+    $('host-select').addEventListener('change',() => { state.hostId = $('host-select').value; loadProjects(); });
+    $('source-select').addEventListener('change',() => { state.source = $('source-select').value; loadProjects(); });
+    $('project-select').addEventListener('change',() => { state.projectId = $('project-select').value; state.threadId = ''; state.newThread = false; generation++; chat.clear(); loadThreads(); });
+    $('refresh-threads').addEventListener('click',() => loadThreads());
+    $('more-threads').addEventListener('click',() => loadThreads(true));
+    $('new-thread').addEventListener('click',newThread);
+    setInterval(() => { if (!$('app').hidden) refreshHosts().catch(() => {}); },20000);
+  }
+  notice('chat-notice');
+  await refreshHosts(true);
+}
+
+/** Подтверждённый ID нового чата приходит от домашнего агента, не вычисляется браузером. */
+async function created(result) {
+  const id = result?.threadId || result?.thread?.id;
+  if (id) {
+    state.threadId = id; state.threadTitle = result?.thread?.title || 'Новый чат'; state.newThread = false;
+    await chat.open();
+  }
+  await loadThreads();
+}

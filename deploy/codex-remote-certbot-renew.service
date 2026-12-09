@@ -1,0 +1,9 @@
+# codex-remote owned configuration v1
+[Unit]
+Description=Renew only the private Codex Remote TLS certificate
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/certbot renew --cert-name codex.delodrug.ru --quiet --deploy-hook /usr/local/sbin/codex-remote-certbot-deploy
+UMask=0077

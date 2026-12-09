@@ -1,0 +1,17 @@
+.local/
+state/
+inbox/
+__pycache__/
+*.pyc
+*.private.json
+*.sqlite*
+*.pem
+*.key
+*setup-link*.txt
+*deployment*report*.json
+*deployment*error*.log
+*.env
+!*.env.example
+.env
+.env.*
+*-proof.json

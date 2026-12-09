@@ -1,0 +1,45 @@
+READ-ONLY исследование установленного desktop, 10 декабря 2026.
+Начальное исследование выполнялось без запуска команд/создания папок.
+Затем по отдельному разрешению был ОДИН existing-folder вызов для CodexRemote.
+Он вернул delivery_uncertain; точный путь не подтвердился в readonly native list_projects.
+Повторного вызова не было. allowProjectRegistration=false оставляет функцию выключенной.
+
+В текущем bundled tool catalog нет create_project. Ручная запись SQLite/Preferences
+не используется и не предлагается. CLI codex app на Linux не доказан как вход приложения.
+
+Реальный обнаруженный вход primary desktop:
+/usr/bin/chatgpt --open-project <абсолютная существующая папка>
+/usr/bin/chatgpt → /usr/lib/chatgpt/codex-launcher (shell exec ChatGPT "$@")
+/usr/lib/chatgpt/ChatGPT — установленный исполняемый файл primary desktop.
+
+Статическая цепочка по публичному app.asar:
+.vite/build/early-bootstrap-339-20e50e14cac1f3bf.js, module26133, F:
+  --open-project PATH / --open-project=PATH → route {kind:newThread,path:PATH}.
+Обработчик app second-instance передаёт argv существующему primary процессу.
+queueProcessArgs → queue route, а не отдельный app-server.
+.vite/build/early-bootstrap-916-2f6483d5bfd826f1.js:
+  case newThread → e_4 → e_6: resolve(path)+stat(path).isDirectory();
+  e_8 → projectsManager.createProjectForRoot(path), если папка ещё не зарегистрирована;
+  обновление sidebar/workspace-root-options/global-state;
+  открытие пустого composer с выбранным project, без отправки prompt.
+
+Это доказательство наличия реализации в данной версии, НЕ подтверждение успешной регистрации.
+createProjectForRoot дополнительно await confirmProjectFolders перед project/create;
+возможное требование видимого подтверждения пока не выяснено. Его не обходили.
+Вызов может переключить видимый desktop на новый composer. Для работы нужен уже
+живой primary процесс и графическое окружение пользователя. Перезапуск не нужен.
+Нельзя автоматически запускать desktop, если primary отсутствует: fail-closed.
+
+Безопасное дальнейшее поведение по явно подтверждённому нажатию владельца:
+1. Принять только имя новой подпапки, без абсолютного пути/.. /slash/symlink.
+2. Корневая папка задаётся локально администратором:
+   /home/nicolake/Рабочий стол/Project (уже подтверждена пользователем).
+3. Создать только отсутствующую подпапку непосредственно внутри этого root.
+4. До действия записать durable claimed receipt; вызвать primary с argv-массивом,
+   без shell и без prompt/config/deep-link полей из пользовательского ввода.
+5. Повторно читать native list_projects до точного совпадения нормализованного path.
+6. Вернуть настоящий projectId из native list. Сам ID не вычислять и не выдумывать.
+7. После неизвестного исхода не повторять автоматически; сначала сверить список.
+
+Полноценную готовность create_project можно заявить только после отдельного
+контролируемого теста. Этот файл описывает исследование, не добавляет capability.

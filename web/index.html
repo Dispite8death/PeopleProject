@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Codex Remote</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="auth" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand"><span class="brand-mark">C</span><span>Codex Remote</span></div>
+      <h1 id="auth-title">Ваш компьютер — рядом</h1>
+      <p id="auth-intro" class="muted">Откройте рабочий чат с телефона или другого компьютера.</p>
+      <form id="login-form" class="form-stack">
+        <label>Логин<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="40"></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+        <label>Код из приложения<input name="totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="6 цифр"></label>
+        <button class="primary" type="submit">Войти</button>
+      </form>
+      <form id="setup-form" class="form-stack" hidden>
+        <label>Логин латинскими буквами<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="[A-Za-z0-9_.-]{3,40}" minlength="3" maxlength="40" required></label>
+        <label>Пароль, от 14 символов<input name="password" type="password" autocomplete="new-password" minlength="14" maxlength="256" required></label>
+        <label>Повторите пароль<input name="confirmation" type="password" autocomplete="new-password" minlength="14" maxlength="256" required></label>
+        <button class="primary" type="submit">Настроить второй фактор</button>
+      </form>
+      <section id="setup-factor" hidden>
+        <p>Добавьте ключ в приложение-аутентификатор. Оно будет показывать одноразовые коды входа.</p>
+        <img id="setup-qr" class="qr-image" alt="QR-код для приложения-аутентификатора" hidden>
+        <div class="secret-row"><code id="setup-secret"></code><button id="copy-secret" type="button">Скопировать</button></div>
+        <details><summary>Ссылка настройки</summary><code id="setup-uri" class="wrap-code"></code></details>
+        <form id="factor-form" class="form-stack">
+          <label>Код из приложения<input name="totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="primary" type="submit">Завершить настройку</button>
+        </form>
+      </section>
+      <p id="auth-notice" class="notice" role="status" hidden></p>
+      <p class="auth-foot">Доступ к домашнему Codex. Компьютер должен быть включён для доставки задач.</p>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <button id="menu-toggle" class="icon-button mobile-menu" type="button" aria-label="Открыть список чатов">☰</button>
+      <div class="brand"><span class="brand-mark">C</span><span>Codex <strong>Remote</strong></span></div>
+      <div id="host-status" class="host-status">Состояние не получено</div>
+      <button id="queue-toggle" type="button">Доставка <span id="queue-count" class="count">0</span></button>
+      <button id="logout" class="quiet" type="button">Выйти</button>
+    </header>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-head">
+          <label for="host-select">Компьютер</label>
+          <select id="host-select" aria-label="Домашний компьютер"><option value="">Загрузка…</option></select>
+          <div class="section-tabs"><button id="show-chats" class="active" type="button">Чаты</button><button id="show-files" type="button">Файлы</button></div>
+        </div>
+        <section id="chat-navigation" class="navigation">
+          <label for="source-select">Сервис</label>
+          <select id="source-select"><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option></select>
+          <p id="source-hint" class="muted small"></p>
+          <label for="project-select">Проект</label>
+          <select id="project-select"><option value="">Выберите компьютер</option></select>
+          <button id="add-project" class="quiet add-project" type="button" disabled>＋ Добавить проект</button>
+          <button id="new-thread" class="primary new-thread" type="button" disabled>＋ Новый чат</button>
+          <div class="section-heading"><span>Ваши чаты</span><button id="refresh-threads" class="quiet" type="button">Обновить</button></div>
+          <p id="navigation-notice" class="muted small" role="status">Список ещё не загружен.</p>
+          <div id="thread-list" class="thread-list"></div>
+          <button id="more-threads" type="button" hidden>Показать ещё чаты</button>
+        </section>
+        <section id="file-navigation" class="navigation" hidden>
+          <div class="section-heading"><span>Сохранённые файлы</span><button id="refresh-files" class="quiet" type="button">Обновить</button></div>
+          <p id="file-quota" class="muted small"></p>
+          <label class="file-upload-button">＋ Загрузить<input id="library-upload" type="file" multiple hidden></label>
+          <p id="file-notice" class="muted small" role="status"></p>
+          <div id="file-list" class="file-list"></div>
+        </section>
+        <p class="sidebar-foot">История загружается с домашнего компьютера.</p>
+      </aside>
+
+      <main class="conversation">
+        <header class="conversation-head">
+          <div><p id="project-caption" class="eyebrow">Рабочее пространство</p><h1 id="thread-title">Выберите чат</h1></div>
+          <button id="refresh-thread" type="button" disabled>Обновить</button>
+        </header>
+        <div id="chat-notice" class="chat-notice" role="status" hidden></div>
+        <section id="history" class="history" aria-label="История сообщений">
+          <button id="load-older" class="older-button" type="button" hidden>Загрузить раньше</button>
+          <div id="messages" class="messages"><div class="empty-state"><span class="empty-icon">↗</span><h2>Продолжайте с того же места</h2><p>Выберите компьютер, проект и существующий чат — или начните новый.</p></div></div>
+        </section>
+        <form id="composer" class="composer">
+          <div id="attachments" class="attachments"></div>
+          <label class="sr-only" for="message-text">Сообщение</label>
+          <textarea id="message-text" rows="3" placeholder="Выберите чат, чтобы написать…" disabled></textarea>
+          <div class="composer-actions">
+            <label class="attach-button" title="Добавить файл">＋ Файл<input id="attachment-input" type="file" multiple hidden disabled></label>
+            <span id="composer-hint" class="muted small">Доставка появится в очереди справа.</span>
+            <button id="send" class="primary" type="submit" disabled>Отправить ↑</button>
+          </div>
+        </form>
+      </main>
+
+      <aside id="delivery-panel" class="delivery-panel">
+        <div class="section-heading"><h2>Доставка</h2><button id="queue-close" class="quiet" type="button" aria-label="Закрыть очередь">✕</button></div>
+        <p class="muted small">«Доставлено» означает передачу в чат, а не завершённый ответ Codex.</p>
+        <div id="request-list" class="request-list"><p class="muted small">Операций пока нет.</p></div>
+        <p class="muted small delivery-foot">Уведомления видны в открытой странице. Фоновые push пока не подключены.</p>
+      </aside>
+    </div>
+    <button id="drawer-backdrop" class="drawer-backdrop" type="button" aria-label="Закрыть панель" hidden></button>
+  </div>
+  <dialog id="project-dialog" class="project-dialog">
+    <div class="section-heading"><h2>Добавить проект в Codex</h2><button id="project-dialog-close" type="button" class="quiet" aria-label="Закрыть">✕</button></div>
+    <p class="muted small">Папка на домашнем компьютере. Проект можно будет использовать для нескольких чатов.</p>
+    <p id="project-base" class="project-base"></p>
+    <form id="project-form" class="form-stack">
+      <div class="form-field"><label for="project-mode">Действие</label><select id="project-mode"><option value="existing">Подключить существующую папку</option><option value="create">Создать новую папку</option></select></div>
+      <div id="existing-directory-label" class="form-field"><label for="project-directory">Папка</label><select id="project-directory"></select></div>
+      <div id="new-directory-label" class="form-field" hidden><label for="new-project-name">Название новой папки</label><input id="new-project-name" maxlength="120" placeholder="Например, MyProject"></div>
+      <p id="project-dialog-notice" class="muted small" role="status"></p>
+      <button id="project-submit" class="primary" type="submit" disabled>Добавить проект</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# codex-remote owned configuration v1
+[Unit]
+Description=Private Codex Remote relay
+After=network.target
+
+[Service]
+Type=simple
+User=codexremote
+Group=codexremote
+WorkingDirectory=/opt/codex-remote/current/server
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/codex-remote/service.env
+ExecStart=/usr/bin/python3 /opt/codex-remote/current/server/main.py --port 18765
+Restart=on-failure
+RestartSec=3
+UMask=0077
+StateDirectory=codex-remote
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/codex-remote
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=512M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

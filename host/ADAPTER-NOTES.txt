@@ -1,0 +1,115 @@
+Мост к ЖИВОМУ Codex desktop, Linux, 10 декабря 2026.
+
+Подтверждено только чтение через тот же работающий desktop:
+6 local-проектов, 8 Codex-чатов; один чат прочитан, в DTO только user/assistant.
+Никаких отправок, паринга устройств, перезапусков, новых daemon, записи SQLite/JSONL.
+Сырые диагностические ответы удалены; сохранены только схемы/обезличенный proof.
+
+Интерфейс — штатный bundled plugin codex-app-tools/server.mjs, NativePipeClient.
+JSON-RPC 2.0, uint32LE длина кадра, Unix socket владельца 0600.
+Это интерфейс конкретной сборки, НЕ публичная стабильная гарантия app-server API.
+CLI version закреплена: 0.166.0-alpha.5.1. Изменение plugin SHA блокирует подключение.
+Исходник plugin находится в /usr/lib/chatgpt/resources/plugins/openai-bundled/plugins/codex-app-tools/.
+
+Почему не codex app-server proxy:
+живое приложение сейчас использует свой stdio app-server. Общий control socket
+используется приложением только с CODEX_APP_SERVER_USE_LOCAL_DAEMON=1, которого сейчас нет.
+Чужой запущенный app-server может читать ту же сохранённую историю, но это не доказывает
+доставку в активный desktop. Новый daemon на общей истории этим адаптером не запускается.
+
+Интеграция host-agent:
+- добавить эту папку в sys.path;
+- загрузить desktop-context.private.json (0600, только локально, не отправлять на VPS);
+- NativeDesktop(context, allow_mutations=False);
+- DesktopAdapter(native).dispatch(kind,payload,request_id).
+
+Поддержаны projects, threads(projectId?,cursor?), thread(threadId,cursor?).
+source=codex по умолчанию; source=chatgpt — обычные существующие ChatGPT-чаты,
+которые доступны авторизованному desktop. Прямых web API/куки/токенов ChatGPT здесь нет.
+Для ChatGPT list использует history+cursor; cache/read/write разделены по источникам.
+Новый обычный ChatGPT не создаётся: имеющийся create_thread WorkCloud не подставляется.
+Файлы для ChatGPT не обещаны и явно отклоняются до скачивания.
+DTO messages содержит только type=userMessage или agentMessage; никакого reasoning,
+system/developer, команд, аргументов инструментов, конфигов, preview/summary.
+threads: до 50 последних и закреплённые; ChatGPT cloud отсекается.
+Историю можно листать nextCursor/hasMore. На странице сообщения хронологические:
+messageOrder=oldest_first. createdAt/updatedAt — конечное число UNIX seconds,
+Codex обычно int, ChatGPT float. Старую страницу можно добавлять перед текущей с dedup ID.
+Подтверждения действий не автоматизируются:
+pendingInputs=[], approvalsSupported=false.
+
+message/new_thread реализованы, но запись по умолчанию заблокирована.
+Включать allow_mutations=True только после отдельно согласованного контрольного теста
+или для прямого человеческого ввода в защищённой панели. Delivery пока НЕ проверена.
+Параметры модели не передаются: сохраняются настройки существующего чата.
+Новый чат создаётся в явно выбранном local-проекте, без worktree.
+
+Встроенный send_message_to_thread не принимает attachmentIds.
+Файл сначала безопасно материализуется host-agent в отдельной локальной папке;
+затем в прямой человеческий prompt добавляется точный локальный путь. Нельзя принимать
+произвольный destination path с VPS или самовольно читать произвольный путь ПК.
+До такой материализации attachmentIds приводит к отказу, а не к потере файла.
+
+Нужен внешний durable ledger relay-agent: сохранить request ID ДО write-вызова,
+после неясного обрыва вернуть delivery_uncertain и НЕ повторять автоматически.
+callId стабилен, но API не обещает идемпотентность по нему. Повторная очередь опасна.
+Никаких прямых сетевых обращений этот адаптер не делает; только локальный Unix socket.
+
+Чистые тесты: python3 -m unittest discover -s .local/codex-remote/host -p 'test_*.py'
+Результат: 88 PASS. Проверены фильтрация, scope, default-deny, malformed/partial frames,
+disconnection/uncertain, отсутствие сырых ошибок и запрет файлов до materialization.
+В том числе три настоящих HTTP loopback-проверки используют только fake desktop:
+poll/upload/terminal/ACK, потерянный ACK без replay, отказ неправильному bearer.
+Полный прогон этих HTTP-тестов требует возможности открыть локальный тестовый порт.
+Отдельный явно запускаемый smoke_live_read.py прошёл69проверок: настоящий backend,
+temporary owner/session/host/SQLite, настоящийAgent и nativeDesktop только read-only.
+Проверены обе страницы старой Codex-истории и чтение обычного ChatGPT через owner HTTP.
+temporary SQLite/переписки после теста удаляются, в отчёте только числа.
+
+Важное ограничение вопросов: native read_thread formatter этой сборки удаляет
+agentMessage.questions и не экспортирует userInputResponse/live requests.
+Поэтому pendingInputs не угадываются из истории/сырых tool arguments.
+Обычные текстовые вопросы ассистента видны; разрешения/ответы на popover не поддержаны.
+
+agent.py — исходящий relay-клиент. Настройки только agent.private.json (0600).
+Образец agent.example.json нельзя запускать без заполнения: token пустой, origin.invalid.
+Старт вручную: python3 agent.py --config /PRIVATE/agent.private.json
+user-systemd unit приложен лишь как пример; ничего не установлено и не включено.
+В конфиге allowWrites=false по умолчанию. HTTP допустим только в явном testMode
+и только для 127.0.0.1; настоящая конфигурация использует HTTPS с проверкой сертификата.
+Redirect запрещён, proxy из окружения не используется, bearer не логируется.
+
+Локальные receipts имеют отдельную SQLite в stateDirectory, это НЕ база Codex.
+flock берётся до recovery. ID/fingerprint сохраняются бессрочно для защиты от replay;
+через неделю можно очищать только сохранённое тело подтверждённого ответа.
+Provenance фиксирует authenticated-owner-relay и исходный request ID/host/time.
+Crash после claimed превращает write в uncertain, read — в interrupted без автоretry.
+Потеря ACK повторяет только результат; Codex-команда повторно не вызывается.
+Вложения сохраняются в собственном inbox (0700)/random UUID/basename (0600), до20MiB.
+Настроенные пути не могут прийти с relay; upload SHA проверяется до передачи в prompt.
+
+Приватный context фиксирует socket device/inode + CLI SHA/stat + plugin SHA/stat.
+Замена CLI/plugin или сокета блокирует запрос даже в уже работающем процессе.
+После обновления/restart desktop нужно явное повторное получение настоящего context;
+автоматический переход на неизвестный socket/второй app-server запрещён.
+
+Регистрация проектов реализована, но её живая готовность НЕ подтверждена:
+один разрешённый existing-folder вызов для CodexRemote дал uncertain; readonly-проверка
+не обнаружила точного пути в native list_projects. Повторной команды не было.
+allowProjectRegistration=false отключает capability/кнопку/команду независимо от allowWrites.
+Проверки registry используют только temporary dirs, fake native и mock subprocess.
+project_dirs возвращает только непосредственные реальные подпапки config.baseDirectory.
+register_project принимает source=codex, mode=existing|create, directoryName и requestId.
+Реальный корень задаётся только в локальном приватном конфиге; удалённый путь не принимается.
+Подтверждённый пользователем root: /home/nicolake/Рабочий стол/Project.
+Защищены имена/hidden/traversal/symlink/base inode; mkdir нового каталога0700 безoverwrite.
+Перед регистрацией дополнительно сверяются app executable+ASAR SHA/stat и наличие primary.
+Штатный --open-project может переключить видимый desktop на пустой composer, без отправки.
+Настоящий projectId возвращается только после совпадения cwd в native list_projects.
+Неясный результат/потеря связи/crash — uncertain, автоматического повторения нет.
+register_project требует ОБА allowWrites=true и allowProjectRegistration=true.
+В итоговом MVP регистрация выключена до выяснения подтверждения папки в desktop.
+
+Официальная справка app-server: https://learn.chatgpt.com/docs/app-server
+Описание developer CLI: https://learn.chatgpt.com/docs/developer-commands
+Эти страницы описывают app-server, а не документируют стабильность внутреннего native pipe.

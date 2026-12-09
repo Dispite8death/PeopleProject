@@ -1,0 +1,262 @@
+[
+  {
+    "path": "README.txt",
+    "sha256": "b67ceb11d13d6bcc423f72eb6c84885d48a9d42138e0679ee49697237068295a"
+  },
+  {
+    "path": "deploy/bootstrap.py",
+    "sha256": "e9e9ce2fcc33058a48567336c4e1f194d3b91b77be6f226ec185c2154775e5e4"
+  },
+  {
+    "path": "deploy/codex-remote-certbot-deploy",
+    "sha256": "9f5a1d9b0c8f0c3a4d391610120050606cad923bac67d7697c3662f1098ea3d6"
+  },
+  {
+    "path": "deploy/codex-remote-certbot-renew.service",
+    "sha256": "7888cb5cd37c0e181ce262392660c00ead199675294a080fc24a00e5f123aea9"
+  },
+  {
+    "path": "deploy/codex-remote-certbot-renew.timer",
+    "sha256": "0c849b6ca20cb0cccfd88f1e0b7e791f719a7781eaba903f57d28af6e9d30c75"
+  },
+  {
+    "path": "deploy/codex-remote.service",
+    "sha256": "945e15495e2b0a9ff8107dbd1945b95b5b249e6db6f1750869e20c5940f95b1a"
+  },
+  {
+    "path": "deploy/deploy.py",
+    "sha256": "3ef43922febb6830e763d40c12fd1955270de95a5cb2187df9ffa0e17a2dd590"
+  },
+  {
+    "path": "deploy/nginx-http.conf",
+    "sha256": "f8bd93936b134a982877db694fb707d0d756ace2c44ed932e339e40d2a954250"
+  },
+  {
+    "path": "deploy/nginx-https.conf",
+    "sha256": "6cf7006359930ce5107fb8390b263c8b609dea7e547657eb249af58c8c4983a1"
+  },
+  {
+    "path": "deploy/nginx-maintenance.conf",
+    "sha256": "b611d26dcccb212943fc928de854af3f125fbeb6eab54e2b907879b1f4f1cf4a"
+  },
+  {
+    "path": "deploy/prepare_tls.py",
+    "sha256": "3d5a8fad0abc715c6d61d2b78f544e5873f3dd992d27d9fa81633b6aa0361591"
+  },
+  {
+    "path": "deploy/service.env.example",
+    "sha256": "3c81a5eb29b1fe29ecb66f4fbd3235ae71760d33f2e6c342c03b91eb33fe1c5f"
+  },
+  {
+    "path": "host/ADAPTER-NOTES.txt",
+    "sha256": "bbe55bdcfe80239ff4b090133b2ef6fd843e6a8736c4e7a9eaf42fba4916d9fe"
+  },
+  {
+    "path": "host/HOST-LAUNCH.txt",
+    "sha256": "703f128ae0f2649a693fe96ea5ccac816e6629255a91dee5e5f0c916d190782b"
+  },
+  {
+    "path": "host/PROJECT-REGISTRATION-RESEARCH.txt",
+    "sha256": "82d08be737c0b5afe2fd8a6864aa6bab3bb490bbe9591f99a938b8298f780423"
+  },
+  {
+    "path": "host/agent.example.json",
+    "sha256": "89502231521c36f813d52e4bb9e82bb498475c69fee49158edb90a43bb6c0269"
+  },
+  {
+    "path": "host/agent.py",
+    "sha256": "52ba6987219b509054efd9d6db81a67f220848f76190009b2233159cb3e94adc"
+  },
+  {
+    "path": "host/codex-personal-bridge.service.example",
+    "sha256": "5a883579e7fe5c8934ef5b219fa25ed7d38a7817aa7d1caa4ba41a3cd4b58a58"
+  },
+  {
+    "path": "host/desktop_adapter.py",
+    "sha256": "cf5c6c30f0615d2250512a1bc1fe0ec8f845a2f8281c1267d842c077a6c62caa"
+  },
+  {
+    "path": "host/desktop_transport.py",
+    "sha256": "f58f1acb15bc3ed53f76473c8acc673c41c7503f4f6a950daf83ed5360f47039"
+  },
+  {
+    "path": "host/inbox.py",
+    "sha256": "a79198d662c3c86d43fbd502d21fec1c4b09e3d3eb4ae8431f774bd36606bff2"
+  },
+  {
+    "path": "host/ledger.py",
+    "sha256": "7d7ed12bf9ffc9606815776b8fb883381702d437bb91a5f2ae199531c84a02b8"
+  },
+  {
+    "path": "host/project_registry.py",
+    "sha256": "5b65efc919dd21dfa1cbf73914c1ee510e740d2e6fc318c0a79ffb82b7092d9d"
+  },
+  {
+    "path": "host/refresh_context.py",
+    "sha256": "e6d19311e4032e39442245f3d06c62a4b49a58419fb64ae61aacf4a6b5630700"
+  },
+  {
+    "path": "host/relay_client.py",
+    "sha256": "6b7219c16da9a6d70d47f78197a81de14a35de38c5f193c0560a8c2c9da4c63a"
+  },
+  {
+    "path": "host/smoke_live_read.py",
+    "sha256": "e5512b00a6285b47b28c8110b90778e15096e5d36499bb77484934366f141ffa"
+  },
+  {
+    "path": "host/test_agent.py",
+    "sha256": "88309b108aed977178524428e5183d26b89b2d40bf4c98103a5bc292a94c4a70"
+  },
+  {
+    "path": "host/test_chatgpt_source.py",
+    "sha256": "3ad1f6a8b761246c290317b76201dd91fcd66eef6849f78c55970590a22fc8d5"
+  },
+  {
+    "path": "host/test_context_refresh.py",
+    "sha256": "0957b40e0146919bf7c7d043120e838bed9c6f7d3f6c0d72f0d809809399ba55"
+  },
+  {
+    "path": "host/test_desktop_adapter.py",
+    "sha256": "d8ad8347d8e36ff7c4b44e8b5c8441ff679db1c68ed86aa671701eafe770fd2f"
+  },
+  {
+    "path": "host/test_http_loopback.py",
+    "sha256": "7681fd656d73061d4d765ccdab213841847ae5110965ed48c0d9a4f8d6c634fc"
+  },
+  {
+    "path": "host/test_project_registry.py",
+    "sha256": "8e87167f627a41412b7b452c331aeb93950ca60d0401c256bbd19732c8bce37e"
+  },
+  {
+    "path": "host/test_server_review.py",
+    "sha256": "af8b33d047a60a81f0e0f1b695dd04342b779caf85c83148fc879ed46255fd63"
+  },
+  {
+    "path": "server/admin.py",
+    "sha256": "e07109e0445a8d10c780b05db52511021c65c80fef14ff2edd65e65530b415d0"
+  },
+  {
+    "path": "server/api.py",
+    "sha256": "8df3739e6d8f7948d5cfcffe1bd4e4dc7508260f0241c175df3eb0f3fb3ecb97"
+  },
+  {
+    "path": "server/auth.py",
+    "sha256": "234cbcb2a057a8abc7425c3d33231235147e0ef038f87fe544eeb5f5908b4569"
+  },
+  {
+    "path": "server/broker.py",
+    "sha256": "09598a5517ac5e1b8246b6169270be055d8e5e854d0dbe6f69cb0706294cca36"
+  },
+  {
+    "path": "server/config.py",
+    "sha256": "9f48004b64cbf60dd1682b27bba4ed6a0ce757fd676e95412ce4032a91d4606f"
+  },
+  {
+    "path": "server/errors.py",
+    "sha256": "9540fdb05624570b2b6a86fb3b3e78f22ad9ca2e8b77ef8cbf738fc792dde0ba"
+  },
+  {
+    "path": "server/http_server.py",
+    "sha256": "d59439ca90d91351a14fe6e04650496fb869e1b681d1dfb08cb308d8064e0766"
+  },
+  {
+    "path": "server/main.py",
+    "sha256": "202e49415830ea70d2656b00872039eba47aa6e2b0c430be52c23665dba9a56b"
+  },
+  {
+    "path": "server/security.py",
+    "sha256": "1bd6a635d5453cd7946f41f3e6efaaea1d601a560482497f303397a4a8865358"
+  },
+  {
+    "path": "server/setup_qr.py",
+    "sha256": "ede7f065a051a940a956ddf5e9d494e3c14b2e8820a5c3bb15492f6b95a8f202"
+  },
+  {
+    "path": "server/store.py",
+    "sha256": "6af2907d26652bc5ee76c36de0c05421797c1374e4f91cc65913b97360c3e007"
+  },
+  {
+    "path": "server/test_security.py",
+    "sha256": "0c76fff75bb6790329bcd4af0be268f13358371489bf8db4b7d69bd983246628"
+  },
+  {
+    "path": "server/uploads.py",
+    "sha256": "1d9dfdf3b6010a93eb421fb49f39e7e497843377735e07c905f531d2c58367ff"
+  },
+  {
+    "path": "tests/preview.py",
+    "sha256": "bc0c9ecdc438f77669dd78050ea618188487b5a4281c68502e6799cf81759b51"
+  },
+  {
+    "path": "tests/test_service.py",
+    "sha256": "76d0873b3cd01ff2180a946d8df5003e886298e8ac12b3c4e0732d84953657f1"
+  },
+  {
+    "path": "web/api.js",
+    "sha256": "e9d33a741038f1fb15915829c5ac12703af8b051addd42982c665605c2a014e8"
+  },
+  {
+    "path": "web/auth.css",
+    "sha256": "c9b289f1d538d7b166c8973785d122c0c252ad6e82d10a6966ee4ec9b3f29ebe"
+  },
+  {
+    "path": "web/auth.js",
+    "sha256": "6fdaa14a33d69c1d8dee2ab09f3241e59f3c2b3aad0ba25b668c9d5a582934b1"
+  },
+  {
+    "path": "web/base.css",
+    "sha256": "fa086c90122a5fa80e46928c220c379c5aaded0feb52c8c05e7ae047ffbf7c76"
+  },
+  {
+    "path": "web/chat.css",
+    "sha256": "2b7bc858a0df23fc88298ae3deb240a166c52066683a713f28a26f51a5ceed0e"
+  },
+  {
+    "path": "web/chat.js",
+    "sha256": "14bfdbb36396b704f403811caf04844f994415dab7c3ab9efa7cb8aebfa33b60"
+  },
+  {
+    "path": "web/dom.js",
+    "sha256": "153237b90bcf7d259111768923d565d54878a3f12be1d3422219d919b3b1867f"
+  },
+  {
+    "path": "web/files.js",
+    "sha256": "10867258504713f485e8124c190b7010ff30c28f1b7700e29a8756501b984369"
+  },
+  {
+    "path": "web/index.html",
+    "sha256": "fddf76ec473c21bfde23abd8e788b327e65a281221da8cc98583107c7d85f4d3"
+  },
+  {
+    "path": "web/jobs.js",
+    "sha256": "6d751380be4eeafb4f9ad0f1cad1c3dd5a48dc4a49a9c1e1c97dcc476e71961a"
+  },
+  {
+    "path": "web/layout.css",
+    "sha256": "42b21303c84444fe23995e74bcf3047d63f7530b1bff625bfc96130503041b8c"
+  },
+  {
+    "path": "web/main.js",
+    "sha256": "11f770f15aba110d49261eff09858aeabfc9e2a162ba63d6ba957ac30a5cb30e"
+  },
+  {
+    "path": "web/navigation.js",
+    "sha256": "6e3cebeff15eb44ce0de69a02a43df78a8d6860ce6992bd36043a6d39194a1ab"
+  },
+  {
+    "path": "web/panels.css",
+    "sha256": "496882a294864a4210874879d3cbdf01cab20f8d74a96e4c36014195bb1835d1"
+  },
+  {
+    "path": "web/projects.js",
+    "sha256": "a42ac1ad387333246d7579f92d64eab444af220a3b5767bb9d8da9e7055f18b6"
+  },
+  {
+    "path": "web/responsive.css",
+    "sha256": "98fef0cc7408ea10e9967da05f2009994188313d9a2f5e857eae44e030596ba6"
+  },
+  {
+    "path": "web/styles.css",
+    "sha256": "5da16c3dd991e12e083093dc839ac9da8871293676f598f968c812beb4598747"
+  }
+]

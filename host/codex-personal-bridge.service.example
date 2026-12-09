@@ -1,0 +1,19 @@
+[Unit]
+Description=Personal Codex desktop outgoing relay bridge
+After=network-online.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/ABSOLUTE_PRIVATE_PATH/host
+ExecStart=/usr/bin/python3 /ABSOLUTE_PRIVATE_PATH/host/agent.py --config /ABSOLUTE_PRIVATE_PATH/host/agent.private.json
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=false
+ProtectSystem=strict
+ReadWritePaths=/ABSOLUTE_PRIVATE_PATH/host/state /ABSOLUTE_AUTHORIZED_PATH/projects
+
+[Install]
+WantedBy=default.target
