@@ -9,7 +9,8 @@ import zipfile
 from common import BundleError, assert_interactive_main, audit_config_values, manifest_entries, safe_name, sha
 import json
 from install import apply_new, installation_plan
-from verify import verify_e2e_proof, verify_epf_inventory, verify_runtime_proof, verify_zip
+from verify import verify_e2e_proof, verify_epf_inventory, verify_recipient_paths, verify_runtime_proof, verify_zip
+from policy import plan
 
 
 class DistributionPolicyTests(unittest.TestCase):
@@ -184,6 +185,20 @@ class DistributionPolicyTests(unittest.TestCase):
         payload['verification/onec-e2e-proof.json'] = json.dumps(proof | {'manualCancelAfterFix': stage | {'manualCompleteVerified': True}}).encode()
         with self.assertRaises(BundleError):
             verify_e2e_proof(payload, 'a' * 64)
+
+    def test_recipient_payload_excludes_personal_handoff(self):
+        """Наш teacher ZIP не содержит Markdown/README/тестов; родной original в этой проверке не участвует."""
+        for path in ['docs/sdo/ONEC-WINDOWS-HANDOFF.md', 'onec/README.txt', 'onec/tests/onec/mock_server.py',
+            'onec/scripts/onec/templates/SmokeForm.xml', 'onec/scripts/onec/smoke.py', 'verification/test-shim.php']:
+            with self.subTest(path=path), self.assertRaises(BundleError):
+                verify_recipient_paths({path: b'do not send'})
+        root = Path(__file__).resolve().parents[2]
+        destinations = {destination: b'' for source, destination in plan(root)}
+        verify_recipient_paths(destinations)
+        self.assertIn('START.txt', destinations)
+        self.assertEqual(len([path for path in destinations if path.startswith('Инструкции/') and path.endswith('.pdf')]), 5)
+        self.assertFalse(any(path.startswith('docs/') for path in destinations))
+        self.assertIn('server/module/docs/sdo/reference/host-lk-schema.json', destinations)
 
 
 if __name__ == '__main__':

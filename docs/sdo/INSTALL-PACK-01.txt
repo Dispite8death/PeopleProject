@@ -1,0 +1,127 @@
+УСТАНОВКА 01 — только модуль
+Текст подготовлен агентом Codex. Состояние: 10 декабря 2026.
+
+Все SRC ниже — от корня распакованного архива. Рабочих секретов в примерах нет.
+DEST — пример размещения у владельца, а не уже настроенные адреса университета.
+Отличаются SRC пакетов 01/02; если DEST одинаковы, значения рабочих конфигов совпадут.
+Варианты не объединять между собой. Оба требуют «ЛК» И «Серверную часть».
+/etc/pokemon создаёт владелец; рабочие конфиги закрыты (0600/эквивалентные ACL) и читаются нужной службой.
+
+А. УСТАНАВЛИВАЕМЫЕ КАТАЛОГИ
+SRC: 01 - Только модуль/ЛК/ → DEST: /srv/lk/
+SRC: 01 - Только модуль/Серверная часть/ → DEST: /srv/pokemon-module/
+Добавляются только новые файлы из ЛК; при совпадении имени не перезаписывать движок.
+Серверную часть переносить целиком вне HTTP-корня; без неё модуль не работает.
+Копии ModuleConfig и два EventsController имеют разные точки входа, сохраняются обе.
+
+Б. КАЖДЫЙ КОНФИГ: ОТКУДА, КУДА, ЧТО ЗАПОЛНИТЬ
+
+1. Указатель на приватный конфиг — НАШ файл в ЛК
+SRC: 01 - Только модуль/ЛК/modules/peopleproject-events/config-location.php
+DEST: /srv/lk/modules/peopleproject-events/config-location.php
+Заменить только его return null на: return '/etc/pokemon/svgu.php';
+Родные config/db.php, index, Router и вход ЛК модуль не изменяет.
+
+2. Приватный мост ЛК — svgu.php
+SRC: 01 - Только модуль/Серверная часть/config/modules/svgu.example.php
+DEST: /etc/pokemon/svgu.php (копия примера, вне /srv/lk).
+- projectRoot: '/srv/pokemon-module'; documentRoot: '/srv/lk'.
+- appConfigFile: '/etc/pokemon/runtime.json'; basePath: '/events'.
+- enabled: true только после готовности трёх callbacks ниже; пока false.
+- trustedIdentityResolver: callable владельца возвращает локальные id/roles/active
+  по подтверждённой личности ЛК; номер из URL/формы не является входом.
+- permissionResolver: callable владельца явно разрешает events.view.
+- layoutReadyResolver: callable владельца подтверждает контекст общего шаблона.
+- onecService.enabled: true после настройки HTTPS/токена обеих сторон.
+- sourceGroups.enabled=true после проверки реквизитов; groupProvider: 'svgu-directory'.
+  Он ДОЛЖЕН совпадать с integrations.onec.groupProvider в runtime.json.
+  allowRoster отдельно разрешает составы; allowApply — применение preview/hash.
+  maxGroups/maxStudents оставить в согласованных пределах; источник read-only.
+- profiles.students: enabled=true после настройки; settingsFile='/etc/pokemon/students.json',
+  allowedHosts=[точный разрешённый хост], caFile='/etc/pokemon/mysql-source-ca.pem',
+  allowPlaintextLoopback=false. CA-файл предоставляет администратор источника.
+- profiles.lk: необязательный профиль структуры, не источник студентов.
+  Если используется: enabled=true, settingsFile='/etc/pokemon/lk.json',
+  свой allowedHosts/caFile; allowPlaintextLoopback=false. Иначе enabled=false.
+- profiles.schedule: enabled=false, schemaKnown=false; см. пункт 7.
+HTTP-службе PHP задать POKEMON_CONFIG=/etc/pokemon/runtime.json — тот же путь,
+что appConfigFile. Окружение задаётся в PHP-FPM/веб-сервере, не запросом браузера.
+Остальные assets/базовые поля примера сохранить; смену basePath согласовать с нашими routes.
+
+3. Собственная БД и сервисы — runtime.json
+SRC: 01 - Только модуль/Серверная часть/config/modules/svgu-runtime.example.json
+DEST: /etc/pokemon/runtime.json
+- database.host/port/name/user/password: отдельная БД мероприятий и её runtime-учётка.
+  В ЭТОМ файле имя пользователя — database.user, НЕ username.
+- timezone: 'Asia/Magadan'; прочие mode/apiBase/portal поля сохранить из примера.
+- integrations.onec: enabled=true после настройки; source='onec-university',
+  groupProvider='svgu-directory', provisionPolicy='admitted-platform-users'.
+  token: новый закрытый секрет длиной не менее 32 символов; тот же в пункте 8.
+  allowLoopbackHttp=false; allowAdapterInstructorIds оставить false.
+  source/groupProvider — постоянные пространства идентификаторов, не URL.
+- mail: enabled=false до готовности почты; затем host, port, encryption,
+  username, password, fromAddress, fromName, appUrl и enabled=true.
+  encryption: smtps либо starttls согласно SMTP; appUrl — HTTPS-адрес раздела ЛК.
+  dailyLimit=null: университетский SMTP без прежней квоты Яндекса, очередь сохранена.
+- max.enabled=false И max.profileLinkingEnabled=false; прочее не включать.
+- integrations.directory.enabled=false; integrations.cas.enabled=false:
+  отдельный вход/вторая синхронизация не включаются, вход остаётся у ЛК.
+Секреты задаёт владелец; не пересылать заполненные файлы в составе пакета.
+
+4. Миграционная учётка — migration.json
+SRC: копия того же примера из пункта 3.
+DEST: /etc/pokemon/migration.json
+Та же database.host/port/name, но database.user/password — отдельная DDL-учётка.
+mail.enabled/max.enabled/max.profileLinkingEnabled и integrations.*.enabled=false.
+Первую структуру создать ОДНИМ способом в отдельной ПУСТОЙ БД, не в БД ЛК:
+А) новая MySQL 8.0.16+ / MariaDB 10.11: корневой «Структура БД модуля.sql»;
+в нём уже есть 18 checksum миграций и mutex(1). Порядок — «База данных модуля.txt».
+Б) для MariaDB вместо этого SQL можно применить штатный мигратор:
+POKEMON_CONFIG=/etc/pokemon/migration.json php8.5 /srv/pokemon-module/scripts/migrate.php
+Не выполнять оба способа первичного создания и не очищать schema_migrations.
+Старые 001–018 с MariaDB-синтаксисом не запускать с нуля на MySQL 8.
+Существующую БД обновляют проверенными миграциями после резервной копии, не fresh SQL.
+Для HTTP и обычных команд используется runtime.json, не DDL-конфиг.
+
+5. Студенты и группы из read-only MySQL — students.json
+SRC: 01 - Только модуль/Серверная часть/config/modules/external-source.example.json
+DEST: /etc/pokemon/students.json; путь вписан в profiles.students.settingsFile.
+Сохранить JSON-оболочку version=1, settings={...}. ВНУТРИ settings заполнить:
+enabled=true после настройки, host, port, database, username, password, tls=true.
+В ЭТОМ внешнем файле имя пользователя — settings.username, НЕ user.
+Учётка только SELECT/разрешённая metadata lkstudent; TLS, allowedHosts и CA обязательны.
+Номер zachetka — ключ сопоставления; дубли/неоднозначность означают конфликт.
+
+6. Необязательная проверка структуры ЛК — lk.json
+SRC: тот же внешний JSON-пример из пункта 5.
+DEST: /etc/pokemon/lk.json, ТОЛЬКО если включается profiles.lk.
+Оболочка/поля как в пункте 5, но реквизиты нужной БД ЛК и отдельная read-only учётка.
+Это не замена родного DB-конфига движка и не источник состава студентов.
+Если профиль не нужен, файл не создавать, profiles.lk.enabled=false.
+
+7. Внешнее расписание — конфига пока НЕТ
+Схема не получена: отдельный schedule JSON не создавать и таблицы не угадывать.
+В svgu.php оставить profiles.schedule.enabled=false и profiles.schedule.schemaKnown=false.
+Для новой схемы потребуется адаптер, не только включение флага; см. «Подключение расписания.txt».
+Неизвестная занятость не считается свободным временем.
+
+8. Серверная настройка общей обработки 1С
+SRC: peopleproject-onec.example.json (корень архива, общий для 01/02).
+DEST: КаталогПрограммы()/conf/peopleproject-onec.json на сервере 1С.
+- enabled=true после настройки; identityAdapter='platform-user'.
+- host: согласованный хост сервиса без схемы/пути; port: HTTPS-порт; protocol='https'.
+- basePath='/events/service/onec/v1'; token — ТОТ ЖЕ, что integrations.onec.token.
+- testMode=false; allowPlainHttpFixture=false; timezoneOffsetMinutes=660.
+- syntheticInstructorExternalId/syntheticInstructorName оставить null.
+В клиент-серверном режиме JSON нужен на каждом выполняющем серверном узле, не на ПК.
+После обновления платформы проверить КаталогПрограммы() и права чтения файла заново.
+Готовая общая обработка: PeopleProject.epf в корне; разовая регистрация через совместимую БСП.
+Исходники: «Исходники 1С/PeopleProject.xml» и дерево «Исходники 1С/PeopleProject/».
+
+В. КОРОТКАЯ ПРОВЕРКА ВЛАДЕЛЬЦЕМ
+Сначала — тестовая копия, закрытые права файлов и соответствие appConfigFile/POKEMON_CONFIG.
+Read-only probe: EVENTS_PORTAL_CONFIG=/etc/pokemon/svgu.php php8.5 /srv/pokemon-module/scripts/sdo/portal-db-check.php students --text
+Каталог/составы: scripts/sdo/source-groups.php — сначала preview, применение по hash.
+Далее: создать из 1С, проверить персональное приглашение, ответ/резерв и свои отчёты.
+Реальную почту включать отдельно; проверить университетские callbacks, ПРОФ/БСП и расписание.
+Пошаговое размещение обоих вариантов — корневой PDF «Установка модуля в ЛК.pdf».

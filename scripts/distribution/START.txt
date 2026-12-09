@@ -1,0 +1,7 @@
+Внутренняя промежуточная сборка для проверок разработки
+Текст подготовлен агентом Codex.
+
+Конечный архив получателю создаёт scripts/distribution/build_recipient.py.
+Результат: .local/handoff-kopchenko/ПОКЕМОН - установка.zip.
+
+Состав и команды проверок описаны в scripts/distribution/README.md.

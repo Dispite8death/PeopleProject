@@ -10,6 +10,10 @@ import zipfile
 sys.dont_write_bytecode = True
 from common import BundleError, MANIFEST, MAX_FILES, MAX_TOTAL_BYTES, assert_interactive_main, audit_text, manifest_entries, safe_name, sha, stable_read
 
+ROOT_FILES = {'START.txt', 'Установка 01 - только модуль.txt', 'Установка 02 - ЛК с модулем.txt',
+    'Подключение расписания.txt', 'База данных модуля.txt', 'Структура БД модуля.sql',
+    'Подключение модуля к интерфейсу личного кабинета.txt'}
+
 
 def verify_payload(payload):
     """payload: name→bytes только ограниченного пакета; возвращает безопасную сводку проверки."""
@@ -24,6 +28,7 @@ def verify_payload(payload):
         if len(data) != entry['bytes'] or sha(data) != entry['sha256']:
             raise BundleError('Размер/SHA не совпал: ' + name)
         audit_text(name, data)
+    verify_recipient_paths(payload)
     verify_structure(payload)
     verify_epf(payload)
     return {'ok': True, 'files': len(entries), 'bytes': sum(e['bytes'] for e in entries.values()),
@@ -34,17 +39,24 @@ def verify_structure(payload):
     """Не разрешает случайный main index, оригинал движка или непроверенные конфиги в транспортном пакете."""
     allowed = ('host-additions/application/', 'host-additions/modules/peopleproject-events/', 'host-additions/assets/',
         'server/module/app/', 'server/module/API/', 'server/module/config/', 'server/module/database/migrations/',
-        'server/module/scripts/', 'server/module/integrations/portal/svgu/bridge/', 'onec/', 'docs/', 'tools/', 'verification/', 'Скриншоты/')
+        'server/module/scripts/', 'server/module/integrations/portal/svgu/bridge/', 'server/module/docs/sdo/reference/',
+        'onec/', 'Инструкции/', 'tools/', 'verification/', 'Скриншоты/')
     for name in payload:
         safe_name(name)
-        if name != MANIFEST and not name.startswith(allowed):
+        if name not in {MANIFEST, *ROOT_FILES} and not name.startswith(allowed):
             raise BundleError('Файл вне явных разделов поставки: ' + name)
-    required = ['docs/sdo/DEPLOY-LK.md', 'tools/install.py', 'host-additions/application/controllers/EventsController.php',
-        'host-additions/application/controllers/OneceventsController.php', 'server/module/scripts/migrate.php']
+    required = [*ROOT_FILES,
+        'tools/install.py', 'host-additions/application/controllers/EventsController.php',
+        'host-additions/application/controllers/OneceventsController.php', 'server/module/scripts/migrate.php',
+        'server/module/docs/sdo/reference/host-lk-schema.json']
     if any(name not in payload for name in required):
         raise BundleError('Неполная поставка контроллеров/инструкции/миграций.')
     if any(name.endswith('/index.php') or '/original/' in name for name in payload):
         raise BundleError('В handoff не входит main index или оригинал ЛК.')
+    host_config = payload.get('host-additions/modules/peopleproject-events/bridge/ModuleConfig.php')
+    server_config = payload.get('server/module/integrations/portal/svgu/bridge/ModuleConfig.php')
+    if host_config is None or host_config != server_config:
+        raise BundleError('Два entrypoint должны иметь одинаковый обязательный ModuleConfig.')
     location = payload['host-additions/modules/peopleproject-events/config-location.php'].decode()
     if 'return null;' not in location:
         raise BundleError('Публичный config-location должен оставаться выключенным.')
@@ -52,6 +64,23 @@ def verify_structure(payload):
     if config.get('enabled') is not False or config.get('testMode') is not False or config.get('token') != '' \
         or config.get('syntheticInstructorExternalId') is not None or config.get('syntheticInstructorName') is not None:
         raise BundleError('1С-конфиг должен быть публичным выключенным примером.')
+
+
+def verify_recipient_paths(payload):
+    """Только наша recipient-поставка: README/Markdown и личные mock/smoke памятки не возвращаются в ZIP случайно."""
+    for path in payload:
+        filename = Path(path).name.lower()
+        if path.startswith('docs/'):
+            raise BundleError('Верхний docs отсутствует; инструкции и runtime metadata размещаются отдельно.')
+        if filename.endswith('.md') or filename.startswith('readme'):
+            raise BundleError('В recipient-поставке нет наших Markdown/README-дублей.')
+        if path.startswith('onec/tests/') or path.startswith('onec/scripts/onec/templates/') \
+            or path in {'onec/scripts/onec/smoke.py', 'verification/test-shim.php'} or '/e2e' in path:
+            raise BundleError('Личные mock/smoke/e2e инструменты в recipient-поставку не входят.')
+    expected = {'Инструкции/' + name for name in ['Краткое описание модуля.pdf', 'Подключения и персональные данные.pdf',
+        'Установка модуля в ЛК.pdf', 'Обработка 1С - установка и работа.pdf', 'Уведомления и настройки.pdf', 'svgu-module-flow.svg']}
+    if {path for path in payload if path.startswith('Инструкции/')} != expected:
+        raise BundleError('Инструкции содержат ровно пять операционных PDF и одну SVG-схему.')
 
 
 def normalized(data):

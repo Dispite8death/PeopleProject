@@ -4,9 +4,8 @@ from common import BundleError, safe_name
 
 MIGRATION_COUNT = 18
 SERVER_CONFIGS = [
-    'config/sdo.example.php', 'config/integrations/sdo.example.php',
-    'config/modules/svgu.example.php', 'config/modules/events.example.php',
-    'config/certs/russian-trusted-root.pem', 'config/certs/README.md',
+    'config/modules/svgu.example.php',
+    'config/certs/russian-trusted-root.pem',
 ]
 SERVER_SCRIPTS = [
     'scripts/migrate.php', 'scripts/email-worker.php', 'scripts/max-worker.php', 'scripts/php.sh',
@@ -14,16 +13,9 @@ SERVER_SCRIPTS = [
 ]
 ONEC_TOOLS = [
     'build.py', 'verify_artifact.py', 'settings.py', 'runner.py', 'staging.py',
-    'framebuffer.py', 'smoke.py', 'config.example.json', 'README.md',
+    'framebuffer.py', 'config.example.json',
 ]
-DOCS = [
-    'docs/sdo/DEPLOY-LK.md', 'docs/sdo/ONEC-WINDOWS-HANDOFF.md',
-    'docs/sdo/ONEC-REGISTRATION.md',
-    'docs/sdo/KOPCHENKO-BRIEF.md', 'docs/sdo/EXTERNAL-DATA-REFERENCE.md',
-    'docs/sdo/SOURCE-GROUPS.md', 'docs/sdo/ONEC-PLUGIN-GUIDE.md', 'docs/sdo/NOTIFICATIONS-REFERENCE.md',
-    'docs/sdo/database-schema.json', 'docs/sdo/reference/host-lk-schema.json',
-    'docs/sdo/images/onec-request-card.png', 'docs/sdo/images/student-request-card.jpg',
-]
+RUNTIME_FILES = {'docs/sdo/reference/host-lk-schema.json': 'server/module/docs/sdo/reference/host-lk-schema.json'}
 PDFS = [
     'output/pdf/Краткое описание модуля.pdf',
     'output/pdf/Подключения и персональные данные.pdf', 'output/pdf/Установка модуля в ЛК.pdf',
@@ -35,9 +27,14 @@ SCREENSHOTS = {
     'docs/sdo/images/onec-cancelled-list.png': 'Скриншоты/1С - отменённая заявка.png',
     'docs/sdo/SCREENSHOTS.txt': 'Скриншоты/Подписи.txt',
 }
-OPTIONAL_DOCS = [
-    'docs/sdo/SEND-TO-KOPCHENKO.txt', 'output/diagrams/svgu-module-flow.svg',
-]
+PACK_INSTRUCTIONS = {
+    'docs/sdo/INSTALL-PACK-01.txt': 'Установка 01 - только модуль.txt',
+    'docs/sdo/INSTALL-PACK-02.txt': 'Установка 02 - ЛК с модулем.txt',
+    'docs/sdo/SCHEDULE-CONNECTION.txt': 'Подключение расписания.txt',
+    'docs/sdo/MODULE-DATABASE.txt': 'База данных модуля.txt',
+    'database/install/module-schema.sql': 'Структура БД модуля.sql',
+    'docs/sdo/FRONTEND-INTEGRATION.txt': 'Подключение модуля к интерфейсу личного кабинета.txt',
+}
 
 
 def plan(root):
@@ -63,27 +60,20 @@ def plan(root):
         add(items, file.relative_to(root).as_posix(), 'server/module/database/migrations/' + file.name)
     for name in ONEC_TOOLS:
         add(items, 'scripts/onec/' + name, 'onec/scripts/onec/' + name)
-    for name in ['templates/SmokeFormModule.bsl', 'templates/SmokeForm.xml']:
-        add(items, 'scripts/onec/' + name, 'onec/scripts/onec/' + name)
-    for name in ['mock_model.py', 'mock_server.py', 'test_mock.py']:
-        add(items, 'tests/onec/' + name, 'onec/tests/onec/' + name)
-    for name in ['README.md', 'server/peopleproject-onec.example.json']:
-        add(items, 'integrations/onec/plugin/' + name, 'onec/integrations/onec/plugin/' + name)
+    add(items, 'integrations/onec/plugin/server/peopleproject-onec.example.json', 'onec/integrations/onec/plugin/server/peopleproject-onec.example.json')
     add(items, 'output/onec/PeopleProject.epf', 'onec/output/onec/PeopleProject.epf')
-    for name in DOCS:
-        add(items, name, name)
-    add(items, 'app/backend/max-ui/buttons.php', 'docs/code/max-buttons.php')
+    for source, destination in RUNTIME_FILES.items():
+        add(items, source, destination)
     for name in PDFS:
-        add(items, name, 'docs/pdf/' + Path(name).name)
+        add(items, name, 'Инструкции/' + Path(name).name)
     for source, destination in SCREENSHOTS.items():
         add(items, source, destination)
-    for name in OPTIONAL_DOCS:
-        if (root / name).is_file():
-            add(items, name, 'docs/' + Path(name).name)
-    add(items, 'docs/sdo/ONEC-WINDOWS-HANDOFF.md', 'onec/docs/sdo/ONEC-WINDOWS-HANDOFF.md')
+    add(items, 'output/diagrams/svgu-module-flow.svg', 'Инструкции/svgu-module-flow.svg')
+    add(items, 'scripts/distribution/START.txt', 'START.txt')
+    for source, destination in PACK_INSTRUCTIONS.items():
+        add(items, source, destination)
     for name in ['common.py', 'verify.py', 'install.py']:
         add(items, 'scripts/distribution/' + name, 'tools/' + name)
-    add(items, 'scripts/distribution/fixture-native.php', 'verification/test-shim.php')
     add(items, 'docs/sdo/ONEC-RUNTIME-PROOF.json', 'verification/onec-runtime-proof.json')
     add(items, 'docs/sdo/ONEC-E2E-PROOF.json', 'verification/onec-e2e-proof.json')
     add(items, 'scripts/distribution/examples/external-source.example.json', 'server/module/config/modules/external-source.example.json')

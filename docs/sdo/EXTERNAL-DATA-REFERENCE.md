@@ -4,7 +4,7 @@
 
 10 декабря 2026. Справочник относится к собственному MVC-модулю, а не к исходному движку университета. [ПДн] отмечает сведения, связываемые с человеком; пароль подключения и Bearer являются секретами доступа, а не справочными полями студента.
 
-Пути ниже даны относительно исходного проекта. Их размещение в архиве и целевом ЛК указано в DEPLOY-LK.md.
+Пять PDF-руководств и SVG-схема лежат прямо в корне архива. Пути `app/`, `API/`, `config/`, `scripts/` ниже относятся к выбранной «Серверной части» (пример установки `/srv/pokemon-module/`), а `application/`, `assets/`, `modules/` — к «ЛК» (`/srv/lk/`). Размещение обеих частей описано в PDF «Установка модуля в ЛК».
 
 ## 1. Четыре области данных
 
@@ -21,7 +21,7 @@
 
 ### Собственный мост ЛК
 
-Файл-пример: config/modules/svgu.example.php. Рабочая копия хранится вне documentRoot и Git. Фиксированный путь к ней задаёт собственный integrations/portal/svgu/config-location.php. HTTP-параметр не может выбрать конфиг.
+Файл-пример: config/modules/svgu.example.php. Рабочая копия хранится вне documentRoot и Git. Фиксированный путь к ней задаёт собственный `ЛК/modules/peopleproject-events/config-location.php`. HTTP-параметр не может выбрать конфиг.
 
 | Поле | Значение и проверка |
 | --- | --- |
@@ -34,11 +34,11 @@
 | layoutReadyResolver | Подтверждение подготовленного контекста родного layout; не заменяет проверку личности |
 | onecService.enabled | Отдельное включение сервисного входа; также нужны настройки integrations.onec |
 | profiles.students | Включение, settingsFile, allowedHosts, caFile, allowPlaintextLoopback |
-| sourceGroups | Явное разрешение чтения каталога/составов и применения плана; подробнее в SOURCE-GROUPS.md |
+| sourceGroups | Явное разрешение чтения каталога/составов и применения плана; поля находятся в `config/modules/svgu.example.php`, параметры CLI — `scripts/sdo/source-groups.php --help` |
 
 ### Внешний источник
 
-Закрытый JSON settingsFile имеет оболочку version=1 и объект settings. Внутри settings находятся enabled, host, port, database, username, password, tls. Пример: scripts/distribution/examples/external-source.example.json; предельные значения проверяет SourceConfig. Пароль не передают в командной строке. Пути и allowlist определяет оператор сервера. Удалённое соединение требует TLS и доверенного CA. Исключение plain TCP допускается только явной политикой для синтетического loopback-стенда.
+Закрытый JSON settingsFile имеет оболочку version=1 и объект settings. Внутри settings находятся enabled, host, port, database, username, password, tls. В поставке пример: `Серверная часть/config/modules/external-source.example.json`; предельные значения проверяет SourceConfig. Пароль не передают в командной строке. Пути и allowlist определяет оператор сервера. Удалённое соединение требует TLS и доверенного CA. Исключение plain TCP допускается только явной политикой для синтетического loopback-стенда.
 
 | Файл | Что в нём происходит |
 | --- | --- |
@@ -46,7 +46,7 @@
 | app/integrations/portal/source-check/PrivateSettings.php | Проверка закрытого файла и чтение реквизитов вне HTTP-корня |
 | app/modules/events/Infrastructure/SourceSettings/SourceConnectionPolicy.php | Разрешённый хост, TLS и параметры проверки сертификата |
 | app/modules/events/Infrastructure/SourceSettings/SourceConnectionFactory.php | Единственное создание внешнего PDO после серверной политики |
-| integrations/portal/svgu/bridge/ModuleConfig.php | Проверка пути приватного конфига и отделения от HTTP-корня |
+| Серверная часть/integrations/portal/svgu/bridge/ModuleConfig.php | Проверка пути приватного конфига и отделения от HTTP-корня |
 
 Нативная admin-страница подключения не зарегистрирована. Сохранившийся независимый AdminController относится к прежней тестовой композиции; он не является доступной страницей ЛК и не нужен для установки этой поставки.
 
@@ -55,7 +55,7 @@
 На сервере модуля оператор задаёт только путь к приватному конфигу и выбирает профиль. Команда students проверяет структуру lkstudent, lk - полученную структуру ЛК, schedule возвращает SCHEMA_UNKNOWN без открытия неизвестного источника.
 
 ```bash
-EVENTS_PORTAL_CONFIG=/private/events/svgu.php bash scripts/php.sh scripts/sdo/portal-db-check.php students --text
+EVENTS_PORTAL_CONFIG=/etc/pokemon/svgu.php php8.5 /srv/pokemon-module/scripts/sdo/portal-db-check.php students --text
 ```
 
 | Порядок | Файл / функция | Результат |
@@ -101,9 +101,9 @@ Probe не читает строки людей, не импортирует с�
 | Файл / функция | Вход | Выход / использование |
 | --- | --- | --- |
 | app/integrations/portal/group-catalogue/StudentIdentity.php / resolveByTrustedStudentNumber | Собственная PDO, фиксированный source, номер только из проверенного контекста ЛК | Актуальный viewer либо null; читает локальную связь, flags и роли, не соединяется с внешней БД |
-| integrations/portal/svgu/bridge/TrustedHost.php / viewer | Callback владельца, без параметров из браузера | id [ПДн], roles, active=true, необязательный directoryEnabled; неверные типы/false/null отвергаются |
-| integrations/portal/svgu/bridge/TrustedHost.php / hasPermission | events.view и заново проверенный viewer | Только точный true владельца разрешает раздел |
-| integrations/portal/svgu/bridge/SessionCsrf.php / token, verify | Локальный id [ПДн], токен формы | Меняется только session.peopleproject_events; смена человека меняет CSRF |
+| modules/peopleproject-events/bridge/TrustedHost.php / viewer | Callback владельца, без параметров из браузера | id [ПДн], roles, active=true, необязательный directoryEnabled; неверные типы/false/null отвергаются |
+| modules/peopleproject-events/bridge/TrustedHost.php / hasPermission | events.view и заново проверенный viewer | Только точный true владельца разрешает раздел |
+| modules/peopleproject-events/bridge/SessionCsrf.php / token, verify | Локальный id [ПДн], токен формы | Меняется только session.peopleproject_events; смена человека меняет CSRF |
 | app/modules/events/Infrastructure/WorkspaceGateway.php / verifiedViewer | Доверенный viewer и собственная БД | Актуальные users-флаги и user_roles; повторная проверка внутри команды |
 | app/modules/events/Infrastructure/WorkspaceGateway.php / invitations, invitation | Локальный id и ID мероприятия | Только invitations.user_id этого человека, чужая карточка 404 |
 
@@ -115,11 +115,11 @@ Probe не читает строки людей, не импортирует с�
 
 | Файл | Использование данных |
 | --- | --- |
-| integrations/onec/plugin/src/PeopleProject/Ext/ObjectModule.bsl | Серверный HTTP/JSON, настройки и текущая личность; native сведения регистрации БСП и отображение ISO-времени с UTC-offset |
-| integrations/onec/plugin/src/PeopleProject/Forms/Main/Ext/Form/Module.bsl | Создание заявки и выбор групп, без редактируемого автора |
-| integrations/onec/plugin/src/PeopleProject/Forms/Reports/Ext/Form/Module.bsl | Плоский список своих заявок и общие итоги; открывает отдельную RequestCard |
-| integrations/onec/plugin/src/PeopleProject/Forms/RequestCard/Ext/Form/Module.bsl | Своя карточка, группы и именованные ответы студентов [ПДн], резерв, свежие allowedActions, правка/состояние |
-| integrations/onec/plugin/src/PeopleProject/Forms/Edit/Ext/Form/Module.bsl | Разрешённые изменения своей заявки; автор, время и аудитория не меняются |
+| Исходники 1С/PeopleProject/Ext/ObjectModule.bsl | Серверный HTTP/JSON, настройки и текущая личность; native сведения регистрации БСП и отображение ISO-времени с UTC-offset |
+| Исходники 1С/PeopleProject/Forms/Main/Ext/Form/Module.bsl | Создание заявки и выбор групп, без редактируемого автора |
+| Исходники 1С/PeopleProject/Forms/Reports/Ext/Form/Module.bsl | Плоский список своих заявок и общие итоги; открывает отдельную RequestCard |
+| Исходники 1С/PeopleProject/Forms/RequestCard/Ext/Form/Module.bsl | Своя карточка, группы и именованные ответы студентов [ПДн], резерв, свежие allowedActions, правка/состояние |
+| Исходники 1С/PeopleProject/Forms/Edit/Ext/Form/Module.bsl | Разрешённые изменения своей заявки; автор, время и аудитория не меняются |
 | app/integrations/onec/teacher-contract.php | Тип/версия/поля; instructorName и instructorExternalId проверяются отдельно |
 | app/integrations/onec/teacher-auth.php | HTTPS и Bearer сервера; cookie/Origin не допускаются |
 | app/integrations/onec/teacher-identity.php | Свежий поиск авторской связи и внешнего доступа |
@@ -145,9 +145,9 @@ Probe не читает строки людей, не импортирует с�
 
 ## 8. Кто создаёт БД и что нельзя смешивать
 
-Администратор создаёт отдельную схему модуля и учётные записи доступа. Установочный DDL-пользователь применяет наши миграции, затем обычный PHP работает ограниченной DML-учёткой. Миграции нельзя запускать в исходной БД ЛК: имена users/requests не имеют изолирующего префикса.
+Администратор создаёт отдельную схему и учётки: инструкции и готовые команды — в корневом «База данных модуля.txt». Для новой пустой БД предоставлен «Структура БД модуля.sql», включая checksum 001–018 и mutex(1). На MariaDB альтернативой свежему SQL служит мигратор; оба способа первичного создания не совмещаются. Нативный MySQL ещё не проверен. После установки PHP использует ограниченную DML-учётку.
 
-Внешние lkstudent и расписание читаются другими подключениями только с SELECT. Дамп исходного ЛК не является инструкцией создания нашей БД. В поставке есть только собственные миграции и безопасная карта структуры. Резервная копия и процедура отката нужны владельцу до применения в действующей среде.
+Внешние lkstudent и расписание — другие read-only подключения. Наш SQL не выполняется в БД ЛК: users/requests не имеют изолирующего префикса. Для существующей БД модуля нужны резервная копия и проверенные новые миграции, не fresh SQL; старый MariaDB-синтаксис нельзя применять с нуля на MySQL 8.
 
 ## 9. Безопасный вывод текста
 

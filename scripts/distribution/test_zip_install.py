@@ -50,10 +50,10 @@ def unpack(archive_path, destination):
             path.chmod(0o600)
 
 
-def command(args, success=True):
+def command(args, success=True, env=None):
     """Запускает инструмент ИЗ распакованной поставки; не выводит stderr с возможными приватными путями."""
     result = subprocess.run(args, capture_output=True, text=True, timeout=60,
-        env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'))
+        env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1') if env is None else env)
     check((result.returncode == 0) is success, 'Инструмент поставки вернул неожиданный результат.')
     return result
 
@@ -63,8 +63,8 @@ def php_string(value):
     return "'" + str(value).replace('\\', '\\\\').replace("'", "\\'") + "'"
 
 
-def private_fixture(folder, host, bundle):
-    """Создаёт только новые приватные fake-конфиги/тестовый shim; все пути берутся из самого ZIP."""
+def private_fixture(folder, host, bundle, module_root=None):
+    """Модуль берётся из ZIP; собственные fake-конфиг/shim создаются только в приватной test-копии, в recipient ZIP их нет."""
     domain = folder / 'domain.json'
     settings = {'mode': 'http', 'apiBase': '/api/v1', 'timezone': 'Asia/Magadan', 'portal': {'mode': 'sdo'},
         'database': {'host': '127.0.0.1', 'port': 9, 'name': 'never_opened_test', 'user': 'unused', 'password': ''},
@@ -74,7 +74,8 @@ def private_fixture(folder, host, bundle):
     domain.write_text(json.dumps(settings))
     domain.chmod(0o600)
     config = folder / 'module.php'
-    config.write_text("<?php return ['enabled'=>true,'projectRoot'=>" + php_string(bundle / 'server/module')
+    module_root = bundle / 'server/module' if module_root is None else module_root
+    config.write_text("<?php return ['enabled'=>true,'projectRoot'=>" + php_string(module_root)
         + ",'documentRoot'=>" + php_string(host) + ",'appConfigFile'=>" + php_string(domain)
         + ",'trustedIdentityResolver'=>static fn():array=>['id'=>'fixture-student','roles'=>['student'],'active'=>true],"
         + "'permissionResolver'=>static fn(string $permission,array $viewer):bool=>$permission==='events.view',"
@@ -85,7 +86,7 @@ def private_fixture(folder, host, bundle):
     location.write_text('<?php return ' + php_string(config) + ';')
     shim = host / 'distribution-test-router.php'
     check(not shim.exists(), 'Имя нового test shim уже занято.')
-    shutil.copyfile(bundle / 'verification/test-shim.php', shim)
+    shutil.copyfile(ROOT / 'scripts/distribution/fixture-native.php', shim)
     return domain, shim
 
 
@@ -117,6 +118,16 @@ def http_checks(folder, host, domain, shim):
             process.wait(timeout=10)
 
 
+def runtime_metadata_check(bundle):
+    """Загружает настоящий SchemaCatalog из установленного server/module; reference18/148 читается по его реальному пути, без БД."""
+    source = ("require $argv[1].'/app/integrations/portal/source-check/bootstrap.php';"
+        "$tables=PeopleProject\\Portal\\SourceCheck\\SchemaCatalog::required('lk');"
+        "if(count($tables)!==18||array_sum(array_map('count',$tables))!==148)exit(1);"
+        "echo 'PASS runtime schema reference18/148';")
+    result = command(['bash', str(ROOT / 'scripts/php.sh'), '-r', source, str(bundle / 'server/module')])
+    check('PASS runtime schema reference18/148' in result.stdout, 'Установленный SchemaCatalog не прочитал свой runtime reference.')
+
+
 def wait_get(url, process):
     """Ждёт только свой loopback PHP и возвращает успешный HTML; тела ошибок не печатает."""
     for _ in range(100):
@@ -145,6 +156,7 @@ def test(archive, original, manifest):
         command([sys.executable, str(bundle / 'tools/verify.py'), '--bundle-root', str(bundle)])
         for script in ['portal-db-check.php', 'source-groups.php']:
             command(['bash', str(ROOT / 'scripts/php.sh'), str(bundle / 'server/module/scripts/sdo' / script), '--help'])
+        runtime_metadata_check(bundle)
         command([sys.executable, str(bundle / 'onec/scripts/onec/build.py'), '--help'])
         command(tool)
         check(not (host / 'application/controllers/EventsController.php').exists(), 'Dry-run изменил копию движка.')
@@ -156,7 +168,8 @@ def test(archive, original, manifest):
         check(verify_original(host, manifest) == count and verify_original(original, manifest) == count, 'Runtime изменил оригинал движка.')
         command([sys.executable, str(bundle / 'tools/verify.py'), '--bundle-root', str(bundle)])
     return {'ok': True, 'originalFilesUnchanged': count, 'getWithNativeLayout': True,
-        'unauthenticatedApiRejected': True, 'overwriteRefused': True, 'universityDatabaseAccessed': False}
+        'unauthenticatedApiRejected': True, 'overwriteRefused': True, 'runtimeSchemaTables': 18,
+        'runtimeSchemaColumns': 148, 'universityDatabaseAccessed': False}
 
 
 def main():

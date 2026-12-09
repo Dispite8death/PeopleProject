@@ -4,6 +4,8 @@
 
 Состояние на 10 декабря 2026, целевой профиль `sdo`. Новая заявка 1С использует direct-набор: сначала она создаёт персональные приглашения студентам, без согласования куратором/старостой. Реальные SMTP/MAX в локальных испытаниях выключены. Описанные ниже разрешения политики не означают, что отправка произошла.
 
+Все пути `app/`, `config/`, `scripts/` ниже отсчитываются от выбранной папки «Серверная часть»; пример установленного корня — `/srv/pokemon-module/`. Остальные PDF и SVG-схема находятся прямо в корне архива.
+
 ## Единственный канал и адрес получателя
 
 `app/backend/notification-preferences.php`:
@@ -68,7 +70,7 @@
 
 ## Настройки SMTP
 
-Образец — `config/sdo.example.php`, секция `mail`. Реальная копия — закрытый конфиг приложения, выбранный серверным `POKEMON_CONFIG`, вне Git/HTTP-корня. Собственный SMTP-клиент использует стандартные PHP Streams/OpenSSL/mbstring, без прикладного SDK/Composer-пакета.
+Образец — `config/modules/svgu-runtime.example.json`, секция `mail`. Реальная копия — закрытый конфиг приложения, выбранный серверным `POKEMON_CONFIG`, вне Git/HTTP-корня. Собственный SMTP-клиент использует стандартные PHP Streams/OpenSSL/mbstring, без прикладного SDK/Composer-пакета.
 
 | Поле | Назначение |
 |---|---|
@@ -123,22 +125,22 @@
 Команды оператора (используют только его закрытый серверный конфиг):
 
 ```bash
-POKEMON_CONFIG=/private/peopleproject/config.php bash scripts/php.sh scripts/email-worker.php --status
-POKEMON_CONFIG=/private/peopleproject/config.php bash scripts/php.sh scripts/email-worker.php --check
-POKEMON_CONFIG=/private/peopleproject/config.php bash scripts/php.sh scripts/email-worker.php --once
+POKEMON_CONFIG=/etc/pokemon/runtime.json php8.5 /srv/pokemon-module/scripts/email-worker.php --status
+POKEMON_CONFIG=/etc/pokemon/runtime.json php8.5 /srv/pokemon-module/scripts/email-worker.php --check
+POKEMON_CONFIG=/etc/pokemon/runtime.json php8.5 /srv/pokemon-module/scripts/email-worker.php --once
 ```
 
 `--status` читает БД/квоту, `--check` реально соединяется с SMTP и проверяет TLS/AUTH, но не выполняет MAIL FROM/RCPT TO/DATA, `--once` реально доставляет ограниченную партию. Без флага worker повторяет проход раз в5секунд. Эти сетевые команды не запускались на университетском SMTP в рамках локальной подготовки.
 
 ## MAX: два отдельных выключателя
 
-`config/sdo.example.php` и безопасные defaults `app/backend/max-client.php` задают `max.enabled=false`, `max.profileLinkingEnabled=false`.
+`config/modules/svgu-runtime.example.json` и безопасные defaults `app/backend/max-client.php` задают `max.enabled=false`, `max.profileLinkingEnabled=false`.
 
 - `max_settings()` собирает конфиг; `max_configured()` требует включённый транспорт, токен и корректный botUsername;
 - `max_profile_linking_enabled()` дополнительно требует отдельный строгий флаг привязки;
 - `app/backend/max-link/profile.php`: `max_status()` показывает доступность, `max_issue_code()` отклоняет выдачу кода при выключенной привязке;
 - `app/backend/max-link/links.php`: `max_link_from_code()` также проверяет переключатель перед связыванием;
-- `scripts/max-worker.php` останавливается до API, если MAX не настроен. Его реальный запуск не нужен для испытания 1С/mock.
+- `scripts/max-worker.php` останавливается до API, если MAX не настроен. Его реальный запуск не нужен для локального испытания 1С.
 
 Для последующего согласованного включения одного `enabled=true` недостаточно для новых привязок: нужны валидные токен/botUsername/HTTPS-настройки и отдельно `profileLinkingEnabled=true`. Выключение новых привязок не стирает старые связи. Выключение транспорта не включает почту вместо ранее выбранного MAX. Существующие pending/привязки не следует удалять ради переключателя; перед доставкой снова проверяется политика.
 

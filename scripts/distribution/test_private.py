@@ -13,7 +13,8 @@ from private_verify import verify_zip
 def fixture(base):
     """Три безвредных файла: engine index, vendor library и исключаемая metadata; только собственный temp."""
     original = base / 'original'
-    files = {'index.php': b'<?php // never execute fixture', 'vendor/lib.php': b'<?php // synthetic library', '.DS_Store': b'fixture metadata'}
+    files = {'index.php': b'<?php // never execute fixture', 'vendor/lib.php': b'<?php // synthetic library',
+        'vendor/README.md': b'original vendor licence and instructions', '.DS_Store': b'fixture metadata'}
     records = []
     for name, data in files.items():
         path = original / name
@@ -56,8 +57,9 @@ class PrivateReturnTests(unittest.TestCase):
             original, manifest, audit, review = fixture(root)
             entries, excluded = original_entries(original, manifest, audit)
             host = root / 'host'
-            self.assertEqual(copy_original(original, host, entries, excluded), 2)
+            self.assertEqual(copy_original(original, host, entries, excluded), 3)
             self.assertTrue((host / 'vendor/lib.php').is_file())
+            self.assertEqual((host / 'vendor/README.md').read_bytes(), (original / 'vendor/README.md').read_bytes())
             self.assertFalse((host / '.DS_Store').exists())
             additions = root / 'module/host-additions'
             additions.mkdir(parents=True)

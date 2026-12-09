@@ -16,7 +16,7 @@ LANES = [
         ('Ответ и безопасный HTML', 'Views/ViewText.php; portal-events/status.js', 'escape() / textContent', 'GET: фрагмент в родном View/layout. POST: результат/актуальная карточка. htmlspecialchars защищает HTML-контекст, PDO - SQL.'),
     ]),
     ('Преподаватель в 1С', '#e9eef7', [
-        ('Пункт меню и текущий пользователь', 'plugin/.../Ext/ObjectModule.bsl', 'СведенияОВнешнейОбработке() / ТехническаяУчётка()', 'Администратор регистрирует EPF один раз. Сервер 1С читает UUID и ФИО текущей учётки. Права открытия и HTTP задаёт вуз.'),
+        ('Пункт меню и текущий пользователь', 'Исходники 1С/PeopleProject/Ext/ObjectModule.bsl', 'СведенияОВнешнейОбработке() / ТехническаяУчётка()', 'Администратор регистрирует EPF один раз. Сервер 1С читает UUID и ФИО текущей учётки. Права открытия и HTTP задаёт вуз.'),
         ('Закрытый конфиг сервера 1С', 'КаталогПрограммы()/conf/peopleproject-onec.json', 'ФайлНастроек() → НастройкиСервиса() → ОтправитьHTTP()', 'Администратор задаёт host/port/protocol/basePath/token в JSON серверного runtime. Форма не получает секрет. Для смены адреса править BSL не требуется.'),
         ('Четыре формы и команды', 'Forms/Main → Reports → RequestCard → Edit', 'МоиЗаявки() → ОткрытьКарточку() → ИзменитьЗаявку()', 'Main: создание и группы. Reports: свой список. RequestCard: сводка/ответы/состояние. Edit: правки. Обмен через ObjectModule::РезультатКоманды().'),
         ('Собственный сервисный маршрут', 'OneceventsController → NativeOnecService.php', 'dispatchAction() → run() → onec_teacher_http()', 'POST /events/service/onec/v1/*; HTTPS + отдельный Bearer, schemaVersion=1. Cookie/Origin отвергаются; сессия ЛК не нужна.'),
@@ -42,7 +42,7 @@ LANES = [
         ('Квота и SMTP', 'scripts/email-worker.php; backend/mail/', 'email-delivery → SMTP transport', 'Включается оператором. В SDO dailyLimit=null: без квоты; legacy300 только для прежнего канала. TLS + AUTH; пароль вне кода/архива. Успех SMTP не гарантирует прочтение.'),
         ('MAX выключен', 'max-client.php / max-link/profile.php', 'max_configured() / max_profile_linking_enabled()', 'enabled=false и profileLinkingEnabled=false. Выдача и приём кода отключены. Прежние связи не удаляются, автоматического fallback нет.'),
         ('Настройки университета', 'Приватный appConfigFile: mail / max', 'Никаких реальных отправок в тестах', 'SMTP сервиса задаёт владелец. Для автора 1С не создаётся фиктивный email. Передача доставки вузу - отдельный будущий адаптер.'),
-        ('Приёмка в целевой среде', 'docs/sdo/ONEC-WINDOWS-HANDOFF.md', 'Windows ПРОФ + тестовый ЛК', 'Сборка EPF проверена нативно, формы требуют открытия/прав. Callbacks, MySQL/TLS, расписание и пользовательский пилот ещё подключаются владельцем.'),
+        ('Приёмка в целевой среде', 'PDF: Обработка 1С - установка и работа', 'Windows ПРОФ + тестовый ЛК', 'Сборка EPF проверена нативно, формы требуют открытия/прав. Callbacks, MySQL/TLS, расписание и пользовательский пилот ещё подключаются владельцем.'),
     ]),
 ]
 
@@ -73,7 +73,7 @@ def main():
            '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#537166"/></marker></defs>',
            '<rect width="100%" height="100%" fill="#f9fbfa"/><g font-family="DejaVu Sans, sans-serif">',
            '<text x="40" y="48" font-size="34" font-weight="bold" fill="#173e32">ПОКЕМОН: контроллер ЛК, обработка 1С и данные</text>',
-           '<text x="40" y="83" font-size="20" fill="#64746f">10 декабря 2026 · ветка sdo · реальные университетские подключения выключены · пути относительно исходников, mapping в DEPLOY-LK.md · Текст и схема: агент Codex</text>']
+           '<text x="40" y="83" font-size="20" fill="#64746f">10.12.2026 · application/assets/modules → «ЛК» · app/API/config/scripts → «Серверная часть» · ObjectModule/Forms → «Исходники 1С» · агент Codex</text>']
     for index, (title, fill, boxes) in enumerate(LANES):
         x = 40 + index * 700
         out += [f'<rect x="{x}" y="110" width="670" height="2420" rx="18" fill="{fill}"/>',

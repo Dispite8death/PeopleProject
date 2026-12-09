@@ -2,6 +2,25 @@
 
 Текст подготовлен агентом Codex.
 
+## Финальный архив получателю
+
+После фиксации исходников, SQL и пяти PDF используется отдельная recipient-проекция:
+
+```bash
+python3 scripts/distribution/test_recipient.py
+python3 scripts/distribution/test_unit.py
+python3 scripts/distribution/test_private.py
+python3 scripts/distribution/build_recipient.py --replace
+python3 scripts/distribution/check_recipient.py '.local/handoff-kopchenko/ПОКЕМОН - установка.zip'
+python3 scripts/distribution/secret_audit.py '.local/handoff-kopchenko/ПОКЕМОН - установка.zip'
+```
+
+Результат — только частный `.local/handoff-kopchenko/ПОКЕМОН - установка.zip` и внешний SHA. В корне архива: пять PDF, SVG, готовая EPF, выключенный JSON-пример, шесть TXT, общий fresh SQL и контрольные суммы. Общие папки — «Исходники 1С» и «Скриншоты». Варианты01/02 содержат исключительно устанавливаемые «ЛК» и «Серверная часть». Внутренние builders, tests/mock/smoke, инструменты проверки, наши README/Markdown и промежуточные манифесты в этот результат не проецируются.
+
+`check_recipient.py` читает именно конечный ZIP. Он проверяет SchemaCatalog18/148 и текущий JSON-конфиг из извлечённой русской папки, операционные CLI `--help` и native MVC на собственной временной копии. БД и живой E2E-стенд не используются, reset/seed не выполняются. Сборщик повторно сверяет1256исходных SHA, сохраняет1210проверенных файлов и исключает46файлов по привязанному privacy-аудиту.
+
+## Внутренние промежуточные сборки
+
 Сборщик ничего не устанавливает в ЛК и не изменяет source-файлы. Он берёт только пары source→destination из `policy.py`, проверяет тексты и нативное доказательство публичной EPF, затем записывает отдельный ZIP, манифест и SHA-256. Параметр `--replace` разрешает пересоздать только свой выходной архив, а не файлы движка.
 
 ```bash
