@@ -1,5 +1,9 @@
 Личный мост: реальные пути и безопасный запуск.
 
+ВНИМАНИЕ: ниже описана ИСХОДНАЯ установленная Linux-служба как справочная информация.
+Эта ветка её не обновляет. Для переносимого ручного запуска Windows/Linux использовать
+корневые «СНАЧАЛА ПРОЧИТАТЬ.txt» и инструкции ОС, а также operator/manage.py.
+
 Исходники: /home/nicolake/Рабочий стол/Project/CodexRemote/host
 Приватный конфиг: /home/nicolake/.config/codex-remote/host-agent.private.json
 Приватный descriptor: /home/nicolake/.config/codex-remote/desktop-context.private.json
@@ -62,7 +66,7 @@ WorkCloud вместо обычного ChatGPT не создаётся.
 - popover approvals/pending questions не экспортируются данным read_thread;
   обычные текстовые вопросы ассистента видны в истории.
 
-Чистый source export: host/SOURCE-ALLOWLIST.json.
+Перечень исходников и SHA256: SOURCE-MANIFEST.json в корне.
 VPS получает только server/web. Host descriptor, state, receipts/inbox остаются на ПК.
 Не переносить в Git *.private.json, proof/diagnostics, SQLite, auth.json, ключи,
 реальные токены/пароли, университетские файлы и прежние рабочие конфиги.

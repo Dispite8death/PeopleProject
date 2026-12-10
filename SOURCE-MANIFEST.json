@@ -1,7 +1,15 @@
 [
   {
+    "path": ".gitattributes",
+    "sha256": "df25ddf739c1331d099997ed185ff8037db068a201b82b0f6b4408de42306c23"
+  },
+  {
+    "path": "AGENTS.md",
+    "sha256": "bcc72fd40bd9ead6b4e6152d0948e6ee2fdc579c231ccf5516b5e86c793a7ecc"
+  },
+  {
     "path": "README.txt",
-    "sha256": "44ec91b2181916b6972184cdd9a3fff3ae6d07d5f62c4bed04e7f286e572451a"
+    "sha256": "78db2b0e02b34e6988b120468e0a7b11556993e377173ae68d4e5545dd7fbc5b"
   },
   {
     "path": "deploy/bootstrap.py",
@@ -53,11 +61,11 @@
   },
   {
     "path": "host/ADAPTER-NOTES.txt",
-    "sha256": "106cbe5cab13328ec04be4b6712404d5058a73229da3b012c985f30a01d876bb"
+    "sha256": "91cfb65f6073628c427271a31bca74cb69498d253f9d3258b421cb2c621a5e5d"
   },
   {
     "path": "host/HOST-LAUNCH.txt",
-    "sha256": "66a12578c133be6ab484f455c883d116a819830b7db044b9e2576afebb557f89"
+    "sha256": "96af4afd74487e934c04ea0e791b2ef1e9481463a0010fa1d53943f9fbcd295b"
   },
   {
     "path": "host/PROJECT-REGISTRATION-RESEARCH.txt",
@@ -69,7 +77,7 @@
   },
   {
     "path": "host/agent.py",
-    "sha256": "52ba6987219b509054efd9d6db81a67f220848f76190009b2233159cb3e94adc"
+    "sha256": "02e3edd04dbbcacfcba57d926c92ac79d853b05904ffeb113f18537033044b1a"
   },
   {
     "path": "host/codex-personal-bridge.service.example",
@@ -80,20 +88,32 @@
     "sha256": "dd5026ba6b8e8ec3fd63f231798f98068b6fb1a7ee9ed9cda9ee092ef57a3fe2"
   },
   {
+    "path": "host/desktop_paths.py",
+    "sha256": "56d884b99697d4d6fdec551ad56c03e58f77bb003132176ae261e55661fe348b"
+  },
+  {
     "path": "host/desktop_transport.py",
-    "sha256": "10674de94e2c1e928305053e3cdc05a0880e1e61e7569937a26aee9cb6ee10b7"
+    "sha256": "2c9d38d37951c0715116b7b30782a1104596cba4803659520a899e414b3bcf57"
   },
   {
     "path": "host/inbox.py",
-    "sha256": "a79198d662c3c86d43fbd502d21fec1c4b09e3d3eb4ae8431f774bd36606bff2"
+    "sha256": "915fd5296f8e9a33b711a81250ba4991e7c021a046bd98a8bb16cc672e15c0b6"
+  },
+  {
+    "path": "host/instance_lock.py",
+    "sha256": "489e24969cdaf386b29e81afd18d37afae0e41f0caf188ced344730333816c65"
   },
   {
     "path": "host/ledger.py",
-    "sha256": "b4b6b3ebb4b05cfc748b204315f6477b63fc19962f97619b0b1cc79834bf38ff"
+    "sha256": "d7feb5612e389d6da28ecdb703d75530e1cb9a701e0b5d0295b4ffc7560209a9"
   },
   {
     "path": "host/linked_messages.py",
     "sha256": "c1409c801b39e2e3c796ea203acb9c0ca4ae3d43b9da4c5d25b0516867702089"
+  },
+  {
+    "path": "host/private_files.py",
+    "sha256": "e097d3065a50fe3ebd1bb3df6b51422ccc3ed383b5441e6b26df42f1dbe1e5e9"
   },
   {
     "path": "host/project_registry.py",
@@ -101,11 +121,11 @@
   },
   {
     "path": "host/refresh_context.py",
-    "sha256": "e6d19311e4032e39442245f3d06c62a4b49a58419fb64ae61aacf4a6b5630700"
+    "sha256": "efc386823408e3af6f38ad520edd8963d1e0d7ddfa5f500f7040ccf2cc7a6a6d"
   },
   {
     "path": "host/relay_client.py",
-    "sha256": "6b7219c16da9a6d70d47f78197a81de14a35de38c5f193c0560a8c2c9da4c63a"
+    "sha256": "b64338872ecbb8d30604ab596fea89a411abe0eee74df6d47168b8df5bc6bcab"
   },
   {
     "path": "host/smoke_live_read.py",
@@ -128,6 +148,10 @@
     "sha256": "d8ad8347d8e36ff7c4b44e8b5c8441ff679db1c68ed86aa671701eafe770fd2f"
   },
   {
+    "path": "host/test_desktop_paths.py",
+    "sha256": "808506e4b05a3767335244a70c4d145fc85779e7b5f0550333ced0fd2b4c5943"
+  },
+  {
     "path": "host/test_http_loopback.py",
     "sha256": "7681fd656d73061d4d765ccdab213841847ae5110965ed48c0d9a4f8d6c634fc"
   },
@@ -144,12 +168,108 @@
     "sha256": "7f2a99841cb381ef139c6af8689beb4459b4a0619d1738010dc725a5d9534160"
   },
   {
+    "path": "host/test_private_files.py",
+    "sha256": "6b6eacd241c1498ca8df611484de8eaa813bde44f6a4bc69f656ce7e8e3e9451"
+  },
+  {
     "path": "host/test_project_registry.py",
     "sha256": "8e87167f627a41412b7b452c331aeb93950ca60d0401c256bbd19732c8bce37e"
   },
   {
     "path": "host/test_server_review.py",
     "sha256": "af8b33d047a60a81f0e0f1b695dd04342b779caf85c83148fc879ed46255fd63"
+  },
+  {
+    "path": "host/test_windows_pipe.py",
+    "sha256": "73f50eaffad13ce6ec2f6673a9e0f4da185dcfde94a1d5dd4ac5c998410fcd4d"
+  },
+  {
+    "path": "host/test_windows_pipe_api.py",
+    "sha256": "af08f919787843a8966fde75c5e507af8b8d3d842a69bc007bc3ca8349edfd79"
+  },
+  {
+    "path": "host/test_windows_security.py",
+    "sha256": "acef7fff3c84ce84a7492b5b7255bbdb5f7b63f67d42095c3b123103ffcadff4"
+  },
+  {
+    "path": "host/windows_pipe.py",
+    "sha256": "44c7ac793eaefd8cdd7ebc13ea1501807f53506231402a0d87714bef7088f041"
+  },
+  {
+    "path": "host/windows_pipe_api.py",
+    "sha256": "48613ed758e7bfc93c1ddea051fdbc77f92095537d9c6a94e0f542ae9857fedd"
+  },
+  {
+    "path": "host/windows_security.py",
+    "sha256": "6c3fe518741e1466e6c4a03578ae83f76b1a36b3cb18ad81d17c7a814c3f5813"
+  },
+  {
+    "path": "operator/control_runtime.py",
+    "sha256": "1373af5cd2e151bb4375c4a896432560a983723f5ec9416e829c4d2c4a1b8dad"
+  },
+  {
+    "path": "operator/linux/doctor.sh",
+    "sha256": "694317b9491584a1ff1d04c8041f87ede1aac4a14199cac216054db78fbe7e6f"
+  },
+  {
+    "path": "operator/linux/prepare.sh",
+    "sha256": "ca4c7bb8132358b466a395a64abec3b49965328d867c4780cc7c3649138ac04c"
+  },
+  {
+    "path": "operator/linux/setup.sh",
+    "sha256": "5ece6c584a1fd91ce176f1988729a1ce65cb1190bf3d83ca01c12d28c7884946"
+  },
+  {
+    "path": "operator/linux/start.sh",
+    "sha256": "56b971f1d4e1ec5b3ca6572674780e2befc78ea2d6cca50beb3700274da37432"
+  },
+  {
+    "path": "operator/linux/status.sh",
+    "sha256": "1e5c809382fcfdcfe29698c58dd2985f1646d4cc78d70e0b3d35a7c9cb9fd7ff"
+  },
+  {
+    "path": "operator/linux/stop.sh",
+    "sha256": "fb99649c7068606a24b541ebc0a605fb902db3635f274aecaa51e3a4680e674d"
+  },
+  {
+    "path": "operator/local_config.py",
+    "sha256": "bae6a70411dcdde85495a453880f6dd70516fc8e117f5a3c6f4b168a8a8bb817"
+  },
+  {
+    "path": "operator/manage.py",
+    "sha256": "4456824173f5d757cbe758f2e95edcd0bc5133cb1941af9b2052c8034d2d1535"
+  },
+  {
+    "path": "operator/provision_host.py",
+    "sha256": "ed90e506a8edfb7963bf44783f5cd33b39898849bd74e27e326182d05ce37f5a"
+  },
+  {
+    "path": "operator/runner.py",
+    "sha256": "836a3169c01ace9ee59116490378a785db62c167b7a9e18b3cbc93d29da730b6"
+  },
+  {
+    "path": "operator/windows/Doctor.cmd",
+    "sha256": "14360c316f10979e6f82f964c647626ed5b279583f9997e987fb2449fc5179cc"
+  },
+  {
+    "path": "operator/windows/Prepare.cmd",
+    "sha256": "52a3605337a3ff5c7ec8993e7b6125e3070c0ef45572d40e75b6ef67a2c50d95"
+  },
+  {
+    "path": "operator/windows/Setup.cmd",
+    "sha256": "5f99bb3637881a49f5df4150075f35b3d9babaa263f960294f24380520012ece"
+  },
+  {
+    "path": "operator/windows/Start.cmd",
+    "sha256": "8a15208223f56ea1b6b09221c12172e20e1b1ddc2c165101eec6880c0b528e2a"
+  },
+  {
+    "path": "operator/windows/Status.cmd",
+    "sha256": "f97e8b400373aea137a887f932eb1452fc83916863170ae3bdd1d3959f7f77de"
+  },
+  {
+    "path": "operator/windows/Stop.cmd",
+    "sha256": "5adcf0a2b4800eef6f17ce4246739528e39435cd5aa19f05db28047bd3f49fe5"
   },
   {
     "path": "server/admin.py",
@@ -214,6 +334,14 @@
   {
     "path": "tests/test_markdown.mjs",
     "sha256": "48d2bf26e46d8d15092991d44e3d898a2006f02b3820380a4a0f46f49936df3e"
+  },
+  {
+    "path": "tests/test_operator.py",
+    "sha256": "7abcd6a8360227809ee0084e34382b1250ef90ea06d519236660c19161f50bc7"
+  },
+  {
+    "path": "tests/test_operator_lifecycle.py",
+    "sha256": "211f01a91dc5ce17f112ea763f0fd54f5646592821893f4f991c534f677823be"
   },
   {
     "path": "tests/test_service.py",
@@ -302,5 +430,21 @@
   {
     "path": "web/styles.css",
     "sha256": "153b4c0324db2e4e6a255871b4a7174351f1062ae1863edfae6141f30a01b8a8"
+  },
+  {
+    "path": "ЗАДАНИЕ CODEX ДЛЯ WINDOWS.txt",
+    "sha256": "0a8d30badd762fb823915d697508a0c3e17219fb9c11502cad0f044d85ed01b8"
+  },
+  {
+    "path": "ЗАПУСК НА LINUX.txt",
+    "sha256": "0cbd7e0175381153dcb73024198e318578a3c5d022f2531452fdb50c2b60b9a6"
+  },
+  {
+    "path": "ЗАПУСК НА WINDOWS.txt",
+    "sha256": "529a947597e8a7dbfdf06c8c731cd81e89d50146f0f8c69ef6f448771823a78f"
+  },
+  {
+    "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",
+    "sha256": "96f87545fae575dabd439cd87e88a82db29f4f31f80883b469c5447bcfdb6677"
   }
 ]

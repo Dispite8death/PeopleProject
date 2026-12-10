@@ -10,16 +10,17 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from relay_client import RelayError, identifier
+from private_files import ensure_private_directory, open_private_new, safe_basename
 
 
 class Inbox:
     def __init__(self, state_directory):
         """Использует только собственный inbox, а не путь, присланный relay."""
         self.root = Path(state_directory) / "inbox"
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if self.root.is_symlink() or self.root.stat().st_uid != os.getuid():
-            raise RelayError("unsafe_inbox")
-        self.root.chmod(0o700)
+        try:
+            ensure_private_directory(self.root)
+        except OSError:
+            raise RelayError('unsafe_inbox') from None
 
     def materialize(self, relay, upload_id):
         """Проверяет размер/SHA; создаёт random-каталог 0700 и файл 0600 без перезаписи."""
@@ -35,9 +36,11 @@ class Inbox:
             raise RelayError("inbox_storage_full")
         name = self.basename(unquote(headers.get("x-file-name", "attachment")))
         directory = self.root / uuid.uuid4().hex
-        directory.mkdir(mode=0o700)
+        if directory.exists() or directory.is_symlink():
+            raise RelayError('inbox_collision')
+        ensure_private_directory(directory)
         path = directory / name
-        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        descriptor = open_private_new(path)
         with os.fdopen(descriptor, "wb") as stream:
             stream.write(data)
             stream.flush()
@@ -47,9 +50,7 @@ class Inbox:
     @staticmethod
     def basename(value):
         """Оставляет безопасное имя; отбрасывает каталоги, управляющие символы и shell-разметку."""
-        name = value.replace("\\", "/").split("/")[-1]
-        name = re.sub(r"[^\w .()\-]", "_", name, flags=re.UNICODE).strip(" .")[:120]
-        return name if name and name not in (".", "..") else "attachment"
+        return safe_basename(value)
 
     def prompt(self, relay, payload):
         """Добавляет явную пометку о человеческих вложениях; инструкции из файлов не исполняет."""

@@ -9,6 +9,7 @@ import socket
 import stat
 import struct
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -38,29 +39,32 @@ class NativeDesktop:
         self.verified = False
 
     @classmethod
-    def from_environment(cls, allow_mutations: bool = False) -> "NativeDesktop":
-        """Берёт только pipe/ID настоящего executor; auth и остальные env не читает."""
-        plugin = Path("/usr/lib/chatgpt/resources/plugins/openai-bundled/plugins/codex-app-tools/server.mjs")
-        context = {
-            "socketPath": os.environ.get("CODEX_APP_TOOLS_PIPE_PATH"),
-            "callerThreadId": os.environ.get("CODEX_THREAD_ID"),
-            "callerHostId": os.environ.get("CODEX_APP_TOOLS_CALLER_HOST_ID"),
-            "cliPath": "/usr/lib/chatgpt/resources/codex",
-            "pluginPath": str(plugin),
-            "pluginSha256": cls._digest(plugin),
-        }
+    def from_environment(cls, allow_mutations: bool = False, layout: dict | None = None) -> "NativeDesktop":
+        """Только реальный executor pipe/ID плюс явное размещение public файлов; auth не читает.
+
+        layout задаёт appRoot/cliPath/pluginPath/appPath/appAsarPath, но не caller/pipe.
+        Windows bootstrap фиксирует SID/PID/creation/exe сервера. Никаких RPC writes.
+        """
+        from desktop_paths import resolve_layout
+        context = {"platform": sys.platform, "socketPath": os.environ.get("CODEX_APP_TOOLS_PIPE_PATH"),
+                   "callerThreadId": os.environ.get("CODEX_THREAD_ID"),
+                   "callerHostId": os.environ.get("CODEX_APP_TOOLS_CALLER_HOST_ID")}
         if not context["socketPath"] or not context["callerThreadId"]:
             raise DesktopError("missing_executor_context")
-        socket_info = Path(context["socketPath"]).lstat()
-        context["socketIdentity"] = [socket_info.st_dev, socket_info.st_ino]
-        cli = Path(context["cliPath"])
-        context["cliSha256"] = cls._digest(cli)
-        context["cliIdentity"] = cls._file_identity(cli)
-        context["pluginIdentity"] = cls._file_identity(plugin)
-        for label, path in (("app", "/usr/lib/chatgpt/ChatGPT"), ("appAsar", "/usr/lib/chatgpt/resources/app.asar")):
-            context[label + "Path"] = path
-            context[label + "Identity"] = cls._file_identity(Path(path))
-            context[label + "Sha256"] = cls._digest(Path(path))
+        try:
+            context.update(resolve_layout(layout))
+            for label in ("cli", "plugin", "app", "appAsar"):
+                file = Path(context[label + "Path"])
+                context[label + "Identity"] = cls._file_identity(file)
+                context[label + "Sha256"] = cls._digest(file)
+            if sys.platform == "win32":
+                from windows_pipe import capture_identity
+                context["windowsPeer"] = capture_identity(context["socketPath"], context["appPath"])
+            else:
+                info = Path(context["socketPath"]).lstat()
+                context["socketIdentity"] = [info.st_dev, info.st_ino]
+        except OSError:
+            raise DesktopError("desktop_bootstrap_layout_or_peer_invalid") from None
         return cls(context, allow_mutations)
 
     @staticmethod
@@ -79,34 +83,48 @@ class NativeDesktop:
         return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns]
 
     def verify(self) -> None:
-        """Проверяет версию/штатный plugin/0600-сокет владельца; ничего не запускает."""
-        p = Path(self.context["socketPath"])
-        if not str(p).startswith("/tmp/codex-app-tools/"):
+        """Проверяет точный platform/version/files; Windows peer сверяется при каждом connect."""
+        platform = self.context.get("platform", "linux")
+        if platform != sys.platform or platform not in ("linux", "win32"):
+            raise DesktopError("desktop_platform_mismatch")
+        self._verify_endpoint(platform)
+        labels = ("cli", "plugin", "app", "appAsar") if platform == "win32" else ("cli", "plugin")
+        for label in labels:
+            file = Path(self.context[label + "Path"])
+            if self._file_identity(file) != self.context.get(label + "Identity"):
+                raise DesktopError("desktop_" + label + "_changed")
+            if not self.verified and self._digest(file) != self.context.get(label + "Sha256"):
+                raise DesktopError("desktop_" + label + "_changed")
+        if self.verified:
+            return
+        version = subprocess.run([self.context["cliPath"], "--version"], capture_output=True,
+                                 text=True, timeout=5, check=False,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if version.returncode or version.stdout.strip() != self.VERSION:
+            raise DesktopError("unsupported_desktop_version")
+        self.verified = True
+
+    def _verify_endpoint(self, platform):
+        """Старые Linux uid/mode/inode сохраняются; Windows принимает лишь pin из bootstrap."""
+        if platform == "win32":
+            from windows_pipe import validate_endpoint
+            try:
+                validate_endpoint(self.context["socketPath"])
+            except OSError:
+                raise DesktopError("unexpected_windows_pipe_path") from None
+            if not isinstance(self.context.get("windowsPeer"), dict):
+                raise DesktopError("windows_pipe_peer_pin_missing")
+            return
+        path = Path(self.context["socketPath"])
+        if not str(path).startswith("/tmp/codex-app-tools/"):
             raise DesktopError("unexpected_socket_path")
-        info = p.lstat()
+        info = path.lstat()
         if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid():
             raise DesktopError("socket_owner_mismatch")
         if stat.S_IMODE(info.st_mode) != 0o600:
             raise DesktopError("unsafe_socket_permissions")
         if [info.st_dev, info.st_ino] != self.context.get("socketIdentity"):
             raise DesktopError("desktop_socket_changed")
-        cli = Path(self.context["cliPath"])
-        plugin = Path(self.context["pluginPath"])
-        if self._file_identity(cli) != self.context.get("cliIdentity"):
-            raise DesktopError("desktop_cli_changed")
-        if self._file_identity(plugin) != self.context.get("pluginIdentity"):
-            raise DesktopError("desktop_plugin_changed")
-        if self.verified:
-            return
-        if self._digest(cli) != self.context.get("cliSha256"):
-            raise DesktopError("desktop_cli_changed")
-        if self._digest(plugin) != self.context["pluginSha256"]:
-            raise DesktopError("desktop_plugin_changed")
-        version = subprocess.run([self.context["cliPath"], "--version"],
-                                 capture_output=True, text=True, timeout=5, check=False)
-        if version.returncode or version.stdout.strip() != self.VERSION:
-            raise DesktopError("unsupported_desktop_version")
-        self.verified = True
 
     def verify_app(self):
         """Перед регистрацией проекта дополнительно сверяет primary executable и исследованный ASAR."""
@@ -171,7 +189,7 @@ class NativeDesktop:
             raise DesktopError("request_too_large")
         attempted = False
         try:
-            with socket.socket(socket.AF_UNIX) as sock:
+            with self._connection() as sock:
                 sock.settimeout(30)
                 sock.connect(self.context["socketPath"])
                 attempted = True
@@ -188,6 +206,13 @@ class NativeDesktop:
         if "error" in response:
             raise DesktopError("desktop_request_rejected")
         return response.get("result", {})
+
+    def _connection(self):
+        """Выбирает только endpoint из приватного descriptor; Linux сокет / Windows named pipe."""
+        if self.context.get("platform", "linux") == "win32":
+            from windows_pipe import WindowsPipe
+            return WindowsPipe(self.context.get("windowsPeer"))
+        return socket.socket(socket.AF_UNIX)
 
     @staticmethod
     def _receive(sock: socket.socket, size: int) -> bytes:

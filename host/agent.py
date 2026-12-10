@@ -2,7 +2,6 @@
 """Личный исходящий агент relay: работает только с уже открытым Codex desktop."""
 
 import argparse
-import fcntl
 import json
 import os
 import random
@@ -16,6 +15,7 @@ from inbox import Inbox
 from ledger import Ledger
 from project_registry import ProjectRegistry
 from relay_client import RelayClient, RelayError, identifier, private_json
+from instance_lock import InstanceLock
 
 
 FIELDS = {
@@ -48,32 +48,32 @@ class Agent:
         if not self.directory.is_absolute():
             raise RelayError("absolute_state_directory_required")
         self._lock()
-        self.ledger = Ledger(self.directory, self.host_id)
-        self.inbox = Inbox(self.directory)
+        try:
+            self.ledger = Ledger(self.directory, self.host_id)
+            self.inbox = Inbox(self.directory)
+        except BaseException:
+            self.lock_file.close()
+            raise
         self.last_heartbeat = 0
         self.stopping = False
 
     def _lock(self):
-        """flock берётся ДО recovery receipts; второй процесс не меняет claimed первого."""
-        self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if self.directory.is_symlink() or self.directory.stat().st_uid != os.getuid():
-            raise RelayError("unsafe_state_directory")
-        self.directory.chmod(0o700)
-        descriptor = os.open(self.directory / "agent.lock", os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
-        self.lock_file = os.fdopen(descriptor, "w")
+        """OS-lock берётся ДО recovery receipts; Windows не импортирует fcntl."""
         try:
-            fcntl.flock(self.lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            self.lock_file.close()
-            raise RelayError("agent_already_running") from None
+            self.lock_file = InstanceLock(self.directory)
+        except OSError as error:
+            code = 'agent_already_running' if str(error) == 'agent_already_running' else 'unsafe_state_directory'
+            raise RelayError(code) from None
 
     @property
     def capabilities(self):
         """Панель получает write-capabilities только при локальном allowWrites=true."""
-        values = ["projects", "threads", "thread", "chatgpt_threads", "chatgpt_thread", "project_dirs"]
+        values = ["projects", "threads", "thread", "chatgpt_threads", "chatgpt_thread"]
+        if os.name != 'nt':
+            values.append('project_dirs')
         if self.allow_writes:
             values += ["message", "new_thread", "uploads", "chatgpt_message"]
-            if self.config.get("allowProjectRegistration") is True:
+            if os.name != 'nt' and self.config.get("allowProjectRegistration") is True:
                 values.append("register_project")
         return values
 
@@ -148,6 +148,8 @@ class Agent:
     def dispatch(self, kind, payload, request_id):
         """Только два проектных действия используют локальный конфиг baseDirectory, а не путь из UI."""
         if kind in ("project_dirs", "register_project"):
+            if os.name == 'nt':
+                raise DesktopError('project_registration_disabled')
             registry = ProjectRegistry(self.config, self.adapter)
             if kind == "project_dirs":
                 return registry.directories()
@@ -176,8 +178,10 @@ class Agent:
 
     def close(self):
         """Закрывает собственные journal/lock; desktop, сеть и пользовательские чаты не останавливает."""
-        self.ledger.close()
-        self.lock_file.close()
+        try:
+            self.ledger.close()
+        finally:
+            self.lock_file.close()
 
 
 def main():
@@ -186,7 +190,8 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--once", action="store_true")
     arguments = parser.parse_args()
-    os.umask(0o077)
+    if os.name != 'nt':
+        os.umask(0o077)
     config = private_json(arguments.config)
     native = NativeDesktop(private_json(config["contextFile"]), config.get("allowWrites") is True)
     adapter = DesktopAdapter(native)

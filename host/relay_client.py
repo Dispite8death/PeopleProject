@@ -1,11 +1,9 @@
 """Ограниченный исходящий HTTPS-клиент relay; только stdlib, без редиректов."""
 
 import json
-import os
 import re
 import ssl
-import stat
-from pathlib import Path
+from private_files import read_private_json
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPSHandler, HTTPRedirectHandler, Request, build_opener
@@ -27,17 +25,13 @@ def identifier(value):
 
 
 def private_json(path):
-    """Читает только обычный 0600-файл текущего пользователя, не symlink."""
-    path = Path(path)
-    info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
-        raise RelayError("unsafe_private_file")
-    if stat.S_IMODE(info.st_mode) != 0o600:
-        raise RelayError("unsafe_private_permissions")
-    value = json.loads(path.read_text())
-    if not isinstance(value, dict):
-        raise RelayError("invalid_private_json")
-    return value
+    """Читает UTF-8 JSON-object с OS-защитой; никакие значения не включаются в ошибки."""
+    try:
+        return read_private_json(path)
+    except OSError as error:
+        known = {'unsafe_private_file','unsafe_private_permissions','invalid_private_json','private_json_too_large'}
+        code = str(error) if str(error) in known else 'unsafe_private_file'
+        raise RelayError(code) from None
 
 
 class NoRedirect(HTTPRedirectHandler):

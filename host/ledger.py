@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from relay_client import RelayError, identifier
+from private_files import assert_private, ensure_private_directory, open_private_new
 
 READ_KINDS = ("projects", "threads", "thread", "project_dirs")
 
@@ -17,16 +18,21 @@ class Ledger:
 
     def __init__(self, directory, host_id):
         self.directory = Path(directory)
-        self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if self.directory.is_symlink() or self.directory.stat().st_uid != os.getuid():
+        try:
+            ensure_private_directory(self.directory)
+        except OSError:
             raise RelayError("unsafe_state_directory")
-        self.directory.chmod(0o700)
         path = self.directory / "receipts.sqlite3"
-        if path.is_symlink():
-            raise RelayError("unsafe_ledger_file")
+        try:
+            descriptor = open_private_new(path)
+            os.close(descriptor)
+        except FileExistsError:
+            assert_private(path)
+        except OSError:
+            raise RelayError('unsafe_ledger_file') from None
         self.host_id = host_id
         self.db = sqlite3.connect(path)
-        path.chmod(0o600)
+        assert_private(path)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, kind TEXT NOT NULL, "

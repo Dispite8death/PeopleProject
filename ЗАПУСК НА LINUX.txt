@@ -1,0 +1,70 @@
+CODEX REMOTE — LINUX
+Подготовлено агентом Codex. 10 декабря 2026.
+
+УЖЕ НАСТРОЕННЫЙ ДОМАШНИЙ LINUX
+Текущая связь установлена как пользовательская служба codex-personal-bridge.service.
+Проверить её:
+  systemctl --user status codex-personal-bridge.service
+Запустить / остановить:
+  systemctl --user start codex-personal-bridge.service
+  systemctl --user stop codex-personal-bridge.service
+Не запускать одновременно службу и ещё один ручной экземпляр. Их блокировка общая.
+Переносимая ветка не заменяет и не перенастраивает действующую службу автоматически.
+
+НОВАЯ УСТАНОВКА
+Нужны Python 3.12 или новее, Git и уже установленное, открытое приложение Codex.
+Получить файлы:
+  git clone --single-branch --branch codex/remote-windows-linux https://github.com/Dispite8death/PeopleProject.git CodexRemote
+  cd CodexRemote
+При работе из ZIP вместо Git запускать оболочки через sh, если потерялся бит исполнения.
+
+1. Подготовить закрытую папку настроек:
+  sh operator/linux/prepare.sh
+   Получить отдельный приватный конфиг компьютера. Если SSH-доступ к VPS по ключу
+   уже настроен, можно создать НОВЫЙ компьютер собственным помощником:
+  python3 operator/provision_host.py --id second-linux --name "Другой ПК — Linux" --output "$HOME/.config/codex-remote/linux-host-import.private.json"
+   Если задан XDG_CONFIG_HOME, вместо ~/.config использовать этот каталог.
+   Помощник обращается к root@89.125.117.87; другой адрес задаётся --ssh.
+   При отсутствии SSH-доступа первоначальный конфиг готовит администратор/Codex.
+   Уже существующий hostId не перезаписывается. Не переиспользовать ключ другой ОС.
+   Права родительской папки — 700, файла — 600. Token не вводить в командную строку.
+2. Создать папку проектов обычным способом, если её ещё нет.
+3. Из корня программы выполнить со своими полными путями:
+  sh operator/linux/setup.sh --import-config "$HOME/.config/codex-remote/linux-host-import.private.json" --projects "/HOME/projects" --allow-writes
+   Setup не перезаписывает имеющийся конфиг. --allow-writes разрешает прямой ввод
+   владельца панели, но не обходит запросы разрешений Codex.
+4. В ОСНОВНОМ чате открытого Codex выполнить подготовку подключения:
+  python3 operator/manage.py bootstrap
+   Это использует реальные данные текущего executor и только читает список проектов.
+   В обычном терминале без нужного окружения bootstrap безопасно откажется.
+5. Проверить и запустить:
+  sh operator/linux/doctor.sh
+  sh operator/linux/start.sh
+  sh operator/linux/status.sh
+6. На сайте выбрать именно этот компьютер и выполнить один новый тест вручную.
+
+ОБЫЧНОЕ УПРАВЛЕНИЕ
+  sh operator/linux/start.sh
+  sh operator/linux/status.sh
+  sh operator/linux/doctor.sh
+  sh operator/linux/stop.sh
+Это не вызывает модель и не закрывает Codex или VPN.
+Если --allow-writes при setup не указан, включить прямой ввод после Doctor:
+  python3 operator/manage.py enable-writes --confirm-human-input
+К командам можно добавить --config "/PRIVATE/other.private.json".
+Без --config используется $XDG_CONFIG_HOME/codex-remote/host-agent.private.json,
+а при отсутствии XDG_CONFIG_HOME — ~/.config/codex-remote/host-agent.private.json.
+Подключение: desktop-context.private.json рядом с конфигом; точный stateDirectory
+и каталог проектов указаны в приватном конфиге. Они не входят в Git.
+
+ЕСЛИ ПРИЛОЖЕНИЕ CODEX ПЕРЕЗАПУЩЕНО
+Сначала stop. Если адрес приложения изменился, снова выполнить bootstrap в новом
+основном ходе Codex, затем doctor и start. Не поручать bootstrap подагенту.
+После обновления приложения может потребоваться проверка версии адаптера.
+Не искать и не подставлять произвольный socket и не менять callerThreadId вручную.
+
+ДЛЯ РАБОТЫ ИЗ УНИВЕРСИТЕТА
+Дома должны остаться включёнными нужная ОС, приложение, мост и рабочая сеть.
+Разрешения на действия по-прежнему остаются в окнах самого Codex.
+Сон компьютера или переход в другую ОС прерывает связь этого моста.
+Не отключать защиту и не повторять автоматически отправку с неопределённым результатом.

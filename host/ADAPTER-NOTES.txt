@@ -1,5 +1,12 @@
 Мост к ЖИВОМУ Codex desktop, Linux, 10 декабря 2026.
 
+Переносимая ветка codex/remote-windows-linux добавляет отдельные backend Windows:
+desktop_paths.py, windows_pipe.py/windows_pipe_api.py и windows_security.py.
+Исходные Linux-доказательства ниже не являются проверкой Windows. NativeWindows
+и её первая отправка ожидают выполнения корневого задания на нужной ОС.
+Приватные файлы/блокировка вынесены в private_files.py и instance_lock.py.
+Ручное управление находится в operator/; действующая Linux-служба не менялась.
+
 Подтверждено только чтение через тот же работающий desktop:
 6 local-проектов, 8 Codex-чатов; один чат прочитан, в DTO только user/assistant.
 Никаких отправок, паринга устройств, перезапусков, новых daemon, записи SQLite/JSONL.

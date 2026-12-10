@@ -3,6 +3,7 @@ state/
 inbox/
 __pycache__/
 *.pyc
+*.log
 *.private.json
 *.sqlite*
 *.pem
