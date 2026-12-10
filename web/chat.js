@@ -83,7 +83,8 @@ async function refresh(older = false, quiet = false) {
     if (older || !nextCursor) nextCursor = result?.nextCursor || null;
     $('load-older').hidden = !nextCursor;
     renderMessages();
-    notice('chat-notice',(result?.pendingInputs?.length || 0) ? 'В чате есть сообщение, ожидающее обработки.' : '');
+    const warning = result?.missingLinkedMessages ? 'Часть сообщений из панели не удалось прочитать: слишком большой фрагмент истории.' : '';
+    notice('chat-notice',warning || ((result?.pendingInputs?.length || 0) ? 'В чате есть сообщение, ожидающее обработки.' : ''));
     if (older) $('history').scrollTop += $('history').scrollHeight - previousHeight;
     else if (nearBottom || messages.size === incoming.length) $('history').scrollTop = $('history').scrollHeight;
   } catch (error) { if (version === generation && !quiet) notice('chat-notice',error.message,true); }
@@ -93,7 +94,7 @@ async function refresh(older = false, quiet = false) {
 /** Выводит только публичные role/text/time; произвольный HTML и скрытые метаданные игнорируются. */
 function renderMessages() {
   const list = [...messages.values()].sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
-  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt]));
+  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt,item.origin]));
   if (signature === renderedSignature) return;
   renderedSignature = signature;
   $('messages').replaceChildren();
@@ -103,7 +104,8 @@ function renderMessages() {
     const user = item.role === 'user';
     const article = node('article','message ' + (user ? 'user' : 'assistant'));
     const heading = node('div','message-head');
-    heading.append(node('strong','',user ? 'Вы' : getContext().source === 'chatgpt' ? 'ChatGPT' : 'Codex'));
+    const author = user ? item.origin === 'linked_chat' ? 'Через панель / другой чат' : 'Вы' : getContext().source === 'chatgpt' ? 'ChatGPT' : 'Codex';
+    heading.append(node('strong','',author));
     if (item.createdAt) heading.append(node('time','',date(item.createdAt)));
     const body = node('div','message-body' + (user ? '' : ' markdown-body'));
     if (user) body.textContent = item.text;

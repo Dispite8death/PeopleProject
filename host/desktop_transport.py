@@ -26,6 +26,8 @@ class NativeDesktop:
 
     VERSION = "codex-cli 0.166.0-alpha.5.1"
     MAX_FRAME = 8 * 1024 * 1024
+    HISTORY_TOO_LARGE = ("Tool response exceeds the size limit. Request fewer turns or omit outputs. "
+                         "A single oversized turn cannot be returned by this tool.")
     READ_TOOLS = frozenset(("list_projects", "list_threads", "read_thread"))
     WRITE_TOOLS = frozenset(("send_message_to_thread", "create_thread"))
 
@@ -137,6 +139,8 @@ class NativeDesktop:
             params["hostId"] = self.context["callerHostId"]
         result = self._rpc("tools/call", params, writing)
         if result.get("success") is not True:
+            if tool == "read_thread" and self._history_too_large(result):
+                raise DesktopError("native_history_too_large")
             # Штатный handler может вернуть false после фактической отправки.
             raise DesktopError("delivery_uncertain" if writing else "desktop_tool_failed")
         texts = [i["text"] for i in result.get("contentItems", [])
@@ -150,6 +154,14 @@ class NativeDesktop:
         if not isinstance(value, dict):
             raise DesktopError("delivery_uncertain" if writing else "unexpected_tool_result")
         return value
+
+    @classmethod
+    def _history_too_large(cls, result: dict) -> bool:
+        """Опознаёт только точный публичный отказ read-format лимита, без отражения текста ошибки."""
+        content = result.get("contentItems")
+        return (isinstance(content, list) and len(content) == 1 and isinstance(content[0], dict)
+                and content[0].get("type") == "inputText"
+                and content[0].get("text") == cls.HISTORY_TOO_LARGE)
 
     def _rpc(self, method: str, params: dict, writing: bool) -> dict:
         """Один запрос на одно подключение. После отправки записи нет повторных попыток."""

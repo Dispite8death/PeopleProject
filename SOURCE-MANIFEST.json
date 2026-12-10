@@ -1,7 +1,7 @@
 [
   {
     "path": "README.txt",
-    "sha256": "c305a308bff0c70481ac3307bc016bcd986d69c845a92206d7e795fc8a103791"
+    "sha256": "44ec91b2181916b6972184cdd9a3fff3ae6d07d5f62c4bed04e7f286e572451a"
   },
   {
     "path": "deploy/bootstrap.py",
@@ -53,7 +53,7 @@
   },
   {
     "path": "host/ADAPTER-NOTES.txt",
-    "sha256": "91502883096b4d95bdfa39b3147f78a752c2c2225d1031193cbd91effeacd0cc"
+    "sha256": "106cbe5cab13328ec04be4b6712404d5058a73229da3b012c985f30a01d876bb"
   },
   {
     "path": "host/HOST-LAUNCH.txt",
@@ -77,11 +77,11 @@
   },
   {
     "path": "host/desktop_adapter.py",
-    "sha256": "cf5c6c30f0615d2250512a1bc1fe0ec8f845a2f8281c1267d842c077a6c62caa"
+    "sha256": "dd5026ba6b8e8ec3fd63f231798f98068b6fb1a7ee9ed9cda9ee092ef57a3fe2"
   },
   {
     "path": "host/desktop_transport.py",
-    "sha256": "a17905d05676f6bce4e4678b2c05bf0d8c99458e7e110146747551ef562be0cd"
+    "sha256": "10674de94e2c1e928305053e3cdc05a0880e1e61e7569937a26aee9cb6ee10b7"
   },
   {
     "path": "host/inbox.py",
@@ -90,6 +90,10 @@
   {
     "path": "host/ledger.py",
     "sha256": "b4b6b3ebb4b05cfc748b204315f6477b63fc19962f97619b0b1cc79834bf38ff"
+  },
+  {
+    "path": "host/linked_messages.py",
+    "sha256": "c1409c801b39e2e3c796ea203acb9c0ca4ae3d43b9da4c5d25b0516867702089"
   },
   {
     "path": "host/project_registry.py",
@@ -130,6 +134,10 @@
   {
     "path": "host/test_ledger_retention.py",
     "sha256": "0317f3b1290647e590b8bbcd14b3ec02f3debee43e23cd062c1b58990020ac0f"
+  },
+  {
+    "path": "host/test_linked_messages.py",
+    "sha256": "b9228672391dd0a2bb2e9abce2b7b142a7404bce5dd9b1466623773da7052af3"
   },
   {
     "path": "host/test_native_write_outcomes.py",
@@ -233,7 +241,7 @@
   },
   {
     "path": "web/chat.js",
-    "sha256": "cfbdd297f5734b670ab436278117a374195ff5b8e550b220e7074aa852dcf161"
+    "sha256": "6e7620173b1959b1f9523aec32c6416e1a3b9371533cf6fb72781b1323527145"
   },
   {
     "path": "web/dom.js",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from desktop_transport import DesktopError, NativeDesktop
+from linked_messages import linked_input, linked_input_missing
 
 
 def text_value(value, limit: int = 200000) -> str:
@@ -32,7 +33,7 @@ def source_value(value):
 
 
 class DesktopAdapter:
-    """Личный desktop Codex/ChatGPT; reasoning, инструкции и tool-output отбрасываются."""
+    """Личный desktop Codex/ChatGPT; только текст чата и проверенный linked-chat ввод."""
 
     def __init__(self, desktop: NativeDesktop):
         self.desktop = desktop
@@ -101,7 +102,7 @@ class DesktopAdapter:
                 "updatedAt": timestamp(item.get("updatedAt"))}
 
     def thread(self, thread_id: str, cursor: str | None = None, source="codex") -> dict:
-        """Читает до 10 ходов, разрешая только пользовательский/ответный текст."""
+        """Codex: 3 хода с linked-chat вводом; ChatGPT: 10 ходов без tool outputs."""
         known = self._known_thread(thread_id, source)
         params = {"threadId": thread_id, "turnLimit": 10, "includeOutputs": False,
                   "maxOutputCharsPerItem": 20000}
@@ -109,7 +110,7 @@ class DesktopAdapter:
             params["hostId"] = known["hostId"]
         if cursor is not None:
             params["cursor"] = cursor
-        raw = self.desktop.call("read_thread", params)
+        raw, missing_linked = self._read_thread(params, source)
         item = raw.get("thread", {})
         if item.get("kind") != source or item.get("id") != thread_id:
             raise DesktopError("thread_scope_mismatch")
@@ -119,20 +120,40 @@ class DesktopAdapter:
             turns.reverse()
         turns.sort(key=lambda turn: timestamp(turn.get("startedAt")) or 0)
         messages = []
+        caller = (getattr(self.desktop, "context", {}).get("callerThreadId")
+                  if source == "codex" and not missing_linked else None)
         for turn in turns:
-            messages.extend(self._messages(turn))
+            messages.extend(self._messages(turn, caller))
+            missing_linked |= any(linked_input_missing(row, caller) for row in turn.get("items", []))
         return {"thread": self._thread({**known, **item}), "messages": messages,
                 "pendingInputs": [], "nextCursor": text_value(page.get("nextCursor"), 4096) or None,
                 "hasMore": page.get("hasMore") is True,
                 "approvalsSupported": False, "messageOrder": "oldest_first",
-                "timestampUnit": "seconds"}
+                "timestampUnit": "seconds", "missingLinkedMessages": missing_linked}
+
+    def _read_thread(self, params: dict, source: str) -> tuple[dict, bool]:
+        """Повторяет только чтение при доказанном native-size лимите; cursor не меняет.
+
+        Последний false/1 сохраняет обычную историю и помечает пропуск linked-ввода.
+        Любая другая ошибка возвращается вызывающему коду без скрытого fallback.
+        """
+        if source != "codex":
+            return self.desktop.call("read_thread", params), False
+        for limit, include in ((3, True), (1, True), (1, False)):
+            current = {**params, "turnLimit": limit, "includeOutputs": include}
+            try:
+                return self.desktop.call("read_thread", current), not include
+            except DesktopError as error:
+                if error.code != "native_history_too_large" or not include:
+                    raise
 
     @staticmethod
-    def _messages(turn: dict) -> list:
-        """Не возвращает reasoning/system/developer/tool; вложенные объекты не печатает."""
+    def _messages(turn: dict, linked_caller: str | None = None) -> list:
+        """Возвращает user/assistant и только проверенный linked-ввод; прочие tools скрыты."""
         messages = []
         for item in turn.get("items", []):
             kind = item.get("type")
+            origin = None
             if kind == "agentMessage":
                 role, text = "assistant", text_value(item.get("text"))
             elif kind == "userMessage":
@@ -140,11 +161,15 @@ class DesktopAdapter:
                 text = "\n".join(text_value(p.get("text")) for p in parts
                                  if isinstance(p, dict) and p.get("type") in ("text", "inputText"))
                 role = "user"
+            elif kind == "functionCallOutput":
+                text = linked_input(item, linked_caller)
+                role, origin = "user", "linked_chat"
             else:
                 continue
             if text:
                 messages.append({"id": text_value(item.get("id"), 512), "role": role,
-                                 "text": text[:200000], "createdAt": timestamp(turn.get("startedAt"))})
+                                 "text": text[:200000], "createdAt": timestamp(turn.get("startedAt")),
+                                 **({"origin": origin} if origin else {})})
         return messages
 
     def _known_thread(self, thread_id: str, source="codex") -> dict:
