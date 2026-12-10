@@ -137,7 +137,8 @@ class NativeDesktop:
             params["hostId"] = self.context["callerHostId"]
         result = self._rpc("tools/call", params, writing)
         if result.get("success") is not True:
-            raise DesktopError("desktop_tool_failed")
+            # Штатный handler может вернуть false после фактической отправки.
+            raise DesktopError("delivery_uncertain" if writing else "desktop_tool_failed")
         texts = [i["text"] for i in result.get("contentItems", [])
                  if i.get("type") == "inputText" and isinstance(i.get("text"), str)]
         if len(texts) != 1:

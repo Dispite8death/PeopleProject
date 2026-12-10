@@ -53,11 +53,11 @@
   },
   {
     "path": "host/ADAPTER-NOTES.txt",
-    "sha256": "bbe55bdcfe80239ff4b090133b2ef6fd843e6a8736c4e7a9eaf42fba4916d9fe"
+    "sha256": "91502883096b4d95bdfa39b3147f78a752c2c2225d1031193cbd91effeacd0cc"
   },
   {
     "path": "host/HOST-LAUNCH.txt",
-    "sha256": "c6e6640a1ff245015916f10df0d04fa33dbf80dcb265d782664ecebf7f50f6ce"
+    "sha256": "66a12578c133be6ab484f455c883d116a819830b7db044b9e2576afebb557f89"
   },
   {
     "path": "host/PROJECT-REGISTRATION-RESEARCH.txt",
@@ -81,7 +81,7 @@
   },
   {
     "path": "host/desktop_transport.py",
-    "sha256": "f58f1acb15bc3ed53f76473c8acc673c41c7503f4f6a950daf83ed5360f47039"
+    "sha256": "a17905d05676f6bce4e4678b2c05bf0d8c99458e7e110146747551ef562be0cd"
   },
   {
     "path": "host/inbox.py",
@@ -130,6 +130,10 @@
   {
     "path": "host/test_ledger_retention.py",
     "sha256": "0317f3b1290647e590b8bbcd14b3ec02f3debee43e23cd062c1b58990020ac0f"
+  },
+  {
+    "path": "host/test_native_write_outcomes.py",
+    "sha256": "7f2a99841cb381ef139c6af8689beb4459b4a0619d1738010dc725a5d9534160"
   },
   {
     "path": "host/test_project_registry.py",
@@ -209,7 +213,7 @@
   },
   {
     "path": "web/api.js",
-    "sha256": "e9d33a741038f1fb15915829c5ac12703af8b051addd42982c665605c2a014e8"
+    "sha256": "d6cfbf39008c9ea215de9cf7165497e980cf6031612ca12ca6002306cbfa55d0"
   },
   {
     "path": "web/auth.css",

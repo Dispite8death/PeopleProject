@@ -113,3 +113,15 @@ register_project требует ОБА allowWrites=true и allowProjectRegistrat
 Официальная справка app-server: https://learn.chatgpt.com/docs/app-server
 Описание developer CLI: https://learn.chatgpt.com/docs/developer-commands
 Эти страницы описывают app-server, а не документируют стабильность внутреннего native pipe.
+
+Уточнение 10 декабря после двух отказов отправки владельца:
+приватный caller descriptor должен происходить из настоящего executor ОСНОВНОГО
+чата, а не native-подагента. Codex запрещает подагенту писать его предкам. Обновление
+выполняет refresh_context.py из основного хода с readonly проверкой, затем restart
+только bridge; ID вручную не подменяются. Старые failed-задания не переигрываются.
+Generic success:false после WRITE не доказывает отсутствие side effect: результат
+uncertain, ledger и панель запрещают автоматический повтор. Исторические failed
+записи не переклассифицируются и не отправляются заново.
+Self-target основного чата не запрещён проверкой ancestors в исследованной сборке,
+но send_message_to_thread имеет семантику app-tool: Codex может представить prompt
+как codex_delegation/toolOutput. Это не обещание точной копии обычного human ввода.

@@ -41,7 +41,9 @@ WorkCloud вместо обычного ChatGPT не создаётся.
 
 После restart/update Codex:
 1. Старый socket inode/version/hash блокирует обращения — это fail-closed.
-2. В НОВОМ настоящем ходе уже открытого Codex явно выполнить:
+2. В НОВОМ настоящем ходе ОСНОВНОГО чата уже открытого Codex явно выполнить:
+   Не поручать получение descriptor подагенту: его caller-контекст не имеет права
+   отправлять в родительский чат. Использовать реальные env, не подменять ID вручную.
    python3 "/home/nicolake/Рабочий стол/Project/CodexRemote/host/refresh_context.py" --output /home/nicolake/.config/codex-remote/desktop-context.private.json
    Это readonly list_projects через фактический executor pipe. Произвольные сокеты
    не ищутся, daemon не стартует, SQLite/JSONL приложения не редактируются.
