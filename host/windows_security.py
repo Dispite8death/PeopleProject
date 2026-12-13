@@ -1,6 +1,7 @@
 """Windows ACL/handles через stdlib ctypes; Linux может импортировать модуль без WinDLL."""
 import ctypes as c
 from ctypes import wintypes as w
+from contextlib import contextmanager
 from functools import lru_cache
 import os
 from pathlib import Path
@@ -179,6 +180,32 @@ def _checked_handle(path, directory=False, write=False):
     except BaseException:
         kernel.CloseHandle(handle)
         raise
+
+
+@contextmanager
+def hold_parent_directory(path):
+    """Удерживает предка без права переименования. Корень тома исключается вызывающим кодом."""
+    kernel, _ = _api()
+    handle = kernel.CreateFileW(_wide(_absolute(path)), 0x80, 3, None, 3, 0x02200000, None)
+    if handle in (None, c.c_void_p(-1).value):
+        raise OSError("unsafe_project_base")
+    try:
+        info = FileInfo()
+        if not kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributes & 0x410 != 0x10:
+            raise OSError("unsafe_project_base")
+        yield
+    finally:
+        kernel.CloseHandle(handle)
+
+
+@contextmanager
+def hold_private_directory(path):
+    """Удерживает проверенный каталог без SHARE_DELETE до окончания операции."""
+    handle = _checked_handle(path, True)
+    try:
+        yield
+    finally:
+        _api()[0].CloseHandle(handle)
 
 
 def assert_private(path, is_directory=False):

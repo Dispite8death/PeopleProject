@@ -47,6 +47,11 @@ def _application(root, platform):
     """Рассматривает только точные executable-кандидаты внутри явного корня, без обхода диска."""
     names = ("Codex.exe", "ChatGPT.exe") if platform == "win32" else ("ChatGPT",)
     found = [root / name for name in names if (root / name).is_file()]
+    if platform == "win32" and len(found) > 1:
+        from windows_package import manifest_application
+        app = manifest_application(root, found)
+        if app is not None:
+            return app
     if len(found) != 1:
         raise OSError("desktop_app_path_required")
     return found[0]

@@ -4,8 +4,18 @@ from __future__ import annotations
 
 import math
 import re
+import sys
 from desktop_transport import DesktopError, NativeDesktop
 from linked_messages import linked_input, linked_input_missing
+
+
+def configured_adapter(config):
+    """Выбирает backend локального конфига при обоих способах запуска агента."""
+    if sys.platform == "win32" and config.get("windowsBackend") == "web-panel":
+        from windows_panel import WindowsPanel
+        return WindowsPanel(config)
+    from relay_client import private_json
+    return DesktopAdapter(NativeDesktop(private_json(config["contextFile"]), config.get("allowWrites") is True))
 
 
 def text_value(value, limit: int = 200000) -> str:

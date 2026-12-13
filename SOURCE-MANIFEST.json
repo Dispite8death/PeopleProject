@@ -77,7 +77,11 @@
   },
   {
     "path": "host/agent.py",
-    "sha256": "02e3edd04dbbcacfcba57d926c92ac79d853b05904ffeb113f18537033044b1a"
+    "sha256": "bc77e48bc350d416231d7a2d648db59765794c47abb539662ea0169005cdc642"
+  },
+  {
+    "path": "host/app_server_check.py",
+    "sha256": "ab4ff6603bda6987631836e9c7271f2abcc845076e6ca7f51cd175769ba4afeb"
   },
   {
     "path": "host/codex-personal-bridge.service.example",
@@ -85,11 +89,11 @@
   },
   {
     "path": "host/desktop_adapter.py",
-    "sha256": "dd5026ba6b8e8ec3fd63f231798f98068b6fb1a7ee9ed9cda9ee092ef57a3fe2"
+    "sha256": "bad3b160ba76ccb858105a100ebecaac354bac142de14d5ad5f593983b2e5b2a"
   },
   {
     "path": "host/desktop_paths.py",
-    "sha256": "56d884b99697d4d6fdec551ad56c03e58f77bb003132176ae261e55661fe348b"
+    "sha256": "1a4920d047af570a9cbe3fba0468d3f57c2a9561ca8a921d79e0269e2466ada2"
   },
   {
     "path": "host/desktop_transport.py",
@@ -180,6 +184,14 @@
     "sha256": "af8b33d047a60a81f0e0f1b695dd04342b779caf85c83148fc879ed46255fd63"
   },
   {
+    "path": "host/test_windows_package.py",
+    "sha256": "05807b91cf5fd51cb1135d9ea08678e3b8e538307ed8ecf825be97e717d26a36"
+  },
+  {
+    "path": "host/test_windows_panel.py",
+    "sha256": "62436c21497cbaac910e0d0a6940a1a296c0969b64914bf13937a4afa75b9cf3"
+  },
+  {
     "path": "host/test_windows_pipe.py",
     "sha256": "73f50eaffad13ce6ec2f6673a9e0f4da185dcfde94a1d5dd4ac5c998410fcd4d"
   },
@@ -192,6 +204,18 @@
     "sha256": "acef7fff3c84ce84a7492b5b7255bbdb5f7b63f67d42095c3b123103ffcadff4"
   },
   {
+    "path": "host/windows_catalog.py",
+    "sha256": "169cf25074481625901c149df57e3d92c7a674104a32081451f748950600b962"
+  },
+  {
+    "path": "host/windows_package.py",
+    "sha256": "1793ebebf3fd0c7f94d2926fb0a144112183ef81f1c249c0657da0dcfae6e3c6"
+  },
+  {
+    "path": "host/windows_panel.py",
+    "sha256": "a0eabf170198574971f4d28777d1b942be0650941ec7d9fcf26d4cdb97ee5356"
+  },
+  {
     "path": "host/windows_pipe.py",
     "sha256": "44c7ac793eaefd8cdd7ebc13ea1501807f53506231402a0d87714bef7088f041"
   },
@@ -200,12 +224,20 @@
     "sha256": "48613ed758e7bfc93c1ddea051fdbc77f92095537d9c6a94e0f542ae9857fedd"
   },
   {
+    "path": "host/windows_proxy.py",
+    "sha256": "6252fb2abdd5b06bdf074f30512ad01d8517ff74b4fd60cfd1e0345d7ad8eb6a"
+  },
+  {
     "path": "host/windows_security.py",
-    "sha256": "6c3fe518741e1466e6c4a03578ae83f76b1a36b3cb18ad81d17c7a814c3f5813"
+    "sha256": "c9b2243f3cc2c182eb2d335ab88cf7206e62668b7774c189ab498b4a855e7a0e"
+  },
+  {
+    "path": "host/windows_workspaces.py",
+    "sha256": "2d7708bec7326708064845aadc3df272aa5ca0ae108c3dfddca81db5db13e1b2"
   },
   {
     "path": "operator/control_runtime.py",
-    "sha256": "1373af5cd2e151bb4375c4a896432560a983723f5ec9416e829c4d2c4a1b8dad"
+    "sha256": "c55f8cb376650e3e5f58c7e4822597a6f3542f9da48edd7a63c9379f7f5853f9"
   },
   {
     "path": "operator/linux/doctor.sh",
@@ -237,11 +269,11 @@
   },
   {
     "path": "operator/manage.py",
-    "sha256": "4456824173f5d757cbe758f2e95edcd0bc5133cb1941af9b2052c8034d2d1535"
+    "sha256": "5453215f54eee2ec866566bf7f095ed25aa33922079537832a2c0f614d892451"
   },
   {
     "path": "operator/provision_host.py",
-    "sha256": "ed90e506a8edfb7963bf44783f5cd33b39898849bd74e27e326182d05ce37f5a"
+    "sha256": "f530b249a2c3ae925b23a82d770c73002ea2491f31c9f59642de00064685cc51"
   },
   {
     "path": "operator/runner.py",
@@ -270,6 +302,14 @@
   {
     "path": "operator/windows/Stop.cmd",
     "sha256": "5adcf0a2b4800eef6f17ce4246739528e39435cd5aa19f05db28047bd3f49fe5"
+  },
+  {
+    "path": "operator/windows_console_input.py",
+    "sha256": "5caad2d1258f07efbee1f9072d0d2be7fe01434f6ddd41ada6107b08b5e2cedc"
+  },
+  {
+    "path": "operator/windows_panel_setup.py",
+    "sha256": "465960ff0511b1afbc5e154d13aeb0ab35536c973daa2ee63be251fed51ad0da"
   },
   {
     "path": "server/admin.py",
@@ -337,7 +377,7 @@
   },
   {
     "path": "tests/test_operator.py",
-    "sha256": "7abcd6a8360227809ee0084e34382b1250ef90ea06d519236660c19161f50bc7"
+    "sha256": "04c0026dc2c95e5c47620ee8e79c56b971dd4c43bbcc5b4ff127ecfef411adf5"
   },
   {
     "path": "tests/test_operator_lifecycle.py",
@@ -433,7 +473,7 @@
   },
   {
     "path": "ЗАДАНИЕ CODEX ДЛЯ WINDOWS.txt",
-    "sha256": "0a8d30badd762fb823915d697508a0c3e17219fb9c11502cad0f044d85ed01b8"
+    "sha256": "1bec5ad9e15786c32eaf5375d9c683680a4d43843710ebb025d62a888106efd7"
   },
   {
     "path": "ЗАПУСК НА LINUX.txt",
@@ -441,7 +481,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "529a947597e8a7dbfdf06c8c731cd81e89d50146f0f8c69ef6f448771823a78f"
+    "sha256": "e02c1c9d71a44ca709b13bf90db1597b4102e99e8764023490e91e781b8b7e4a"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -122,6 +123,34 @@ class OperatorTests(unittest.TestCase):
         request = client.opener.open.call_args.args[0]
         self.assertEqual(request.full_url, 'https://relay.example.invalid/api/session')
         self.assertNotIn('Authorization', request.headers)
+
+    def test_local_enrollment_preserves_key_and_sends_only_matching_digest(self):
+        path = self.config.parent / 'enroll.private.json'
+        origin = self.raw['relayOrigin']
+        prepared = provision_host.prepare_local(path, 'home-windows', 'Windows', origin)
+        value = provision_host.private_json(path)
+        self.assertTrue(prepared['requiresRegistration'])
+        self.assertNotIn(value['token'], str(prepared))
+        with self.assertRaises(OSError):
+            provision_host.prepare_local(path, 'home-windows', 'Windows', origin)
+        self.assertEqual(value, provision_host.private_json(path))
+        expected = {'registered': True, 'hostId': 'home-windows'}
+        with patch.object(provision_host, 'request_host', return_value=SimpleNamespace(
+                stdout=json.dumps(expected))) as ssh:
+            self.assertEqual(provision_host.register_local('root@example.invalid', path), expected)
+        target, sent = ssh.call_args.args
+        self.assertEqual(target, 'root@example.invalid')
+        self.assertEqual(sent['origin'], origin)
+        self.assertEqual(sent['tokenHash'], hashlib.sha256(value['token'].encode()).hexdigest())
+        self.assertNotIn(value['token'], str(sent))
+        local_config.setup(self.config, path, self.projects)
+        self.assertEqual(local_config.load(self.config)['token'], value['token'])
+
+    def test_local_enrollment_rejects_mismatched_acknowledgment(self):
+        with patch.object(provision_host, 'request_host', return_value=SimpleNamespace(
+                stdout='{"registered": true, "hostId": "different"}')):
+            with self.assertRaisesRegex(OSError, 'provision_result_uncertain'):
+                provision_host.register_local('root@example.invalid', self.incoming)
 
     def test_provision_captures_secret_in_private_file_without_stdout_or_argv(self):
         target = self.config.parent / 'new-host.private.json'

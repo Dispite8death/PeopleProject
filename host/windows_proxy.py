@@ -1,0 +1,94 @@
+"""Доступ через штатный proxy только к уже подключённому общему серверу Windows."""
+
+import asyncio
+import subprocess
+
+from app_server_check import check_proxy, read_reply, send
+from desktop_adapter import DesktopAdapter
+from desktop_transport import DesktopError
+
+
+class SharedDesktop:
+    """Не запускает daemon и не возобновляет разговор в другом экземпляре приложения."""
+
+    def __init__(self, executable):
+        self.cli = executable
+
+    def check(self):
+        return check_proxy(self.cli)
+
+    def request(self, operation):
+        """Устанавливает один stdio-proxy на всю операцию, включая проверку владельца разговора."""
+        async def connected():
+            process = await asyncio.create_subprocess_exec(
+                self.cli, "app-server", "proxy", stdin=-1, stdout=-1, stderr=subprocess.DEVNULL,
+                limit=8 * 1024 * 1024, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            seq = 0
+            async def call(method, params):
+                nonlocal seq
+                seq += 1
+                await send(process.stdin, method, params, seq)
+                return await read_reply(process.stdout, seq)
+            try:
+                async with asyncio.timeout(15):
+                    await call("initialize", {"clientInfo": {"name": "peopleproject_remote", "version": "1"}})
+                    await send(process.stdin, "initialized")
+                    return await operation(call)
+            finally:
+                process.stdin.close()
+                try:
+                    await asyncio.wait_for(process.wait(), 2)
+                except TimeoutError:
+                    process.kill()
+                    await process.wait()
+        try:
+            return asyncio.run(connected())
+        except (OSError, ValueError):
+            raise DesktopError("windows_desktop_proxy_unavailable") from None
+
+    def history(self, card, cursor):
+        """Читает публичные реплики выбранной страницы; tools и служебные сообщения отбрасываются."""
+        async def read(call):
+            await self.account_thread(call, card["id"])
+            params = {"threadId": card["id"], "limit": 3, "sortDirection": "desc"}
+            if cursor:
+                params["cursor"] = cursor
+            page = await call("thread/turns/list", params)
+            messages = []
+            for turn in reversed(page["data"]):
+                public = [i for i in turn.get("items", []) if i.get("type") == "userMessage" or
+                          (i.get("type") == "agentMessage" and i.get("phase") in (None, "final_answer"))]
+                messages.extend(DesktopAdapter._messages({**turn, "items": public}))
+            return {"thread": card, "messages": messages, "nextCursor": page.get("nextCursor"),
+                    "hasMore": bool(page.get("nextCursor")), "pendingInputs": [], "approvalsSupported": False}
+        return self.request(read)
+
+    @staticmethod
+    async def account_thread(call, thread):
+        """Проверяет точное совпадение ID в текущей учётной записи публичного App Server."""
+        page = await call("thread/list", {"currentAccountOnly": True, "includedThreadIds": [thread], "limit": 1})
+        if not any(row.get("id") == thread for row in page["data"]):
+            raise DesktopError("thread_not_in_desktop_list")
+
+    def message(self, thread, prompt):
+        """Принимает подтверждённый turn только уже загруженного чата. Повторной отправки нет."""
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 32000:
+            raise DesktopError("invalid_prompt")
+        async def write(call):
+            await self.account_thread(call, thread)
+            cursor = None
+            while True:
+                page = await call("thread/loaded/list", {"limit": 100, **({"cursor": cursor} if cursor else {})})
+                if thread in page["data"]:
+                    break
+                cursor = page.get("nextCursor")
+                if not cursor:
+                    raise DesktopError("thread_not_loaded_by_desktop")
+            try:
+                result = await call("turn/start", {"threadId": thread, "input": [{"type": "text", "text": prompt}]})
+                if not result["turn"].get("id"):
+                    raise ValueError()
+            except (KeyError, OSError, ValueError, asyncio.CancelledError):
+                raise DesktopError("delivery_uncertain") from None
+            return {"threadId": thread, "accepted": True}
+        return self.request(write)

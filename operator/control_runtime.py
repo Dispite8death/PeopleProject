@@ -8,8 +8,8 @@ import signal
 import time
 
 from agent import Agent
-from desktop_adapter import DesktopAdapter
-from desktop_transport import DesktopError, NativeDesktop
+from desktop_adapter import configured_adapter
+from desktop_transport import DesktopError
 from private_files import assert_private, atomic_private_json, ensure_private_directory
 from relay_client import RelayError, private_json
 
@@ -61,8 +61,7 @@ def request_stop(config):
 
 def run(config, run_id):
     """Single-instance Agent берёт блокировку ДО записи карточки; остановка кооперативная."""
-    native = NativeDesktop(private_json(config['contextFile']), config.get('allowWrites') is True)
-    agent = Agent(config, DesktopAdapter(native))
+    agent = Agent(config, configured_adapter(config))
     root = directory(config)
     marker = root / ('stop-' + run_id + '.private.json')
     stopping = [False]

@@ -9,8 +9,8 @@ import signal
 import time
 from pathlib import Path
 
-from desktop_adapter import DesktopAdapter
-from desktop_transport import DesktopError, NativeDesktop
+from desktop_adapter import configured_adapter
+from desktop_transport import DesktopError
 from inbox import Inbox
 from ledger import Ledger
 from project_registry import ProjectRegistry
@@ -68,6 +68,8 @@ class Agent:
     @property
     def capabilities(self):
         """Панель получает write-capabilities только при локальном allowWrites=true."""
+        if hasattr(self.adapter, "panel_capabilities"):
+            return self.adapter.panel_capabilities()
         values = ["projects", "threads", "thread", "chatgpt_threads", "chatgpt_thread"]
         if os.name != 'nt':
             values.append('project_dirs')
@@ -104,10 +106,15 @@ class Agent:
         writing = kind in ("message", "new_thread", "register_project")
         try:
             self.validate(kind, payload, identity)
-            if writing and not self.allow_writes:
+            panel_project = kind == "register_project" and hasattr(self.adapter, "panel_capabilities")
+            if writing and not self.allow_writes and not panel_project:
                 raise DesktopError("mutation_disabled")
             if kind == "register_project" and self.config.get("allowProjectRegistration") is not True:
                 raise DesktopError("project_registration_disabled")
+            if hasattr(self.adapter, "panel_capabilities") and kind in ("message", "new_thread"):
+                capability = "chatgpt_message" if payload.get("source") == "chatgpt" else kind
+                if capability not in self.capabilities or (payload.get("attachmentIds") and "uploads" not in self.capabilities):
+                    raise DesktopError("windows_live_operation_unavailable")
             if kind in ("message", "new_thread"):
                 payload = self.inbox.prompt(self.relay, payload)
             result = self.dispatch(kind, payload, identity)
@@ -147,6 +154,8 @@ class Agent:
 
     def dispatch(self, kind, payload, request_id):
         """Только два проектных действия используют локальный конфиг baseDirectory, а не путь из UI."""
+        if hasattr(self.adapter, "panel_capabilities"):
+            return self.adapter.dispatch(kind, payload, request_id)
         if kind in ("project_dirs", "register_project"):
             if os.name == 'nt':
                 raise DesktopError('project_registration_disabled')
@@ -193,9 +202,7 @@ def main():
     if os.name != 'nt':
         os.umask(0o077)
     config = private_json(arguments.config)
-    native = NativeDesktop(private_json(config["contextFile"]), config.get("allowWrites") is True)
-    adapter = DesktopAdapter(native)
-    agent = Agent(config, adapter)
+    agent = Agent(config, configured_adapter(config))
     def stop(_signum, _frame):
         agent.stopping = True
     signal.signal(signal.SIGTERM, stop)

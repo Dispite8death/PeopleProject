@@ -21,9 +21,29 @@ from relay_client import RelayClient, RelayError, private_json
 
 def doctor(config):
     """Только проверка настроек и native list_projects; никаких model prompts или poll очереди."""
+    if sys.platform == 'win32' and config.get('windowsBackend') == 'web-panel':
+        from windows_panel import WindowsPanel
+        backend = WindowsPanel(config)
+        caps = backend.panel_capabilities()
+        check_relay(config)
+        return {'windowsBackend': 'web-panel', 'relayHttpsConnected': True, 'capabilities': caps,
+                'projectCount': len(backend.workspaces.projects()), 'liveMessageTransport': backend.send_enabled}
+    if sys.platform == 'win32':
+        try:
+            Path(config['contextFile']).lstat()
+        except FileNotFoundError:
+            raise OSError('desktop_bootstrap_required') from None
     native = NativeDesktop(private_json(config['contextFile']), allow_mutations=False)
     native.verify()
     value = native.call('list_projects', {})
+    check_relay(config)
+    return {'desktopConnected': True, 'relayHttpsConnected': True, 'nativeWriteCalls': 0,
+            'projectCount': len(value.get('projects', [])),
+            'allowWrites': config.get('allowWrites') is True}
+
+
+def check_relay(config):
+    """Проверяет только публичный HTTPS endpoint панели, без входа от имени владельца."""
     client = RelayClient(config)
     request = __import__('urllib.request', fromlist=['Request']).Request(
         client.origin + '/api/session', headers={'Accept': 'application/json'})
@@ -31,9 +51,6 @@ def doctor(config):
         session = json.loads(response.read(4096))
     if session != {'authenticated': False}:
         raise OSError('unexpected_relay_probe')
-    return {'desktopConnected': True, 'relayHttpsConnected': True, 'nativeWriteCalls': 0,
-            'projectCount': len(value.get('projects', [])),
-            'allowWrites': config.get('allowWrites') is True}
 
 
 def start(path, config):
@@ -71,6 +88,11 @@ def bootstrap(path, config, args):
     keys = ('app_root', 'cli_path', 'plugin_path', 'app_path', 'app_asar_path')
     names = ('appRoot', 'cliPath', 'pluginPath', 'appPath', 'appAsarPath')
     layout = {name: getattr(args, key) for key, name in zip(keys, names) if getattr(args, key)}
+    if sys.platform == 'win32':
+        from desktop_paths import resolve_layout
+        from windows_package import require_cli_version
+        public_files = resolve_layout(layout or None)
+        require_cli_version(public_files['cliPath'], NativeDesktop.VERSION)
     result = refresh(config['contextFile'], layout=layout or None)
     result['configFile'] = str(path)
     return result
@@ -84,6 +106,8 @@ def parser():
         command = commands.add_parser(name)
         command.add_argument('--config', help='Абсолютный путь к закрытому host-agent.private.json')
         command.add_argument('--json', action='store_true', help='Машинный отчёт без секретных значений')
+        if sys.platform == 'win32' and name == 'doctor':
+            command.add_argument('--app-server-cli', help='Проверить общий сервер через установленный codex.exe')
         if name == 'setup':
             command.add_argument('--import-config', required=True)
             command.add_argument('--projects', required=True)
@@ -98,6 +122,9 @@ def parser():
 
 def dispatch(args):
     """Разделяет локальную установку, чтение, запуск и явное разрешение ввода владельца."""
+    if sys.platform == 'win32' and args.command == 'doctor' and args.app_server_cli:
+        from app_server_check import check_proxy
+        return check_proxy(args.app_server_cli)
     path = config_path(args.config)
     if args.command == 'prepare':
         return prepare(path)
@@ -113,6 +140,8 @@ def dispatch(args):
     if args.command == 'bootstrap':
         return bootstrap(path, config, args)
     if args.command == 'enable-writes':
+        if config.get('windowsBackend') == 'web-panel' and config.get('sharedDesktopProxy') is not True:
+            raise OSError('windows_live_operation_unavailable')
         result = doctor(config)
         atomic_private_json(path, {**config, 'allowWrites': True})
         return {**result, 'allowWrites': True, 'bridgeRestartRequired': True}
