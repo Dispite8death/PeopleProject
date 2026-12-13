@@ -16,6 +16,13 @@ let renderedSignature = '';
 let sending = false;
 let uploading = false;
 const drafts = new Map();
+const latestPages = new Map();
+
+/** Последняя страница четырёх открытых разговоров хранится до выхода только в памяти вкладки. */
+function rememberPage(id,page) {
+  latestPages.delete(id); latestPages.set(id,page);
+  if (latestPages.size > 4) latestPages.delete(latestPages.keys().next().value);
+}
 
 /** Ключ черновика существует только в памяти текущей страницы. */
 function key(context) { return [context.hostId,context.source,context.threadId || 'new:' + context.projectId].join(':'); }
@@ -61,28 +68,45 @@ export async function open() {
     $('message-text').focus();
     return;
   }
-  await refresh();
+  const cached = context.fastHistory && latestPages.get(activeKey);
+  if (cached) {
+    messages = new Map(cached.messages.map(m => [m.id,m]));
+    nextCursor = cached.nextCursor || null; $('load-older').hidden = !nextCursor;
+    renderMessages(); $('history').scrollTop = $('history').scrollHeight;
+  }
+  await refresh(false,Boolean(cached));
 }
 
 /** Обновляет текущую страницу или добавляет старую, сохраняя уже загруженную историю. */
 async function refresh(older = false, quiet = false) {
   const context = getContext();
-  const readKey = activeKey;
-  if (!context.threadId || reads.has(readKey) || !readKey) return;
+  const pageKey = activeKey;
+  const readKey = generation + '/' + pageKey;
+  if (!context.threadId || reads.has(readKey) || !pageKey) return;
   const version = generation;
   const previousHeight = $('history').scrollHeight;
   const nearBottom = $('history').scrollHeight - $('history').scrollTop - $('history').clientHeight < 180;
   reads.add(readKey); $('load-older').disabled = true;
   if (!quiet) notice('chat-notice',older ? 'Загружаем предыдущие сообщения…' : 'Читаем чат на домашнем компьютере…');
   try {
-    const result = await jobs.remote(query('/api/thread',{hostId:context.hostId,threadId:context.threadId,source:context.source,cursor:older ? nextCursor : null}),'История · ' + context.threadTitle);
+    const cached = context.fastHistory && latestPages.get(pageKey);
+    const cursor = older ? nextCursor : context.fastHistory ? (cached ? cached.revision || null : 'w-text') : null;
+    const result = await jobs.remote(query('/api/thread',{hostId:context.hostId,threadId:context.threadId,source:context.source,cursor}),'История · ' + context.threadTitle);
     if (version !== generation) return;
-    const incoming = result?.messages || [];
+    if (result?.unchanged && cached && result.revision === cached.revision) {
+      if (!quiet) notice('chat-notice','');
+      return;
+    }
+    const incoming = [...(result?.messages || [])];
     if (context.windowsPanel && !older) {
       for (const [id,item] of messages) if (item.origin === 'windows_queue') messages.delete(id);
       for (const item of result?.pendingInputs || []) {
         if (item.id && typeof item.text === 'string') incoming.push({...item,id:'pending-' + item.id,role:'user',origin:'windows_queue'});
       }
+    }
+    if (context.fastHistory && !older) {
+      rememberPage(pageKey,{messages:incoming,revision:result?.revision,nextCursor:result?.nextCursor});
+      if (result?.previewsFollow) setTimeout(() => { if (generation === version) refresh(false,true); },0);
     }
     const ordered = older ? [...incoming,...messages.values()] : [...messages.values(),...incoming];
     messages = new Map(ordered.map(message => [message.id,message]));
@@ -171,12 +195,14 @@ async function send(event) {
   if (operation.uncertain) return notice('chat-notice','Результат этой отправки не подтверждён. Проверьте чат; повтор заблокирован.',true);
   lastOperation = operation;
   sending = true; $('send').disabled = true;
+  if (context.windowsPanel) notice('chat-notice','Отправляем сообщение на сервер…');
   $('message-text').disabled = true; $('attachment-input').disabled = true;
   const version = generation;
   try {
     const job = await jobs.start(context.newThread ? '/api/threads' : '/api/messages',{...payload,requestId:operation.requestId},context.threadTitle);
     if (job.state === 'uncertain') { operation.uncertain = true; throw new Error('Результат не подтверждён. Проверьте чат, не повторяйте сообщение.'); }
     if (version === generation) { $('message-text').value = ''; attached = []; renderAttachments(); saveDraft(); }
+    if (context.windowsPanel && version === generation) notice('chat-notice','Сервер принял сообщение. Ожидаем квитанцию Codex.');
     toast('Сохранено в очереди доставки.');
     followSend(job,context,version);
   } catch (error) { notice('chat-notice',error.message + ' Ввод сохранён; повтор использует тот же идентификатор.',true); }
@@ -192,10 +218,17 @@ async function followSend(job,context,version) {
     const result = await jobs.wait(job.id);
     if (version !== generation) return;
     lastOperation = null;
-    if (context.newThread) await onCreated(result);
-    else await refresh(false,true);
+    if (!context.windowsPanel) {
+      if (context.newThread) await onCreated(result);
+      else await refresh(false,true);
+    }
+    if (context.windowsPanel && result?.queued) notice('chat-notice','Codex принял сообщение в очередь этого чата.');
     toast(context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
       'Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
+    if (context.windowsPanel) {
+      if (context.newThread) await onCreated(result);
+      else await refresh(false,true);
+    }
   } catch (error) {
     if (error.code === 'uncertain' && lastOperation?.requestId === job.id) lastOperation.uncertain = true;
     if (version === generation) notice('chat-notice',error.message,true);
@@ -228,5 +261,5 @@ export function initialize(context,created) {
   $('refresh-thread').addEventListener('click',() => refresh());
   $('load-older').addEventListener('click',() => refresh(true));
   setInterval(() => { if (!$('app').hidden && !document.hidden && getContext().host?.online) refresh(false,true); },12000);
-  window.addEventListener('remote-session-ended',() => { clear(); drafts.clear(); lastOperation = null; });
+  window.addEventListener('remote-session-ended',() => { clear(); drafts.clear(); latestPages.clear(); lastOperation = null; });
 }

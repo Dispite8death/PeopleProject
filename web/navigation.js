@@ -9,6 +9,14 @@ const state = {hosts:[],hostId:'',source:'codex',projects:[],projectId:'',thread
 let initialized = false;
 let generation = 0;
 let refreshingWindows = false;
+let threadIndex = null;
+
+/** Полный список из того же ответа, что проекты, можно фильтровать сразу на телефоне. */
+function indexedThreads(projectId) {
+  if (!threadIndex || threadIndex.nextCursor || !Array.isArray(threadIndex.threads)) return null;
+  const threads = threadIndex.threads.filter(row => !projectId || projectId === 'all-windows' || row.projectId === projectId);
+  return {threads,nextCursor:null};
+}
 state.windowsPanel = false;
 
 /** Текущий контекст используется только для явных API-полей, не для авторизации. */
@@ -17,7 +25,7 @@ export function context() { return {...state,host:state.hosts.find(item => item.
 /** Полностью обновляет список после смены компьютера/сервиса; старый async-ответ игнорируется. */
 async function loadProjects(preferredId = '') {
   const version = ++generation;
-  state.windowsPanel = false;
+  state.windowsPanel = false; state.fastHistory = false; threadIndex = null;
   state.projects = []; state.projectId = ''; state.threads = []; state.threadId = ''; state.newThread = false;
   chat.clear(); renderThreads();
   $('project-select').replaceChildren(node('option','','Загрузка проектов…'));
@@ -28,6 +36,12 @@ async function loadProjects(preferredId = '') {
     const value = await jobs.remote(query('/api/projects',{hostId:state.hostId,source:state.source}),'Загрузить проекты');
     if (version !== generation) return;
     state.windowsPanel = value?.windowsPanel === true;
+    state.fastHistory = state.windowsPanel && value.fastHistory === true;
+    threadIndex = state.windowsPanel ? value.threadIndex : null;
+    try {
+      if (state.windowsPanel) localStorage.setItem('codex-panel-last-windows',state.hostId);
+      else localStorage.removeItem('codex-panel-last-windows');
+    } catch {}
     jobs.scopeHost?.(state.windowsPanel ? state.hostId : '');
     $('source-select').querySelector('option[value="chatgpt"]').textContent = state.windowsPanel ? 'ChatGPT Work' : 'ChatGPT';
     state.projects = value?.projects || [];
@@ -48,13 +62,13 @@ async function loadProjects(preferredId = '') {
 }
 
 /** Запрашивает следующую страницу, не подменяя старый список вымышленными чатами. */
-async function loadThreads(append = false) {
+async function loadThreads(append = false, force = false) {
   const version = generation;
   if (!state.hostId) return;
   $('more-threads').disabled = true;
   notice('navigation-notice',append ? 'Загружаем ещё чаты…' : 'Получаем список чатов…');
   try {
-    const value = await jobs.remote(query('/api/threads',{hostId:state.hostId,projectId:state.projectId,source:state.source,cursor:append ? state.cursor : null}),'Загрузить чаты');
+    const value = (!append && !force && indexedThreads(state.projectId)) || await jobs.remote(query('/api/threads',{hostId:state.hostId,projectId:state.projectId,source:state.source,cursor:append ? state.cursor : null}),'Загрузить чаты');
     if (version !== generation) return;
     const items = value?.threads || [];
     const combined = append ? [...state.threads,...items] : items;
@@ -120,7 +134,8 @@ async function refreshWindowsLists() {
       $('project-select').replaceChildren(...rows.map(p => new Option(p.name || p.cwd || p.id,p.id)));
       $('project-select').value = projectId;
     }
-    const result = await jobs.remote(query('/api/threads',{hostId,source,projectId}),'Обновить чаты');
+    threadIndex = projects.threadIndex || null;
+    const result = indexedThreads(projectId) || await jobs.remote(query('/api/threads',{hostId,source,projectId}),'Обновить чаты');
     if (version !== generation || !state.windowsPanel) return;
     const first = result.threads || [];
     const merged = result.nextCursor ? [...first,...state.threads.filter(row => !first.some(p => p.id === row.id))] : first;
@@ -151,6 +166,13 @@ async function refreshHosts(first = false) {
     $('host-select').append(option);
   }
   if (state.hosts.some(host => host.id === previous)) $('host-select').value = previous;
+  else if (first && state.hosts.length) {
+    let saved = '';
+    try { saved = localStorage.getItem('codex-panel-last-windows') || ''; } catch {}
+    const preferred = state.hosts.find(h => h.id === saved && h.online) ||
+      (!state.hosts[0].online && state.hosts.find(h => h.online && /windows/i.test(h.name || '')));
+    if (preferred) $('host-select').value = preferred.id;
+  }
   state.hostId = $('host-select').value;
   const host = context().host;
   $('host-status').className = 'host-status ' + (host?.online ? 'online' : 'offline');
@@ -173,7 +195,7 @@ export async function initialize() {
     $('host-select').addEventListener('change',() => { state.hostId = $('host-select').value; loadProjects(); });
     $('source-select').addEventListener('change',() => { state.source = $('source-select').value; loadProjects(); });
     $('project-select').addEventListener('change',() => { state.projectId = $('project-select').value; state.threadId = ''; state.newThread = false; generation++; chat.clear(); loadThreads(); });
-    $('refresh-threads').addEventListener('click',() => loadThreads());
+    $('refresh-threads').addEventListener('click',() => loadThreads(false,true));
     $('more-threads').addEventListener('click',() => loadThreads(true));
     $('new-thread').addEventListener('click',newThread);
     setInterval(() => { if (!$('app').hidden) refreshHosts().catch(() => {}); },20000);

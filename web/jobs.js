@@ -27,7 +27,7 @@ function remember(job, title = '', visible = undefined) {
   const previous = records.get(job.id) || {};
   const displayVisible = visible ?? previous.displayVisible ?? true;
   records.set(job.id, {...previous, ...job, displayTitle:title || previous.displayTitle || '',displayVisible});
-  renderQueue();
+  if (!windowsHost || displayVisible) renderQueue();
   return records.get(job.id);
 }
 
@@ -64,13 +64,15 @@ const pause = delay => new Promise(resolve => setTimeout(resolve,delay));
 
 /** Только опрашивает уже созданную операцию; запись/отправка здесь не повторяются. */
 async function poll(id) {
+  let checks = 0;
   while (enabled) {
     const current = records.get(id);
     if (current?.state === 'delivered') return current.result;
     if (current && ['failed','uncertain'].includes(current.state)) {
       throw new ApiError(current.state === 'uncertain' ? 'Результат не подтверждён. Проверьте чат перед повторной отправкой.' : errorText(current) || 'Запрос не выполнен.',409,current.state);
     }
-    await pause(2000);
+    const activeWindows = windowsHost && current?.hostId === windowsHost;
+    await pause(activeWindows && checks++ < 5 ? 750 : 2000);
     try { remember(await api('/api/requests/' + encodeURIComponent(id))); }
     catch (error) {
       if (error.status === 401 || error.status === 404) throw error;
@@ -105,7 +107,10 @@ export async function start(path, body, title) {
 /** Remote GET тоже проходит через домашний агент; UI ждёт result подтверждённой операции. */
 export async function remote(path,title) {
   const job = remember(await api(path),title,false);
-  return wait(job.id);
+  try { return await wait(job.id); }
+  finally {
+    if (windowsHost && job.hostId === windowsHost && !records.get(job.id)?.displayVisible) records.delete(job.id);
+  }
 }
 
 /** Восстанавливает последние 50 операций без browser storage и исходного текста сообщений. */

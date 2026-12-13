@@ -35,7 +35,7 @@ def cache_file(root, thread, ref):
     return root / ("preview-" + thread + "-" + ref + ".private.json")
 
 
-def decorate(page, root):
+def decorate(page, root, include_previews=True):
     """Включает в закрытый результат истории только JPEG владельца. Суммарный объём ограничен."""
     remaining = 900000
     for item in page["messages"]:
@@ -46,6 +46,8 @@ def decorate(page, root):
                 item["text"] = directive[1]
             continue
         item["text"] = LABEL.sub("📎 Снимок экрана", visible_text(raw))
+        if not include_previews:
+            continue
         for ref in references(raw):
             try:
                 path = cache_file(root, page["thread"]["id"], ref)

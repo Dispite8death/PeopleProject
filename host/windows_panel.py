@@ -9,7 +9,7 @@ from windows_catalog import Catalog, source_name
 from windows_events import EventHistory
 from windows_live_catalog import LiveCatalog
 from windows_previews import decorate
-from windows_image_parts import fill
+from windows_history_delivery import history
 import windows_pending
 from windows_package import require_cli_version
 from windows_workspaces import Workspaces
@@ -66,7 +66,9 @@ class WindowsPanel:
             updated = bool(self.events.updates(source))
             caption = "Все чаты · с обновлениями" if updated else (
                 "Все чаты · снимок " + datetime.fromtimestamp(asof).strftime("%d.%m %H:%M"))
-            return {"projects": [{"id": "all-windows", "name": caption}] + rows,
+            index = self.dispatch("threads", {"source": source}, request_id)
+            bundled = {"threadIndex": index} if len(index["threads"]) <= 200 else {}
+            return {**bundled, "fastHistory": True, "projects": [{"id": "all-windows", "name": caption}] + rows,
                     "asOf": asof, "snapshot": not updated, "newThreadSupported": False, "windowsPanel": True}
         if kind == "threads":
             rows, asof = self.catalog.cards("threads", source)
@@ -88,11 +90,7 @@ class WindowsPanel:
             if kind == "thread":
                 if self.proxy and source == "codex":
                     return decorate(self.proxy.history(card, payload.get("cursor")), self.catalog.root)
-                page = self.events.page(card, payload.get("cursor"))
-                if source == "codex" and not payload.get("cursor"):
-                    page["pendingInputs"] = windows_pending.inputs(self.events, card)
-                fill(self.events, page)
-                return decorate(page, self.catalog.root)
+                return history(self.events, card, payload.get("cursor"))
             if self.send_enabled and source == "codex" and not payload.get("attachmentIds"):
                 if self.proxy:
                     return self.proxy.message(card["id"], payload.get("text"))

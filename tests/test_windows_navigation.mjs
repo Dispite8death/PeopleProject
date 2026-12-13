@@ -18,7 +18,8 @@ const projects=[{id:'all-windows',name:'Все'},{id:'p',name:'Проект'}];
 const cards=[{id:'one',title:'Открытый',projectId:'p'}];
 const api={api:async()=>({hosts:[{id:'pc',name:'PC',online:true,capabilities:[]}]}),query:(path,args)=>({path,args})};
 const jobs={scopeHost:()=>{},remote:async({path,args})=>{
-  if (path==='/api/projects') return {projects:[...projects],windowsPanel:windows,newThreadSupported:false};
+  if (path==='/api/projects') return {projects:[...projects],windowsPanel:windows,newThreadSupported:false,
+    ...(windows ? {threadIndex:{threads:[...cards],nextCursor:null},fastHistory:true} : {})};
   assert.equal(path,'/api/threads'); listing++;
   return {threads:cards.filter(c=>args.projectId==='all-windows'||args.projectId===c.projectId),nextCursor:null};
 }};
@@ -49,6 +50,7 @@ await new Promise(resolve=>setImmediate(resolve));
 assert.equal(nav.context().projectId,'p');
 assert.equal(nav.context().threadId,'one');
 assert.equal(nav.context().threads.length,2);
+assert.equal(listing,0,'Initial list and project filters use the bundled index');
 assert.equal(element('project-select').children.length,3);
 assert.equal(clears,before);
 windows=false;

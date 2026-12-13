@@ -4,8 +4,9 @@ from pathlib import Path
 from unittest.mock import patch
 import os
 import gc
+import time
 
-from agent import Agent
+from windows_agent import WindowsAgent
 from private_files import atomic_private_json, ensure_private_directory
 from test_service import ServiceTest
 from windows_catalog import Catalog
@@ -31,7 +32,7 @@ def through_panel(cli, thread, env, root):
                   "hostId": "test-host", "token": service.host_token, "testMode": True, "allowWrites": True,
                   "nativeCodexQueue": True, "relayOrigin": "http://127.0.0.1:" + str(service.http.server_port)}
         with patch.dict(os.environ, env, clear=True):
-            agent = Agent(config, WindowsPanel(config))
+            agent = WindowsAgent(config, WindowsPanel(config))
             try:
                 return select_and_send(service, agent, thread)
             finally:
@@ -52,6 +53,10 @@ def select_and_send(service, agent, thread):
             raise OSError("fixture_http_failed")
         agent.cycle()
         status, result = service.call("/api/requests/" + job["id"])
+        deadline = time.monotonic() + 3
+        while status == 200 and result["state"] == "running" and time.monotonic() < deadline:
+            time.sleep(.02)
+            status, result = service.call("/api/requests/" + job["id"])
         if status != 200 or result["state"] != "delivered":
             raise OSError("fixture_job_failed")
         return result["result"]

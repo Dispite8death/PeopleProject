@@ -77,7 +77,7 @@
   },
   {
     "path": "host/agent.py",
-    "sha256": "bc77e48bc350d416231d7a2d648db59765794c47abb539662ea0169005cdc642"
+    "sha256": "cd5220b777b5546c6af562c8a754fac33013eb1650d0d3dc0329c444c059e104"
   },
   {
     "path": "host/app_server_check.py",
@@ -188,6 +188,10 @@
     "sha256": "f5c8575560769d215342c55c5ca3773a5232a845f29633c007cc7c73e973c184"
   },
   {
+    "path": "host/test_windows_latency.py",
+    "sha256": "767402295c23df7239d77a2ed33e944faef6d5d220baf01d266e0c007f50f2f7"
+  },
+  {
     "path": "host/test_windows_messages.py",
     "sha256": "3d9f5adccaebafa5c629264676c3e4c32d85142595cb54b20ccc424bea93bb60"
   },
@@ -212,6 +216,10 @@
     "sha256": "acef7fff3c84ce84a7492b5b7255bbdb5f7b63f67d42095c3b123103ffcadff4"
   },
   {
+    "path": "host/windows_agent.py",
+    "sha256": "da039146417cdfd90f3346fde782b93484122ae7a9e2fe793dc84c3694481760"
+  },
+  {
     "path": "host/windows_catalog.py",
     "sha256": "90646649f3fb6110d9941c4c315347b0546c3c6d5075362b1b8d552de35c2a7d"
   },
@@ -222,6 +230,10 @@
   {
     "path": "host/windows_events.py",
     "sha256": "627c7a73f98af1f66c302243dd0f4b2f0e9288405a17b9dfce8b4d230635c464"
+  },
+  {
+    "path": "host/windows_history_delivery.py",
+    "sha256": "f9b867e5a4e7bce01e2a799142011b0f86de358adfddb16bde4518bd84ce0576"
   },
   {
     "path": "host/windows_image_parts.py",
@@ -241,7 +253,7 @@
   },
   {
     "path": "host/windows_panel.py",
-    "sha256": "5a8cafc583ee7874e6e3f7ee9c78231fa960a72106ec88904dda7041415a7ccc"
+    "sha256": "cd94be369654af5e7d3b12091ae2615b29c99676cd4485262ce4fda5bd702f2e"
   },
   {
     "path": "host/windows_pending.py",
@@ -257,7 +269,7 @@
   },
   {
     "path": "host/windows_previews.py",
-    "sha256": "24e023f22a4c6ec00fd7a0f4130c75f570463d90c81a7036a76bc766232ce145"
+    "sha256": "9f52c50706872d16193ba5492333e14b49c3f696d56872e4c1531d0956557e9a"
   },
   {
     "path": "host/windows_proxy.py",
@@ -266,6 +278,10 @@
   {
     "path": "host/windows_queue.py",
     "sha256": "eb45ad0968678327e5b793c381eed3b02690bd0d853d6d0a31bc22d6e0958448"
+  },
+  {
+    "path": "host/windows_relay.py",
+    "sha256": "6a31903044990b9b31fbfcd8fd7bc7d0e81477d3205171acf4bd74ca467919fc"
   },
   {
     "path": "host/windows_security.py",
@@ -277,7 +293,7 @@
   },
   {
     "path": "operator/control_runtime.py",
-    "sha256": "c55f8cb376650e3e5f58c7e4822597a6f3542f9da48edd7a63c9379f7f5853f9"
+    "sha256": "2f4ee56ed6a5307e6a90f29769bf3726695adafdadfdd6a3f0b6205fb335b5e3"
   },
   {
     "path": "operator/linux/doctor.sh",
@@ -445,15 +461,15 @@
   },
   {
     "path": "tests/test_windows_chat.mjs",
-    "sha256": "6305d5aa79ddbdb5fb0ba4ece4cee2168e36681b9ccab7cac367992b76ddefbe"
+    "sha256": "a5b2a40ec9f6978684fbac1e4aabcfd90c3d909962fd1db5764563f8eb7deee3"
   },
   {
     "path": "tests/test_windows_navigation.mjs",
-    "sha256": "f5125242338015065e62a810d1ae9946adacf5025ab4bb4b7f7776b0d8b8f3d3"
+    "sha256": "09f251501c2dce6a9444fdb2fecc52dc019145a2b93aba3f6daec7fbc09add61"
   },
   {
     "path": "tests/windows_panel_fixture.py",
-    "sha256": "d4202fec2b86ffd6b11918838542ba780c1a0301722ef86424fed9327d3f7e0b"
+    "sha256": "57bab24784065915e1f6a199c16aa7f6052d02fe93e070aef4bdaedba51fdd60"
   },
   {
     "path": "tests/windows_queue_probe.py",
@@ -481,7 +497,7 @@
   },
   {
     "path": "web/chat.js",
-    "sha256": "72062279b5d69e7b81830e30fca0a82d0dcd93b7bc629e4d790451fd3141e508"
+    "sha256": "edb40be2f5e9a37add618e25586210c1c262700da04a4632aa5474c7f2406a40"
   },
   {
     "path": "web/dom.js",
@@ -497,7 +513,7 @@
   },
   {
     "path": "web/jobs.js",
-    "sha256": "bc585c4af5116f78f17e0fbfeab13ca8d43f97853ad40a59d172603a5eecd887"
+    "sha256": "40fb372b0440e4f692d71e1572f92f5177707ad7882b9a0b30eb385f5526e476"
   },
   {
     "path": "web/layout.css",
@@ -525,7 +541,7 @@
   },
   {
     "path": "web/navigation.js",
-    "sha256": "d9c4fb092b80f10d92d0816605dfb11fda4dd9af8fbaa708c5e96670322ac7f2"
+    "sha256": "71a4260c3e6ad69b23d287de945a669079d88689f91f1e4628f9359d9da4eff5"
   },
   {
     "path": "web/panels.css",
@@ -553,7 +569,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "4ec13b374a2c683a1b56b3565df6e594e0531890deb52f823492fa2636aefa87"
+    "sha256": "41c6520f5bae77b0281347642185644fe6d13ebcb6c5f6207bd38bc94103fc84"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

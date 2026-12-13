@@ -193,6 +193,15 @@ class Agent:
             self.lock_file.close()
 
 
+def configured_agent(config):
+    """Выбирает постоянный HTTPS-транспорт только для личной панели Windows."""
+    adapter = configured_adapter(config)
+    if os.name == "nt" and config.get("windowsBackend") == "web-panel":
+        from windows_agent import WindowsAgent
+        return WindowsAgent(config, adapter)
+    return Agent(config, adapter)
+
+
 def main():
     """Запуск из приватного JSON. --once полезен только для явно контролируемой проверки."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -202,7 +211,7 @@ def main():
     if os.name != 'nt':
         os.umask(0o077)
     config = private_json(arguments.config)
-    agent = Agent(config, configured_adapter(config))
+    agent = configured_agent(config)
     def stop(_signum, _frame):
         agent.stopping = True
     signal.signal(signal.SIGTERM, stop)
