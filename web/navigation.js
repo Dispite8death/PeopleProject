@@ -8,6 +8,8 @@ import * as projects from './projects.js';
 const state = {hosts:[],hostId:'',source:'codex',projects:[],projectId:'',threads:[],threadId:'',threadTitle:'',newThread:false,cursor:null};
 let initialized = false;
 let generation = 0;
+let refreshingWindows = false;
+state.windowsPanel = false;
 
 /** Текущий контекст используется только для явных API-полей, не для авторизации. */
 export function context() { return {...state,host:state.hosts.find(item => item.id === state.hostId)}; }
@@ -15,6 +17,7 @@ export function context() { return {...state,host:state.hosts.find(item => item.
 /** Полностью обновляет список после смены компьютера/сервиса; старый async-ответ игнорируется. */
 async function loadProjects(preferredId = '') {
   const version = ++generation;
+  state.windowsPanel = false;
   state.projects = []; state.projectId = ''; state.threads = []; state.threadId = ''; state.newThread = false;
   chat.clear(); renderThreads();
   $('project-select').replaceChildren(node('option','','Загрузка проектов…'));
@@ -24,6 +27,9 @@ async function loadProjects(preferredId = '') {
   try {
     const value = await jobs.remote(query('/api/projects',{hostId:state.hostId,source:state.source}),'Загрузить проекты');
     if (version !== generation) return;
+    state.windowsPanel = value?.windowsPanel === true;
+    jobs.scopeHost?.(state.windowsPanel ? state.hostId : '');
+    $('source-select').querySelector('option[value="chatgpt"]').textContent = state.windowsPanel ? 'ChatGPT Work' : 'ChatGPT';
     state.projects = value?.projects || [];
     $('project-select').replaceChildren();
     for (const project of state.projects) {
@@ -36,7 +42,7 @@ async function loadProjects(preferredId = '') {
       $('project-select').value = preferredId; state.projectId = preferredId;
     }
     if (!state.projects.length) $('project-select').append(new Option(state.source === 'chatgpt' ? 'Личные чаты' : 'Проекты не найдены',''));
-    $('new-thread').disabled = state.source !== 'codex' || !state.projectId;
+    $('new-thread').disabled = state.source !== 'codex' || !state.projectId || (state.windowsPanel && !value.newThreadSupported);
     await loadThreads();
   } catch (error) { if (version === generation) notice('navigation-notice',error.message,true); }
 }
@@ -98,6 +104,42 @@ function sourceHint() {
   $('project-caption').textContent = state.source === 'chatgpt' ? 'ChatGPT' : 'Codex';
 }
 
+/** Обновляет списки видимой Windows-панели, сохраняя активный чат, прокрутку истории и черновик. */
+async function refreshWindowsLists() {
+  if (!state.windowsPanel || refreshingWindows || document.hidden || !context().host?.online) return;
+  const version = generation;
+  const {hostId,source,projectId} = state;
+  refreshingWindows = true;
+  try {
+    const projects = await jobs.remote(query('/api/projects',{hostId,source}),'Обновить проекты');
+    if (version !== generation || !state.windowsPanel || !projects?.windowsPanel) return;
+    const rows = projects.projects || [];
+    if (JSON.stringify(rows) !== JSON.stringify(state.projects)) {
+      if (!rows.some(p => p.id === projectId)) { await loadProjects(); return; }
+      state.projects = rows;
+      $('project-select').replaceChildren(...rows.map(p => new Option(p.name || p.cwd || p.id,p.id)));
+      $('project-select').value = projectId;
+    }
+    const result = await jobs.remote(query('/api/threads',{hostId,source,projectId}),'Обновить чаты');
+    if (version !== generation || !state.windowsPanel) return;
+    const first = result.threads || [];
+    const merged = result.nextCursor ? [...first,...state.threads.filter(row => !first.some(p => p.id === row.id))] : first;
+    if (JSON.stringify(merged) !== JSON.stringify(state.threads)) {
+      state.threads = merged;
+      const selected = merged.find(row => row.id === state.threadId);
+      if (selected) {
+        state.threadTitle = selected.title || 'Без названия';
+        $('thread-title').textContent = state.threadTitle;
+      } else if (state.threadId && !result.nextCursor) {
+        state.threadId = ''; chat.clear();
+      }
+      renderThreads();
+    }
+    state.cursor = result.nextCursor ? (state.cursor || result.nextCursor) : null;
+    $('more-threads').hidden = !state.cursor;
+  } finally { refreshingWindows = false; }
+}
+
 /** Состояние онлайн приходит с VPS; отсутствие сведений не считается подключением. */
 async function refreshHosts(first = false) {
   const value = await api('/api/hosts');
@@ -117,6 +159,7 @@ async function refreshHosts(first = false) {
   chat.hostChanged();
   $('add-project').disabled = state.source !== 'codex' || !host?.capabilities?.includes('register_project');
   if (first && state.hostId) await loadProjects();
+  else if (state.windowsPanel && previous === state.hostId) await refreshWindowsLists();
   if (!state.hostId) notice('navigation-notice','Подключите домашний агент. Доступных компьютеров пока нет.');
 }
 

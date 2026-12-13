@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import ntpath
 import time
 from pathlib import Path
 
@@ -61,7 +62,18 @@ class Catalog:
         """Каждый запрос перечитывает текущий разрешённый каталог."""
         source_name(source)
         index = read_private_json(self.index)
-        return [p for p in index[key] if p["source"] == source], index["asOf"]
+        rows = [p for p in index[key] if p["source"] == source]
+        if key == "projects" and source == "codex":
+            known = {p["id"] for p in rows}
+            labels_file = self.root / "project-labels.private.json"
+            labels = read_private_json(labels_file) if labels_file.exists() else {}
+            for card in index["threads"]:
+                pid, cwd = card["projectId"], card["cwd"]
+                if card["source"] == source and pid and pid not in known and ntpath.isabs(cwd):
+                    known.add(pid)
+                    rows.append({"id": pid, "source": source, "cwd": cwd,
+                                 "name": labels.get(pid) or ntpath.basename(ntpath.normpath(cwd)) or cwd})
+        return rows, index["asOf"]
 
     def known(self, thread_id, source):
         """Принимает ID только из разрешённого источника текущего каталога."""

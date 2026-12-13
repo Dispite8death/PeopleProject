@@ -5,6 +5,15 @@ const records = new Map();
 const following = new Map();
 const labels = {queued:'В очереди на VPS', running:'Принято компьютером', delivered:'Доставлено', failed:'Ошибка доставки', uncertain:'Результат не подтверждён'};
 let enabled = true;
+let windowsHost = '';
+
+/** Выбирает доставки текущего Windows-ПК. */
+export function scopeHost(host) {
+  if (host !== windowsHost) {
+    windowsHost = host;
+    renderQueue();
+  }
+}
 
 /** Безопасный текст ошибки очереди; не показывает исходный пакет или служебный стек. */
 function errorText(job) {
@@ -26,14 +35,15 @@ function remember(job, title = '', visible = undefined) {
 function renderQueue() {
   const target = $('request-list');
   target.replaceChildren();
-  const all = [...records.values()].filter(job => job.displayVisible).sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,50);
+  const all = [...records.values()].filter(job => job.displayVisible && (!windowsHost || job.hostId === windowsHost)).sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,50);
   $('queue-count').textContent = String(all.filter(job => ['queued','running'].includes(job.state)).length);
   if (!all.length) target.append(node('p','muted small','Операций пока нет.'));
   for (const job of all) {
     const card = node('article','request-card');
     card.append(node('h3','',job.displayTitle || job.threadTitle || kindTitle(job.kind)));
     card.append(node('time','',date(job.createdAt)));
-    card.append(node('p','request-state ' + job.state,labels[job.state] || 'Состояние уточняется'));
+    const queued = windowsHost && job.kind === 'message' && job.state === 'delivered' && job.result?.queued;
+    card.append(node('p','request-state ' + job.state,queued ? 'Передано в очередь Codex' : labels[job.state] || 'Состояние уточняется'));
     if (job.state === 'uncertain') card.append(node('p','request-detail','Проверьте чат. Повторная отправка может создать дубликат.'));
     else if (job.state === 'failed' && errorText(job)) card.append(node('p','request-detail',errorText(job)));
     target.append(card);

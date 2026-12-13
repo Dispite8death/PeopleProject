@@ -78,6 +78,12 @@ async function refresh(older = false, quiet = false) {
     const result = await jobs.remote(query('/api/thread',{hostId:context.hostId,threadId:context.threadId,source:context.source,cursor:older ? nextCursor : null}),'История · ' + context.threadTitle);
     if (version !== generation) return;
     const incoming = result?.messages || [];
+    if (context.windowsPanel && !older) {
+      for (const [id,item] of messages) if (item.origin === 'windows_queue') messages.delete(id);
+      for (const item of result?.pendingInputs || []) {
+        if (item.id && typeof item.text === 'string') incoming.push({...item,id:'pending-' + item.id,role:'user',origin:'windows_queue'});
+      }
+    }
     const ordered = older ? [...incoming,...messages.values()] : [...messages.values(),...incoming];
     messages = new Map(ordered.map(message => [message.id,message]));
     if (older || !nextCursor) nextCursor = result?.nextCursor || null;
@@ -105,7 +111,9 @@ function renderMessages() {
     const article = node('article','message ' + (user ? 'user' : 'assistant'));
     const heading = node('div','message-head');
     const author = user ? item.origin === 'linked_chat' ? 'Через панель / другой чат' : 'Вы' : getContext().source === 'chatgpt' ? 'ChatGPT' : 'Codex';
-    heading.append(node('strong','',author));
+    const name = item.origin === 'windows_queue' ? 'Вы · передано в очередь Codex' :
+      item.phase === 'commentary' ? 'Codex · промежуточный ответ' : author;
+    heading.append(node('strong','',name));
     if (item.createdAt) heading.append(node('time','',date(item.createdAt)));
     const body = node('div','message-body' + (user ? '' : ' markdown-body'));
     if (user) body.textContent = item.text;
@@ -118,6 +126,9 @@ function renderMessages() {
 /** Прикрепляет подтверждённый сервером файл только к поддерживаемому Codex-режиму. */
 export function attach(files,expectedContext = null) {
   if (expectedContext && key(expectedContext) !== activeKey) return toast('Файлы сохранены в библиотеке. Прикрепите их к нужному чату.');
+  if (getContext().windowsPanel && !getContext().host?.capabilities?.includes('uploads')) {
+    return toast('Этот Windows-компьютер принимает текстовые сообщения.');
+  }
   if (!activeKey || getContext().source === 'chatgpt') return toast('Выберите чат Codex для прикрепления файла.');
   attached = [...new Map([...attached,...files].map(file => [file.id,file])).values()];
   renderAttachments(); saveDraft();
@@ -141,6 +152,7 @@ async function send(event) {
   const context = getContext();
   const text = $('message-text').value.trim();
   if (!activeKey || (!text && !attached.length)) return;
+  if (context.windowsPanel && !context.host?.capabilities?.includes(context.source === 'codex' ? 'message' : 'chatgpt_message')) return;
   if (context.source === 'chatgpt' && (context.newThread || attached.length)) return toast('В ChatGPT сейчас поддерживается только текст существующих чатов.');
   const payload = {hostId:context.hostId,source:context.source,text,attachmentIds:attached.map(file => file.id)};
   if (context.newThread) payload.projectId = context.projectId;
@@ -161,7 +173,7 @@ async function send(event) {
   } catch (error) { notice('chat-notice',error.message + ' Ввод сохранён; повтор использует тот же идентификатор.',true); }
   finally {
     sending = false;
-    if (version === generation) { $('send').disabled = uploading; $('message-text').disabled = false; $('attachment-input').disabled = context.source === 'chatgpt'; }
+    if (version === generation) { $('send').disabled = uploading; $('message-text').disabled = false; $('attachment-input').disabled = context.source === 'chatgpt'; if (context.windowsPanel) hostChanged(); }
   }
 }
 
@@ -173,7 +185,8 @@ async function followSend(job,context,version) {
     lastOperation = null;
     if (context.newThread) await onCreated(result);
     else await refresh(false,true);
-    toast('Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
+    toast(context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
+      'Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
   } catch (error) {
     if (error.code === 'uncertain' && lastOperation?.requestId === job.id) lastOperation.uncertain = true;
     if (version === generation) notice('chat-notice',error.message,true);
@@ -184,6 +197,16 @@ async function followSend(job,context,version) {
 export function hostChanged() {
   if (!getContext) return;
   const context = getContext();
+  if (context.windowsPanel) {
+    const caps = context.host?.capabilities || [];
+    const writable = context.source === 'codex' ? caps.includes('message') : caps.includes('chatgpt_message');
+    $('attachment-input').disabled = true;
+    $('message-text').disabled = !activeKey || !writable || sending;
+    $('send').disabled = !activeKey || !writable || sending || uploading;
+    $('composer-hint').textContent = !writable ? 'Этот раздел доступен для чтения.' :
+      'Если Codex уже отвечает, он возьмёт сообщение из очереди после текущего ответа.';
+    return;
+  }
   $('composer-hint').textContent = context.source === 'chatgpt' ? 'Только текст в существующий чат.' : context.host?.online ? 'Файлы: до 20 МБ каждый.' : 'Компьютер оффлайн. Задача будет ждать на VPS.';
 }
 

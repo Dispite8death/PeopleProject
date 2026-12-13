@@ -184,6 +184,14 @@
     "sha256": "af8b33d047a60a81f0e0f1b695dd04342b779caf85c83148fc879ed46255fd63"
   },
   {
+    "path": "host/test_windows_events.py",
+    "sha256": "f5c8575560769d215342c55c5ca3773a5232a845f29633c007cc7c73e973c184"
+  },
+  {
+    "path": "host/test_windows_messages.py",
+    "sha256": "d011a2309d1a907551343a12315e4696bc3ca818cbe51c33381025360a31c9b5"
+  },
+  {
     "path": "host/test_windows_package.py",
     "sha256": "05807b91cf5fd51cb1135d9ea08678e3b8e538307ed8ecf825be97e717d26a36"
   },
@@ -205,7 +213,23 @@
   },
   {
     "path": "host/windows_catalog.py",
-    "sha256": "169cf25074481625901c149df57e3d92c7a674104a32081451f748950600b962"
+    "sha256": "90646649f3fb6110d9941c4c315347b0546c3c6d5075362b1b8d552de35c2a7d"
+  },
+  {
+    "path": "host/windows_commentary.py",
+    "sha256": "2da58b6ab451c258c1a816755c89b9514b84f5bf9f875bf8b6274dcd5d98a37d"
+  },
+  {
+    "path": "host/windows_events.py",
+    "sha256": "d3bfeea7d7db0fe651a3b6351a589a1303cd782e2a2cd085ba3e41a38270121e"
+  },
+  {
+    "path": "host/windows_live_catalog.py",
+    "sha256": "fcbebed7b80002dcb398a16182639ac0d11b6798cf23c91a527677664e80597e"
+  },
+  {
+    "path": "host/windows_messages.py",
+    "sha256": "b12ba2c01ece43bb56d8b31f3e0a62ebb700aee8d12e557ca6a30703f7e5a900"
   },
   {
     "path": "host/windows_package.py",
@@ -213,7 +237,11 @@
   },
   {
     "path": "host/windows_panel.py",
-    "sha256": "a0eabf170198574971f4d28777d1b942be0650941ec7d9fcf26d4cdb97ee5356"
+    "sha256": "d95eae0c90142341ace1d80f3cc319b0bedfe3bd8216b4539181b54854325f04"
+  },
+  {
+    "path": "host/windows_pending.py",
+    "sha256": "9111f215fb777986efeaa53ff7e3e167404d3e176f6a02547f5cd5a96a4f2cf3"
   },
   {
     "path": "host/windows_pipe.py",
@@ -225,7 +253,11 @@
   },
   {
     "path": "host/windows_proxy.py",
-    "sha256": "6252fb2abdd5b06bdf074f30512ad01d8517ff74b4fd60cfd1e0345d7ad8eb6a"
+    "sha256": "05dd988960ae73ac0cfab07094a570427ee934881fc73d00415b9328513b7a10"
+  },
+  {
+    "path": "host/windows_queue.py",
+    "sha256": "eb45ad0968678327e5b793c381eed3b02690bd0d853d6d0a31bc22d6e0958448"
   },
   {
     "path": "host/windows_security.py",
@@ -269,7 +301,7 @@
   },
   {
     "path": "operator/manage.py",
-    "sha256": "5453215f54eee2ec866566bf7f095ed25aa33922079537832a2c0f614d892451"
+    "sha256": "5032f3d5d7fed30ddc23512676d6b8c9a0a7da8ca218b82dfae772f4f4075a92"
   },
   {
     "path": "operator/provision_host.py",
@@ -306,6 +338,14 @@
   {
     "path": "operator/windows_console_input.py",
     "sha256": "5caad2d1258f07efbee1f9072d0d2be7fe01434f6ddd41ada6107b08b5e2cedc"
+  },
+  {
+    "path": "operator/windows_hook_event.py",
+    "sha256": "24028a852181b2e79eaae2003f3bf8a1caff2b3d11da54d8d99478eafa4257e5"
+  },
+  {
+    "path": "operator/windows_hook_setup.py",
+    "sha256": "00a04a8308a90033ec4b82743008154287aff34f359c99710b9c186b49c9805e"
   },
   {
     "path": "operator/windows_panel_setup.py",
@@ -388,6 +428,18 @@
     "sha256": "76d0873b3cd01ff2180a946d8df5003e886298e8ac12b3c4e0732d84953657f1"
   },
   {
+    "path": "tests/test_windows_navigation.mjs",
+    "sha256": "f5125242338015065e62a810d1ae9946adacf5025ab4bb4b7f7776b0d8b8f3d3"
+  },
+  {
+    "path": "tests/windows_panel_fixture.py",
+    "sha256": "d4202fec2b86ffd6b11918838542ba780c1a0301722ef86424fed9327d3f7e0b"
+  },
+  {
+    "path": "tests/windows_queue_probe.py",
+    "sha256": "42ef9f64870055fdde5ff420780912d606f13b27fd3a11030c3bb5ccd1806250"
+  },
+  {
     "path": "web/api.js",
     "sha256": "d6cfbf39008c9ea215de9cf7165497e980cf6031612ca12ca6002306cbfa55d0"
   },
@@ -409,7 +461,7 @@
   },
   {
     "path": "web/chat.js",
-    "sha256": "6e7620173b1959b1f9523aec32c6416e1a3b9371533cf6fb72781b1323527145"
+    "sha256": "84b716ee81afab857f0dd598bdfb1713ff4fcde43197c9d9b88f1f464488315b"
   },
   {
     "path": "web/dom.js",
@@ -425,7 +477,7 @@
   },
   {
     "path": "web/jobs.js",
-    "sha256": "6d751380be4eeafb4f9ad0f1cad1c3dd5a48dc4a49a9c1e1c97dcc476e71961a"
+    "sha256": "bc585c4af5116f78f17e0fbfeab13ca8d43f97853ad40a59d172603a5eecd887"
   },
   {
     "path": "web/layout.css",
@@ -453,7 +505,7 @@
   },
   {
     "path": "web/navigation.js",
-    "sha256": "6e3cebeff15eb44ce0de69a02a43df78a8d6860ce6992bd36043a6d39194a1ab"
+    "sha256": "d9c4fb092b80f10d92d0816605dfb11fda4dd9af8fbaa708c5e96670322ac7f2"
   },
   {
     "path": "web/panels.css",
@@ -481,7 +533,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "e02c1c9d71a44ca709b13bf90db1597b4102e99e8764023490e91e781b8b7e4a"
+    "sha256": "72d0270ac6d76aad662425e4bf9dff73a42b52d84efac191a8237be4834d050b"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

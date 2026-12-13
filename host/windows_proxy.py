@@ -57,7 +57,7 @@ class SharedDesktop:
             messages = []
             for turn in reversed(page["data"]):
                 public = [i for i in turn.get("items", []) if i.get("type") == "userMessage" or
-                          (i.get("type") == "agentMessage" and i.get("phase") in (None, "final_answer"))]
+                          (i.get("type") == "agentMessage" and i.get("phase") in (None, "commentary", "final_answer"))]
                 messages.extend(DesktopAdapter._messages({**turn, "items": public}))
             return {"thread": card, "messages": messages, "nextCursor": page.get("nextCursor"),
                     "hasMore": bool(page.get("nextCursor")), "pendingInputs": [], "approvalsSupported": False}

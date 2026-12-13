@@ -27,7 +27,9 @@ def doctor(config):
         caps = backend.panel_capabilities()
         check_relay(config)
         return {'windowsBackend': 'web-panel', 'relayHttpsConnected': True, 'capabilities': caps,
-                'projectCount': len(backend.workspaces.projects()), 'liveMessageTransport': backend.send_enabled}
+                'projectCount': len(backend.workspaces.projects()), 'liveMessageTransport': backend.send_enabled,
+                'codexInput': 'shared-server' if backend.proxy else 'native-queue' if backend.use_queue else 'off',
+                'desktopEventsObserved': bool(backend.events.updates('codex'))}
     if sys.platform == 'win32':
         try:
             Path(config['contextFile']).lstat()
@@ -140,7 +142,8 @@ def dispatch(args):
     if args.command == 'bootstrap':
         return bootstrap(path, config, args)
     if args.command == 'enable-writes':
-        if config.get('windowsBackend') == 'web-panel' and config.get('sharedDesktopProxy') is not True:
+        if (config.get('windowsBackend') == 'web-panel' and config.get('sharedDesktopProxy') is not True
+                and config.get('nativeCodexQueue') is not True):
             raise OSError('windows_live_operation_unavailable')
         result = doctor(config)
         atomic_private_json(path, {**config, 'allowWrites': True})
