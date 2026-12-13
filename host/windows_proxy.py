@@ -6,6 +6,7 @@ import subprocess
 from app_server_check import check_proxy, read_reply, send
 from desktop_adapter import DesktopAdapter
 from desktop_transport import DesktopError
+from windows_turns import deliver, effort_choices
 
 
 class SharedDesktop:
@@ -49,7 +50,7 @@ class SharedDesktop:
     def history(self, card, cursor):
         """Читает публичные реплики выбранной страницы; tools и служебные сообщения отбрасываются."""
         async def read(call):
-            await self.account_thread(call, card["id"])
+            thread = await self.account_thread(call, card["id"])
             params = {"threadId": card["id"], "limit": 3, "sortDirection": "desc"}
             if cursor:
                 params["cursor"] = cursor
@@ -59,7 +60,13 @@ class SharedDesktop:
                 public = [i for i in turn.get("items", []) if i.get("type") == "userMessage" or
                           (i.get("type") == "agentMessage" and i.get("phase") in (None, "commentary", "final_answer"))]
                 messages.extend(DesktopAdapter._messages({**turn, "items": public}))
-            return {"thread": card, "messages": messages, "nextCursor": page.get("nextCursor"),
+            options = {}
+            if not cursor and thread.get("status", {}).get("type") == "idle":
+                try:
+                    options = await effort_choices(call, thread)
+                except (OSError, KeyError, ValueError):
+                    pass
+            return {"effortChoices": options, "thread": card, "messages": messages, "nextCursor": page.get("nextCursor"),
                     "hasMore": bool(page.get("nextCursor")), "pendingInputs": [], "approvalsSupported": False}
         return self.request(read)
 
@@ -67,28 +74,25 @@ class SharedDesktop:
     async def account_thread(call, thread):
         """Проверяет точное совпадение ID в текущей учётной записи публичного App Server."""
         page = await call("thread/list", {"currentAccountOnly": True, "includedThreadIds": [thread], "limit": 1})
-        if not any(row.get("id") == thread for row in page["data"]):
-            raise DesktopError("thread_not_in_desktop_list")
+        for row in page["data"]:
+            if row.get("id") == thread and not row.get("parentThreadId") and not row.get("ephemeral"):
+                return row
+        raise DesktopError("thread_not_in_desktop_list")
 
-    def message(self, thread, prompt):
+    def message(self, thread, prompt, preference=None):
         """Принимает подтверждённый turn только уже загруженного чата. Повторной отправки нет."""
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 32000:
             raise DesktopError("invalid_prompt")
         async def write(call):
-            await self.account_thread(call, thread)
-            cursor = None
+            current = await self.account_thread(call, thread)
+            cursor, seen = None, set()
             while True:
                 page = await call("thread/loaded/list", {"limit": 100, **({"cursor": cursor} if cursor else {})})
                 if thread in page["data"]:
                     break
                 cursor = page.get("nextCursor")
-                if not cursor:
+                if not cursor or cursor in seen:
                     raise DesktopError("thread_not_loaded_by_desktop")
-            try:
-                result = await call("turn/start", {"threadId": thread, "input": [{"type": "text", "text": prompt}]})
-                if not result["turn"].get("id"):
-                    raise ValueError()
-            except (KeyError, OSError, ValueError, asyncio.CancelledError):
-                raise DesktopError("delivery_uncertain") from None
-            return {"threadId": thread, "accepted": True}
+                seen.add(cursor)
+            return await deliver(call, current, prompt, preference)
         return self.request(write)

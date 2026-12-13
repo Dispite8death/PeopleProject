@@ -139,7 +139,12 @@ class Broker:
             thread = identifier(thread)
         if accepted is not None and type(accepted) is not bool:
             raise ClientError('Некорректное подтверждение компьютера.')
-        return {'threadId':thread,'accepted':accepted}
+        summary = {'threadId':thread,'accepted':accepted}
+        if thread and accepted is True:
+            for field in ('queued','wakeRequested','steered'):
+                if type(result.get(field)) is bool:
+                    summary[field] = result[field]
+        return summary
 
     def status(self, request_id):
         with self.store.connect() as db:

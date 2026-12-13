@@ -78,7 +78,7 @@ class PanelTests(unittest.TestCase):
 
 
 class ProxyTests(unittest.TestCase):
-    def run_message(self, pages, seen):
+    def run_message(self, pages, seen, preference=None):
         bridge = SharedDesktop("test")
         async def call(method, params):
             seen.append((method, params))
@@ -87,24 +87,48 @@ class ProxyTests(unittest.TestCase):
                 raise reply
             return reply
         bridge.request = lambda op: asyncio.run(op(call))
-        return bridge.message("chosen", "test")
+        return bridge.message("chosen", "test", preference)
 
     def test_same_connection_exact_loaded_id_and_one_turn(self):
         seen = []
-        pages = iter([{"data": [{"id": "chosen"}]}, {"data": ["other"], "nextCursor": "more"},
+        pages = iter([{"data": [{"id": "chosen", "status": {"type": "idle"}}]}, {"data": ["other"], "nextCursor": "more"},
                       {"data": ["chosen"]}, {"turn": {"id": "turn"}}])
         self.assertTrue(self.run_message(pages, seen)["accepted"])
         self.assertEqual([m for m, _ in seen], ["thread/list", "thread/loaded/list", "thread/loaded/list", "turn/start"])
         self.assertEqual(seen[-1][1]["threadId"], "chosen")
 
+    def test_active_turn_receives_steer_and_no_start(self):
+        seen = []
+        pages = iter([{"data": [{"id": "chosen", "status": {"type": "active"}}]}, {"data": ["chosen"]},
+                      {"data": [{"id": "running", "status": "inProgress"}]}, {"turnId": "running"}])
+        self.assertTrue(self.run_message(pages, seen)["steered"])
+        self.assertEqual(seen[-1], ("turn/steer", {"threadId": "chosen", "expectedTurnId": "running",
+                                                   "input": [{"type": "text", "text": "test"}]}))
+
+    def test_effort_applies_only_to_advertised_model_and_new_turn(self):
+        data = {"data": [{"id": "chosen", "status": {"type": "idle"}, "model": "fixture"}]}
+        catalog = {"data": [{"model": "fixture", "supportedReasoningEfforts": [{"reasoningEffort": "ultra"}]}]}
+        seen = []
+        pages = iter([data, {"data": ["chosen"]}, catalog, {"turn": {"id": "new"}}])
+        self.run_message(pages, seen, {"model": "fixture", "effort": "ultra"})
+        self.assertEqual(seen[-1][1]["effort"], "ultra")
+        with self.assertRaisesRegex(DesktopError, "thread_effort_unavailable"):
+            self.run_message(iter([data, {"data": ["chosen"]}, catalog]), [], {"model": "old", "effort": "ultra"})
+
+    def test_completed_during_lookup_never_starts_a_second_turn(self):
+        pages = iter([{"data": [{"id": "chosen", "status": {"type": "active"}}]}, {"data": ["chosen"]},
+                      {"data": [{"id": "finished", "status": "completed"}]}])
+        with self.assertRaisesRegex(DesktopError, "thread_state_changed"):
+            self.run_message(pages, [])
+
     def test_unloaded_thread_is_never_resumed_or_written(self):
         seen = []
         with self.assertRaisesRegex(DesktopError, "thread_not_loaded_by_desktop"):
-            self.run_message(iter([{"data": [{"id": "chosen"}]}, {"data": ["other"]}]), seen)
+            self.run_message(iter([{"data": [{"id": "chosen", "status": {"type": "idle"}}]}, {"data": ["other"]}]), seen)
         self.assertEqual(len(seen), 2)
 
     def test_unknown_write_result_remains_uncertain(self):
-        pages = iter([{"data": [{"id": "chosen"}]}, {"data": ["chosen"]}, BrokenPipeError()])
+        pages = iter([{"data": [{"id": "chosen", "status": {"type": "idle"}}]}, {"data": ["chosen"]}, BrokenPipeError()])
         with self.assertRaisesRegex(DesktopError, "delivery_uncertain"):
             self.run_message(pages, [])
 

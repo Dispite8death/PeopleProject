@@ -79,6 +79,14 @@ class Api:
         if not text.strip() and not attachments:
             raise ClientError('Напишите сообщение или приложите файл.')
         payload = {'text':text,'attachmentIds':attachments,'requestId':identifier(body.get('requestId')),'source':source}
+        if 'reasoning' in body:
+            value = body['reasoning']
+            if path != '/api/messages' or source != 'codex' or not isinstance(value, dict) or set(value) != {'model','effort'}:
+                raise ClientError('Уровень размышления доступен в существующем чате Codex.')
+            if not any(h['id'] == host and 'direct_turns' in h['capabilities'] for h in self.store.hosts()):
+                raise ClientError('Этот компьютер принимает сообщения с настройками самого чата.')
+            payload['reasoning'] = {key: read_string(value[key],key,minimum=1,maximum=size)
+                                    for key,size in (('model',256),('effort',64))}
         if path == '/api/messages':
             payload['threadId'] = identifier(body.get('threadId'))
         else:
@@ -91,7 +99,7 @@ class Api:
         if path == '/agent/heartbeat':
             name = read_string(body.get('name'),'name',minimum=1,maximum=100)
             allowed = {'projects','threads','thread','message','new_thread','uploads','chatgpt_threads','chatgpt_thread','chatgpt_message',
-                       'project_dirs','register_project'}
+                       'project_dirs','register_project','direct_turns'}
             caps = body.get('capabilities',[])
             if not isinstance(caps,list) or any(v not in allowed for v in caps):
                 raise ClientError('Некорректные возможности компьютера.')

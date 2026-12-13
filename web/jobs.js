@@ -44,7 +44,7 @@ function renderQueue() {
     card.append(node('time','',date(job.createdAt)));
     const queued = windowsHost && job.kind === 'message' && job.state === 'delivered' && job.result?.queued;
     const queuedLabel = job.result?.wakeRequested === false ? 'В очереди Codex · не удалось разбудить чат' : 'Передано в очередь Codex';
-    card.append(node('p','request-state ' + job.state,queued ? queuedLabel : labels[job.state] || 'Состояние уточняется'));
+    card.append(node('p','request-state ' + job.state,queued ? queuedLabel : job.state === 'delivered' && job.result?.steered ? 'Принято в текущий ход' : labels[job.state] || 'Состояние уточняется'));
     if (job.state === 'uncertain') card.append(node('p','request-detail','Проверьте чат. Повторная отправка может создать дубликат.'));
     else if (job.state === 'failed' && errorText(job)) card.append(node('p','request-detail',errorText(job)));
     target.append(card);

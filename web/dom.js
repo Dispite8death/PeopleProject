@@ -49,3 +49,16 @@ export function action(text, handler, className = '') {
   button.addEventListener('click', handler);
   return button;
 }
+
+/** Показывает варианты уровня, полученные от модели текущего чата. */
+export function renderEfforts(options,previous) {
+  const select = $('reasoning-effort');
+  if (!select) return;
+  const levels = options?.levels || [];
+  $('effort-field').hidden = !levels.length;
+  select.replaceChildren();
+  if (!levels.length) return;
+  select.append(new Option(options.current ? 'Как в чате (' + options.current + ')' : 'Как в чате',''));
+  for (const value of levels) select.append(new Option(value,value));
+  select.value = levels.includes(previous) ? previous : '';
+}

@@ -77,7 +77,7 @@
   },
   {
     "path": "host/agent.py",
-    "sha256": "cd5220b777b5546c6af562c8a754fac33013eb1650d0d3dc0329c444c059e104"
+    "sha256": "c39b9c283024e756b3017d08fc83231cafeedfb9c4ca9fa4f74aad8557b4f280"
   },
   {
     "path": "host/app_server_check.py",
@@ -201,7 +201,7 @@
   },
   {
     "path": "host/test_windows_panel.py",
-    "sha256": "62436c21497cbaac910e0d0a6940a1a296c0969b64914bf13937a4afa75b9cf3"
+    "sha256": "d204322f121aa7d50d36b8fb58e3ec830faddd64248fd44d15baa0fce00c7c5c"
   },
   {
     "path": "host/test_windows_pipe.py",
@@ -261,7 +261,7 @@
   },
   {
     "path": "host/windows_panel.py",
-    "sha256": "cd94be369654af5e7d3b12091ae2615b29c99676cd4485262ce4fda5bd702f2e"
+    "sha256": "d4fe0945ec9fe2c5c078f3d561079b90d2358bc6bf13d610ac77ead86e74e42e"
   },
   {
     "path": "host/windows_pending.py",
@@ -281,7 +281,7 @@
   },
   {
     "path": "host/windows_proxy.py",
-    "sha256": "05dd988960ae73ac0cfab07094a570427ee934881fc73d00415b9328513b7a10"
+    "sha256": "f086be25d58cd1be25e542d04f6ad2386ca632145dc9cbc5822e4f19a1720305"
   },
   {
     "path": "host/windows_queue.py",
@@ -294,6 +294,10 @@
   {
     "path": "host/windows_security.py",
     "sha256": "c9b2243f3cc2c182eb2d335ab88cf7206e62668b7774c189ab498b4a855e7a0e"
+  },
+  {
+    "path": "host/windows_turns.py",
+    "sha256": "42f25ec50c798383de3c584fec995407570d980800dc500a16395087907f8cd6"
   },
   {
     "path": "host/windows_wake.py",
@@ -401,7 +405,7 @@
   },
   {
     "path": "server/api.py",
-    "sha256": "8df3739e6d8f7948d5cfcffe1bd4e4dc7508260f0241c175df3eb0f3fb3ecb97"
+    "sha256": "8470bc913f299262dee0f7dc872e97d2a01b9896c503fd52ad63c77af1ff4c60"
   },
   {
     "path": "server/auth.py",
@@ -409,7 +413,7 @@
   },
   {
     "path": "server/broker.py",
-    "sha256": "09598a5517ac5e1b8246b6169270be055d8e5e854d0dbe6f69cb0706294cca36"
+    "sha256": "e16df567ba8e9ff6e1835eb7114534fd5be0ae8d5bce96e6e86c6f957e590342"
   },
   {
     "path": "server/config.py",
@@ -437,7 +441,7 @@
   },
   {
     "path": "server/store.py",
-    "sha256": "6af2907d26652bc5ee76c36de0c05421797c1374e4f91cc65913b97360c3e007"
+    "sha256": "5856464c4efb316a5232f4a46f69ed8e88c229a878d4ac8fc25e848621927b81"
   },
   {
     "path": "server/test_security.py",
@@ -469,11 +473,11 @@
   },
   {
     "path": "tests/test_service.py",
-    "sha256": "76d0873b3cd01ff2180a946d8df5003e886298e8ac12b3c4e0732d84953657f1"
+    "sha256": "f0995c6e6f3b9fadfca89616fcdb45eb6857284ea7bdb900bbb003106141cfad"
   },
   {
     "path": "tests/test_windows_chat.mjs",
-    "sha256": "a5b2a40ec9f6978684fbac1e4aabcfd90c3d909962fd1db5764563f8eb7deee3"
+    "sha256": "a790cbd49093cdb747c3846147416055b369d4184c8d1f99b2c93ae5d33c65e0"
   },
   {
     "path": "tests/test_windows_navigation.mjs",
@@ -489,7 +493,7 @@
   },
   {
     "path": "web/api.js",
-    "sha256": "d6cfbf39008c9ea215de9cf7165497e980cf6031612ca12ca6002306cbfa55d0"
+    "sha256": "271da6dc1426b2e1890de57ba21e090d1edf86476de5d98c426cf1ecf6d541ec"
   },
   {
     "path": "web/auth.css",
@@ -505,15 +509,15 @@
   },
   {
     "path": "web/chat.css",
-    "sha256": "2b7bc858a0df23fc88298ae3deb240a166c52066683a713f28a26f51a5ceed0e"
+    "sha256": "eae4a3793ec0338e617e1a1e097d8b3143dee73c059112fb066b425ceeb0da06"
   },
   {
     "path": "web/chat.js",
-    "sha256": "edb40be2f5e9a37add618e25586210c1c262700da04a4632aa5474c7f2406a40"
+    "sha256": "dd95be740db68ad248907c489b18fb069c7ce5c07de9acf45373bc5adf11e4c6"
   },
   {
     "path": "web/dom.js",
-    "sha256": "153237b90bcf7d259111768923d565d54878a3f12be1d3422219d919b3b1867f"
+    "sha256": "974eeda351548f347a73a9bf6f33ee0e3adc51fc9c61cda7f5636b9db5b02f2b"
   },
   {
     "path": "web/files.js",
@@ -521,11 +525,11 @@
   },
   {
     "path": "web/index.html",
-    "sha256": "fddf76ec473c21bfde23abd8e788b327e65a281221da8cc98583107c7d85f4d3"
+    "sha256": "461f2668f30866bfcfb6fa26aa8d044ad79557498e3b891aee2b1f1b46f3b388"
   },
   {
     "path": "web/jobs.js",
-    "sha256": "266e7e9985a1cc969c7c6a31a486364d58e2b2af459af37830256dfe55d6bc49"
+    "sha256": "d9d1cbdb266cd8bf5b952a714f33816d7434e8d0a04a06b066c98a797c06815f"
   },
   {
     "path": "web/layout.css",
@@ -581,7 +585,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "fa3a264cae97b47ec7a31a88c4aecd84e5dc5d0ec9850900980c8eae658e45b2"
+    "sha256": "5668918d1145cfbd8f207b9e46f92a296505eee65cdf099282e0147cee44cc1d"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

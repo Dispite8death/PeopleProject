@@ -1,5 +1,5 @@
 """SQLite для одного владельца: аутентификация и очередь, без импорта базы Codex."""
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 import json
 import os
@@ -37,25 +37,20 @@ class Store:
             db.executescript(SCHEMA)
         self.path.chmod(0o600)
 
+    @contextmanager
     def connect(self):
-        db = sqlite3.connect(self.path, timeout=10)
-        db.row_factory = sqlite3.Row
-        db.execute('PRAGMA foreign_keys=ON')
-        db.execute('PRAGMA journal_mode=WAL')
-        return db
+        """Завершает транзакцию и закрывает соединение после каждого обращения к хранилищу."""
+        with closing(sqlite3.connect(self.path, timeout=10)) as db, db:
+            db.row_factory = sqlite3.Row
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('PRAGMA journal_mode=WAL')
+            yield db
 
     @contextmanager
     def transaction(self):
-        db = self.connect()
-        try:
+        with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             yield db
-            db.commit()
-        except BaseException:
-            db.rollback()
-            raise
-        finally:
-            db.close()
 
     def owner_exists(self):
         with self.connect() as db:

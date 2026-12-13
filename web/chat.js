@@ -1,5 +1,5 @@
 import {query} from './api.js';
-import {$,node,date,notice,toast} from './dom.js';
+import {$,node,date,notice,toast,renderEfforts} from './dom.js';
 import * as jobs from './jobs.js';
 import {renderMarkdown} from './markdown.js';
 
@@ -11,14 +11,14 @@ let nextCursor = null;
 let generation = 0;
 const reads = new Set();
 let attached = [];
-let lastOperation = null;
+const operations = new Map();
 let renderedSignature = '';
-let sending = false;
+let effortModel = '';
 let uploading = false;
+let sessionId = 0;
 const drafts = new Map();
 const latestPages = new Map();
 
-/** Последняя страница четырёх открытых разговоров хранится до выхода только в памяти вкладки. */
 function rememberPage(id,page) {
   latestPages.delete(id); latestPages.set(id,page);
   if (latestPages.size > 4) latestPages.delete(latestPages.keys().next().value);
@@ -27,15 +27,28 @@ function rememberPage(id,page) {
 /** Ключ черновика существует только в памяти текущей страницы. */
 function key(context) { return [context.hostId,context.source,context.threadId || 'new:' + context.projectId].join(':'); }
 
+/** Восстанавливает уровень черновика только для той же модели. */
+function showEfforts(options) {
+  const model = options?.model || '';
+  const saved = drafts.get(activeKey)?.reasoning;
+  const previous = model === effortModel ? $('reasoning-effort')?.value : saved?.model === model ? saved.effort : '';
+  effortModel = model;
+  renderEfforts(options,previous);
+}
+
 /** Сохраняет незавершённый ввод при переключении чатов, не записывая его в localStorage. */
 function saveDraft() {
-  if (activeKey) drafts.set(activeKey,{text:$('message-text').value,files:attached});
+  if (activeKey) {
+    const effort = $('reasoning-effort')?.value;
+    const reasoning = effortModel ? {model:effortModel,effort} : drafts.get(activeKey)?.reasoning;
+    drafts.set(activeKey,{text:$('message-text').value,files:attached,reasoning});
+  }
 }
 
 /** Пустая лента не выдаётся за загруженную историю существующего чата. */
 export function clear() {
   renderedSignature = '';
-  saveDraft(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
+  saveDraft(); showEfforts(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
   $('messages').replaceChildren();
   const empty = node('div','empty-state');
   empty.append(node('span','empty-icon','↗'),node('h2','','Выберите чат'),node('p','','История появится после ответа домашнего компьютера.'));
@@ -97,6 +110,7 @@ async function refresh(older = false, quiet = false) {
       if (!quiet) notice('chat-notice','');
       return;
     }
+    if (!older && context.host?.capabilities?.includes('direct_turns')) showEfforts(result?.effortChoices);
     const incoming = [...(result?.messages || [])];
     if (context.windowsPanel && !older) {
       for (const [id,item] of messages) if (item.origin === 'windows_queue') messages.delete(id);
@@ -181,7 +195,9 @@ function renderAttachments() {
 /** Создаёт стабильный ID операции и сохраняет тот же пакет при потерянном ответе POST. */
 async function send(event) {
   event.preventDefault();
-  if (sending || uploading) return;
+  const origin = activeKey;
+  const previous = operations.get(origin);
+  if (previous?.posting || uploading) return;
   const context = getContext();
   const text = $('message-text').value.trim();
   if (!activeKey || (!text && !attached.length)) return;
@@ -190,48 +206,60 @@ async function send(event) {
   const payload = {hostId:context.hostId,source:context.source,text,attachmentIds:attached.map(file => file.id)};
   if (context.newThread) payload.projectId = context.projectId;
   else payload.threadId = context.threadId;
+  if (context.host?.capabilities?.includes('direct_turns') && effortModel && $('reasoning-effort')?.value) {
+    payload.reasoning = {model:effortModel,effort:$('reasoning-effort').value};
+  }
   const signature = JSON.stringify(payload);
-  const operation = lastOperation?.signature === signature ? lastOperation : {signature,requestId:crypto.randomUUID(),payload};
+  const operation = previous?.signature === signature ? previous : {signature,requestId:crypto.randomUUID(),sessionId};
   if (operation.uncertain) return notice('chat-notice','Результат этой отправки не подтверждён. Проверьте чат; повтор заблокирован.',true);
-  lastOperation = operation;
-  sending = true; $('send').disabled = true;
+  operation.draft = {text:$('message-text').value,files:[...attached],reasoning:payload.reasoning};
+  operations.set(origin,operation);
+  operation.posting = true; $('send').disabled = true;
   if (context.windowsPanel) notice('chat-notice','Отправляем сообщение на сервер…');
   $('message-text').disabled = true; $('attachment-input').disabled = true;
-  const version = generation;
   try {
     const job = await jobs.start(context.newThread ? '/api/threads' : '/api/messages',{...payload,requestId:operation.requestId},context.threadTitle);
     if (job.state === 'uncertain') { operation.uncertain = true; throw new Error('Результат не подтверждён. Проверьте чат, не повторяйте сообщение.'); }
-    if (version === generation) { $('message-text').value = ''; attached = []; renderAttachments(); saveDraft(); }
-    if (context.windowsPanel && version === generation) notice('chat-notice','Сервер принял сообщение. Ожидаем квитанцию Codex.');
+    if (operations.get(origin) !== operation) return;
+    drafts.delete(origin);
+    if (origin === activeKey) { $('message-text').value = ''; attached = []; renderAttachments(); }
+    if (context.windowsPanel && origin === activeKey) notice('chat-notice','Сервер принял сообщение. Ожидаем квитанцию Codex.');
     toast('Сохранено в очереди доставки.');
-    followSend(job,context,version);
-  } catch (error) { notice('chat-notice',error.message + ' Ввод сохранён; повтор использует тот же идентификатор.',true); }
+    followSend(job,context,origin,operation);
+  } catch (error) {
+    if (activeKey === origin && operations.get(origin) === operation) notice('chat-notice',error.message,true);
+  }
   finally {
-    sending = false;
-    if (version === generation) { $('send').disabled = uploading; $('message-text').disabled = false; $('attachment-input').disabled = context.source === 'chatgpt'; if (context.windowsPanel) hostChanged(); }
+    operation.posting = false;
+    if (activeKey === origin && operations.get(origin) === operation) { $('send').disabled = uploading; $('message-text').disabled = false; $('attachment-input').disabled = context.source === 'chatgpt'; if (context.windowsPanel) hostChanged(); }
   }
 }
 
 /** Отслеживает доставку без автоповтора; только затем перечитывает реальную историю. */
-async function followSend(job,context,version) {
+async function followSend(job,context,origin,operation) {
   try {
     const result = await jobs.wait(job.id);
-    if (version !== generation) return;
-    lastOperation = null;
-    if (!context.windowsPanel) {
-      if (context.newThread) await onCreated(result);
-      else await refresh(false,true);
-    }
+    if (operation.sessionId !== sessionId) return;
+    if (operations.get(origin) === operation) operations.delete(origin);
+    if (activeKey !== origin) return;
     if (context.windowsPanel && result?.queued) notice('chat-notice','Codex принял сообщение в очередь этого чата.');
-    toast(context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
+    toast(result?.steered ? 'Дополнение принято в текущую работу.' : context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
       'Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
-    if (context.windowsPanel) {
-      if (context.newThread) await onCreated(result);
-      else await refresh(false,true);
-    }
+    if (context.newThread) await onCreated(result);
+    else await refresh(false,true);
   } catch (error) {
-    if (error.code === 'uncertain' && lastOperation?.requestId === job.id) lastOperation.uncertain = true;
-    if (version === generation) notice('chat-notice',error.message,true);
+    if (operation.sessionId !== sessionId) return;
+    if (error.code === 'uncertain') operation.uncertain = true;
+    if (operations.get(origin) !== operation) return;
+    const draft = origin === activeKey ? {text:$('message-text').value,files:attached} : drafts.get(origin);
+    if (!draft?.text && !draft?.files.length) {
+      drafts.set(origin,operation.draft);
+      if (activeKey === origin) {
+        $('message-text').value = operation.draft.text; attached = operation.draft.files; renderAttachments();
+      }
+    }
+    if (error.code === 'failed') operations.delete(origin);
+    if (activeKey === origin) notice('chat-notice',error.message,true);
   }
 }
 
@@ -239,6 +267,7 @@ async function followSend(job,context,version) {
 export function hostChanged() {
   if (!getContext) return;
   const context = getContext();
+  const sending = Boolean(operations.get(activeKey)?.posting);
   if (context.windowsPanel) {
     const caps = context.host?.capabilities || [];
     const writable = context.source === 'codex' ? caps.includes('message') : caps.includes('chatgpt_message');
@@ -246,9 +275,12 @@ export function hostChanged() {
     $('message-text').disabled = !activeKey || !writable || sending;
     $('send').disabled = !activeKey || !writable || sending || uploading;
     $('composer-hint').textContent = !writable ? 'Этот раздел доступен для чтения.' :
+      caps.includes('direct_turns') ? 'Дополнение попадёт в текущий ход, если Codex уже работает.' :
       'Если Codex уже отвечает, он возьмёт сообщение из очереди после текущего ответа.';
     return;
   }
+  $('attachment-input').disabled = !activeKey || sending || context.source === 'chatgpt';
+  $('message-text').disabled = !activeKey || sending; $('send').disabled = !activeKey || sending || uploading;
   $('composer-hint').textContent = context.source === 'chatgpt' ? 'Только текст в существующий чат.' : context.host?.online ? 'Файлы: до 20 МБ каждый.' : 'Компьютер оффлайн. Задача будет ждать на VPS.';
 }
 
@@ -257,9 +289,12 @@ export function initialize(context,created) {
   getContext = context; onCreated = created;
   $('composer').addEventListener('submit',send);
   $('message-text').addEventListener('input',saveDraft);
-  window.addEventListener('remote-upload-state',event => { uploading = event.detail.busy; $('send').disabled = uploading || sending || !activeKey; });
+  window.addEventListener('remote-upload-state',event => { uploading = event.detail.busy; hostChanged(); });
   $('refresh-thread').addEventListener('click',() => refresh());
   $('load-older').addEventListener('click',() => refresh(true));
   setInterval(() => { if (!$('app').hidden && !document.hidden && getContext().host?.online) refresh(false,true); },12000);
-  window.addEventListener('remote-session-ended',() => { clear(); drafts.clear(); latestPages.clear(); lastOperation = null; });
+  document.addEventListener?.('visibilitychange',() => {
+    if (!document.hidden && !$('app').hidden && getContext().windowsPanel && getContext().host?.online) refresh(false,true);
+  });
+  window.addEventListener('remote-session-ended',() => { sessionId++; clear(); drafts.clear(); latestPages.clear(); operations.clear(); });
 }

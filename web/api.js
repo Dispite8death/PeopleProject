@@ -8,6 +8,9 @@ const messages = {
   delivery_uncertain:'Результат неизвестен — проверьте чат перед повтором.',
   ordinary_chatgpt_create_unavailable:'Создание обычного чата ChatGPT пока недоступно.',
   ordinary_chatgpt_attachments_unavailable:'Вложения обычного ChatGPT пока недоступны.',
+  effort_requires_new_turn:'Codex уже начал ход. Отправьте дополнение с настройкой «Как в чате».',
+  thread_effort_unavailable:'Выбранный уровень больше недоступен. Обновите чат и проверьте настройку.',
+  thread_state_changed:'Состояние чата изменилось. Обновите историю перед отправкой.',
   host_offline:'Домашний компьютер сейчас не на связи.'
 };
 

@@ -21,7 +21,7 @@ from instance_lock import InstanceLock
 FIELDS = {
     "projects": {"source"}, "threads": {"projectId", "source", "cursor"},
     "thread": {"threadId", "cursor", "source"},
-    "message": {"threadId", "text", "attachmentIds", "requestId", "source"},
+    "message": {"threadId", "text", "attachmentIds", "requestId", "source", "reasoning"},
     "new_thread": {"projectId", "text", "attachmentIds", "requestId", "source"},
     "project_dirs": {"source"},
     "register_project": {"source", "directoryName", "mode", "requestId"},
@@ -82,7 +82,7 @@ class Agent:
     def cycle(self):
         """ACK retry → heartbeat → poll → durable claim → desktop → durable result → ACK."""
         self.acknowledge_pending()
-        if time.monotonic() - self.last_heartbeat >= 20:
+        if not self.last_heartbeat or time.monotonic() - self.last_heartbeat >= 20:
             self.relay.heartbeat(self.name, self.capabilities)
             self.last_heartbeat = time.monotonic()
         jobs = self.relay.poll().get("jobs")
@@ -106,6 +106,8 @@ class Agent:
         writing = kind in ("message", "new_thread", "register_project")
         try:
             self.validate(kind, payload, identity)
+            if "reasoning" in payload and ("direct_turns" not in self.capabilities or payload.get("source") != "codex"):
+                raise DesktopError("thread_effort_unavailable")
             panel_project = kind == "register_project" and hasattr(self.adapter, "panel_capabilities")
             if writing and not self.allow_writes and not panel_project:
                 raise DesktopError("mutation_disabled")

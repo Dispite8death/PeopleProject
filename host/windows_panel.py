@@ -45,6 +45,8 @@ class WindowsPanel:
             caps.append("register_project")
         if self.send_enabled:
             caps.append("message")
+            if self.proxy:
+                caps.append("direct_turns")
         return caps
 
     def dispatch(self, kind, payload, request_id):
@@ -93,7 +95,9 @@ class WindowsPanel:
                 return history(self.events, card, payload.get("cursor"))
             if self.send_enabled and source == "codex" and not payload.get("attachmentIds"):
                 if self.proxy:
-                    return self.proxy.message(card["id"], payload.get("text"))
+                    return self.proxy.message(card["id"], payload.get("text"), payload.get("reasoning"))
+                if "reasoning" in payload:
+                    raise DesktopError("thread_effort_unavailable")
                 if self.use_queue and self.events.in_scope(card):
                     return windows_pending.send(self.events, self.cli, card, payload.get("text"), request_id)
         raise DesktopError("windows_live_operation_unavailable")

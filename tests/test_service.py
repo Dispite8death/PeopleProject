@@ -99,6 +99,25 @@ class ServiceTest(unittest.TestCase):
         with self.store.connect() as db:
             self.assertEqual(db.execute('SELECT username FROM owner').fetchone()[0],'owner')
 
+    def test_effort_requires_capability_and_survives_delivery(self):
+        self.enroll()
+        body = {'hostId':'test-host','threadId':'chosen','text':'hello','requestId':'effort-test',
+                'source':'codex','reasoning':{'model':'fixture','effort':'ultra'}}
+        self.assertEqual(self.call('/api/messages',body)[0],400)
+        agent = {'Authorization':'Bearer '+self.host_token}
+        heartbeat = {'hostId':'test-host','name':'Windows','capabilities':['message','direct_turns']}
+        self.assertEqual(self.call('/agent/heartbeat',heartbeat,headers=agent)[0],200)
+        self.assertEqual(self.call('/api/messages',dict(body,source='chatgpt'))[0],400)
+        self.assertEqual(self.call('/api/messages',body)[0],202)
+        job = self.call('/agent/poll?hostId=test-host',headers=agent)[1]['jobs'][0]
+        self.assertEqual(job['payload']['reasoning'],body['reasoning'])
+        receipt = {'threadId':'chosen','accepted':True,'steered':True}
+        ack = {'hostId':'test-host','requestId':'effort-test','state':'delivered','result':receipt}
+        self.assertEqual(self.call('/agent/result',ack,headers=agent)[0],200)
+        with self.broker.lock:
+            self.broker.results.clear()
+        self.assertEqual(self.call('/api/requests/effort-test')[1]['result'],receipt)
+
     def test_queue_exact_once_and_terminal_ack_retry(self):
         self.enroll()
         body={'hostId':'test-host','threadId':'thread','text':'hello','attachmentIds':[],'requestId':'same-once'}
