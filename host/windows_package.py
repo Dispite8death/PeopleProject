@@ -31,9 +31,9 @@ def manifest_application(root, candidates):
     return next((p for p in candidates if (root.name + "/" + p.name).casefold() == declared), None)
 
 
-def require_cli_version(executable, expected):
+def require_cli_version(executable, expected, *other_versions):
     """Проверяет публичную версию до открытия IPC и записи настроек Windows."""
     result = subprocess.run([executable, "--version"], capture_output=True, text=True,
                             timeout=5, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    if result.returncode or result.stdout.strip() != expected:
+    if result.returncode or result.stdout.strip() not in (expected, *other_versions):
         raise OSError("unsupported_desktop_version")

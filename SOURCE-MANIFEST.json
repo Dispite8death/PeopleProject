@@ -257,11 +257,11 @@
   },
   {
     "path": "host/windows_package.py",
-    "sha256": "1793ebebf3fd0c7f94d2926fb0a144112183ef81f1c249c0657da0dcfae6e3c6"
+    "sha256": "09cb17df4f787de1345d9cfbaf60ea5a8209c1437f07b674e10a2ae17c597cb1"
   },
   {
     "path": "host/windows_panel.py",
-    "sha256": "d4fe0945ec9fe2c5c078f3d561079b90d2358bc6bf13d610ac77ead86e74e42e"
+    "sha256": "c06d5184936f4bcab016a6a78140e97163198389a48bde4606d643ce25cebf3d"
   },
   {
     "path": "host/windows_pending.py",

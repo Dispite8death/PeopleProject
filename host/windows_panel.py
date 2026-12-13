@@ -19,9 +19,15 @@ class WindowsPanel:
     """Linux-адаптер не импортирует этот backend; команды приходят только из очереди владельца."""
 
     def __init__(self, config):
-        files = resolve_layout({"appRoot": config["windowsAppRoot"]}, platform="win32", environ={})
+        try:
+            files = resolve_layout({"appRoot": config["windowsAppRoot"]}, platform="win32", environ={})
+        except FileNotFoundError:
+            raise OSError("windows_app_package_missing") from None
         self.cli = files["cliPath"]
-        require_cli_version(self.cli, VERSION)
+        if config.get("sharedDesktopProxy") is True:
+            require_cli_version(self.cli, VERSION)
+        else:
+            require_cli_version(self.cli, VERSION, "codex-cli 0.177.4")
         self.catalog = Catalog(config["stateDirectory"])
         self.events = EventHistory(self.catalog)
         self.workspaces = Workspaces(config, self.cli, self.catalog)
