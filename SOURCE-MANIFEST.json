@@ -193,7 +193,7 @@
   },
   {
     "path": "host/test_windows_messages.py",
-    "sha256": "3d9f5adccaebafa5c629264676c3e4c32d85142595cb54b20ccc424bea93bb60"
+    "sha256": "cf789134ce202e17a74e0011fd7884a78477cdf4101f03edddbf9f22801ebc65"
   },
   {
     "path": "host/test_windows_package.py",
@@ -216,6 +216,14 @@
     "sha256": "acef7fff3c84ce84a7492b5b7255bbdb5f7b63f67d42095c3b123103ffcadff4"
   },
   {
+    "path": "host/test_windows_selected_commentary.py",
+    "sha256": "e2854067f067e209d7ec33d35af4c9f775f51c25ef099eb6e666c43ba4bce308"
+  },
+  {
+    "path": "host/test_windows_wake.py",
+    "sha256": "16c66111b63a5efbd793743da84ac5acaee3280a4f4e7fd8873eb65a1fe8a251"
+  },
+  {
     "path": "host/windows_agent.py",
     "sha256": "da039146417cdfd90f3346fde782b93484122ae7a9e2fe793dc84c3694481760"
   },
@@ -225,7 +233,7 @@
   },
   {
     "path": "host/windows_commentary.py",
-    "sha256": "2da58b6ab451c258c1a816755c89b9514b84f5bf9f875bf8b6274dcd5d98a37d"
+    "sha256": "8a03b3b8707699d978952e28c04562d3cd1021394e329516f9a95051d4d7157b"
   },
   {
     "path": "host/windows_events.py",
@@ -257,7 +265,7 @@
   },
   {
     "path": "host/windows_pending.py",
-    "sha256": "9111f215fb777986efeaa53ff7e3e167404d3e176f6a02547f5cd5a96a4f2cf3"
+    "sha256": "182f0d2c7d5dc8292a865ed99f362b430eea422e812c90ba16f0b80051396a72"
   },
   {
     "path": "host/windows_pipe.py",
@@ -286,6 +294,10 @@
   {
     "path": "host/windows_security.py",
     "sha256": "c9b2243f3cc2c182eb2d335ab88cf7206e62668b7774c189ab498b4a855e7a0e"
+  },
+  {
+    "path": "host/windows_wake.py",
+    "sha256": "a2e23d8dfa791c1f73603b93198037a799c5787441a9e6ece1182c06811d7a54"
   },
   {
     "path": "host/windows_workspaces.py",
@@ -369,7 +381,7 @@
   },
   {
     "path": "operator/windows_hook_setup.py",
-    "sha256": "e76e8c1ccc0a3348f8e7af7c89d9a67fee7ec1ca7cfb286023ed852b37b1e7e9"
+    "sha256": "f60c533d9c579acda047057e51a225de55a382945b1692966cb7cca4f6f87d25"
   },
   {
     "path": "operator/windows_panel_setup.py",
@@ -469,7 +481,7 @@
   },
   {
     "path": "tests/windows_panel_fixture.py",
-    "sha256": "57bab24784065915e1f6a199c16aa7f6052d02fe93e070aef4bdaedba51fdd60"
+    "sha256": "f99d44e60ac151f41a943805421d111e86053933e9a53d3a8e85bd9d9e7ec71b"
   },
   {
     "path": "tests/windows_queue_probe.py",
@@ -513,7 +525,7 @@
   },
   {
     "path": "web/jobs.js",
-    "sha256": "40fb372b0440e4f692d71e1572f92f5177707ad7882b9a0b30eb385f5526e476"
+    "sha256": "266e7e9985a1cc969c7c6a31a486364d58e2b2af459af37830256dfe55d6bc49"
   },
   {
     "path": "web/layout.css",
@@ -569,7 +581,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "41c6520f5bae77b0281347642185644fe6d13ebcb6c5f6207bd38bc94103fc84"
+    "sha256": "fa3a264cae97b47ec7a31a88c4aecd84e5dc5d0ec9850900980c8eae658e45b2"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

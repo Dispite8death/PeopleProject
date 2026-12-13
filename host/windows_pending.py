@@ -1,7 +1,9 @@
 """Сверяет квитанции очереди с публичным событием появления ввода в выбранном чате."""
 
 import time
+from desktop_transport import DesktopError
 from windows_queue import queue_message
+from windows_wake import wake_thread
 
 
 def send(history, cli, card, text, request):
@@ -18,8 +20,15 @@ def send(history, cli, card, text, request):
             db.execute("DELETE FROM pending WHERE id=?", (request,))
         raise
     with history.database() as db:
-        db.execute("UPDATE pending SET accepted=1 WHERE id=?", (request,))
-    return receipt
+        waiting = db.execute("UPDATE pending SET accepted=1 WHERE id=?", (request,)).rowcount
+    if not waiting:
+        # UserPromptSubmit уже подтвердил ввод, пока CLI возвращал квитанцию.
+        return {**receipt, "queued": False}
+    try:
+        return {**receipt, **wake_thread(cli, thread)}
+    except DesktopError:
+        # Сам ввод уже принят. Даже при ошибке запуска нельзя посылать его повторно.
+        return {**receipt, "wakeRequested": False}
 
 
 def inputs(history, card):

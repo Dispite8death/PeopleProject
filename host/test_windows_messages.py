@@ -67,14 +67,30 @@ class MessageTests(unittest.TestCase):
     def test_queued_text_acknowledgement_in_both_orders(self):
         fixtures.EventTests.setUp(self)
         card = self.catalog.known(self.chat, "codex")
-        with patch("windows_pending.queue_message", return_value={"queued": True}):
-            send(self.events, "cli", card, self.event["prompt"], "req1")
+        with patch("windows_pending.queue_message", return_value={"queued": True}), \
+                patch("windows_pending.wake_thread", return_value={"wakeRequested": True}) as wake:
+            receipt = send(self.events, "cli", card, self.event["prompt"], "req1")
+        self.assertTrue(receipt["wakeRequested"])
+        wake.assert_called_once_with("cli", card["id"])
         self.assertEqual([p["id"] for p in inputs(self.events, card)], ["req1"])
         self.events.receive(self.event)
         self.assertEqual(inputs(self.events, card), [])
         def fast(*_):
             self.events.receive({**self.event, "turn_id": "next"})
             return {"queued": True}
-        with patch("windows_pending.queue_message", side_effect=fast):
-            send(self.events, "cli", card, self.event["prompt"], "req2")
+        with patch("windows_pending.queue_message", side_effect=fast), patch("windows_pending.wake_thread") as wake:
+            self.assertFalse(send(self.events, "cli", card, self.event["prompt"], "req2")["queued"])
+        wake.assert_not_called()
         self.assertEqual(inputs(self.events, card), [])
+
+    def test_wake_failure_keeps_accepted_message(self):
+        from desktop_transport import DesktopError
+        fixtures.EventTests.setUp(self)
+        card = self.catalog.known(self.chat, "codex")
+        receipt = {"queued": True, "accepted": True, "queueId": "test-id"}
+        with patch("windows_pending.queue_message", return_value=receipt) as queue, \
+                patch("windows_pending.wake_thread", side_effect=DesktopError("windows_desktop_wake_unavailable")):
+            result = send(self.events, "cli", card, self.event["prompt"], "once")
+        queue.assert_called_once()
+        self.assertEqual(result, {**receipt, "wakeRequested": False})
+        self.assertEqual([item["id"] for item in inputs(self.events, card)], ["once"])

@@ -55,6 +55,8 @@ def configure():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all-listed-codex-projects", action="store_true")
     group.add_argument("--public-assistant-thread", metavar="UUID")
+    group.add_argument("--public-assistant-on-open", action=argparse.BooleanOptionalAction,
+                       help="Синхронизировать публичные промежуточные ответы при открытии разрешённого чата.")
     args = parser.parse_args()
     if os.name != "nt":
         raise OSError("windows_only")
@@ -65,6 +67,10 @@ def configure():
     catalog = Catalog(config["stateDirectory"])
     target = catalog.root / "event-scope.private.json"
     previous = read_private_json(target) if target.exists() else {}
+    if args.public_assistant_on_open is not None:
+        atomic_private_json(target, {**previous, "assistantOnSelectedRead": args.public_assistant_on_open})
+        print(json.dumps({"assistantOnSelectedRead": args.public_assistant_on_open}))
+        return
     if args.public_assistant_thread:
         from windows_events import EventHistory
         from uuid import UUID
@@ -87,6 +93,7 @@ def configure():
               "sessionDirectory": str(codex_dir / "sessions")}
     policy["assistantThreadIds"] = previous.get("assistantThreadIds", [])
     policy["previewThreadIds"] = previous.get("previewThreadIds", [])
+    policy["assistantOnSelectedRead"] = previous.get("assistantOnSelectedRead") is True
     atomic_private_json(target, policy)
     atomic_private_json(config_path, {**config, "nativeCodexQueue": True, "allowWrites": True})
     print(json.dumps({"configuredHooks": 2, "projects": len(projects), "knownThreads": len(threads),

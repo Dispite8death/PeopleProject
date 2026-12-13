@@ -48,7 +48,9 @@ def public_line(raw):
         p = record["payload"]
         if record.get("type") != "response_item" or p.get("type") != "message" or p.get("role") != "assistant":
             return None
-        if p.get("phase") != "commentary" or p.get("recipient") not in (None, "all") or p.get("name"):
+        if p.get("phase") != "commentary" or p.get("channel") not in (None, "commentary"):
+            return None
+        if p.get("recipient") not in (None, "all") or p.get("name"):
             return None
         parts = p["content"]
         if not isinstance(parts, list) or not parts or not all(isinstance(part, dict) and
@@ -84,7 +86,10 @@ def sync(history, card):
     if not history.in_scope(card):
         return
     policy = read_private_json(history.policy)
-    if card["id"] not in policy.get("assistantThreadIds", []) or not policy.get("sessionDirectory"):
+    individually_selected = card["id"] in policy.get("assistantThreadIds", [])
+    if not individually_selected and policy.get("assistantOnSelectedRead") is not True:
+        return
+    if not policy.get("sessionDirectory"):
         return
     thread = card["id"]
     try:

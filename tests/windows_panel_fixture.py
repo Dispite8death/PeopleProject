@@ -31,7 +31,8 @@ def through_panel(cli, thread, env, root):
         config = {"stateDirectory": str(state), "baseDirectory": str(base), "windowsAppRoot": str(Path(cli).parents[1]),
                   "hostId": "test-host", "token": service.host_token, "testMode": True, "allowWrites": True,
                   "nativeCodexQueue": True, "relayOrigin": "http://127.0.0.1:" + str(service.http.server_port)}
-        with patch.dict(os.environ, env, clear=True):
+        with patch.dict(os.environ, env, clear=True), patch("windows_pending.wake_thread",
+                return_value={"wakeRequested": True}):
             agent = WindowsAgent(config, WindowsPanel(config))
             try:
                 return select_and_send(service, agent, thread)
