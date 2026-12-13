@@ -29,9 +29,3 @@ def visible_text(text):
             labels = ["📎 " + ("Снимок экрана" if CLIPBOARD.fullmatch(name) else name) for name in names]
             return "\n\n".join(part for part in ("\n".join(labels), body.lstrip("\n")) if part)
     return text
-
-
-def present(page):
-    """Применяет те же правила к живой истории и сохранённым ранее страницам."""
-    return {**page, "messages": [{**m, "text": visible_text(m["text"])} if m.get("role") == "user"
-                                  else m for m in page["messages"]]}

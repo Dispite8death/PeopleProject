@@ -86,6 +86,7 @@ def configure():
     policy = {"threadIds": [t["id"] for t in threads], "projectIds": [p["id"] for p in projects],
               "sessionDirectory": str(codex_dir / "sessions")}
     policy["assistantThreadIds"] = previous.get("assistantThreadIds", [])
+    policy["previewThreadIds"] = previous.get("previewThreadIds", [])
     atomic_private_json(target, policy)
     atomic_private_json(config_path, {**config, "nativeCodexQueue": True, "allowWrites": True})
     print(json.dumps({"configuredHooks": 2, "projects": len(projects), "knownThreads": len(threads),

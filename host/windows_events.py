@@ -10,6 +10,7 @@ from uuid import UUID
 
 from desktop_transport import DesktopError
 from windows_messages import visible_text
+from windows_previews import stored_prompt
 from private_files import assert_private, ensure_private_directory, open_private_new, read_private_json
 
 
@@ -119,7 +120,7 @@ class EventHistory:
             return False
         source = cards[0]["source"]
         if role == "user":
-            text = visible_text(text)
+            text = stored_prompt(text)
         with self.database() as db:
             if created:
                 db.execute("INSERT OR IGNORE INTO discovered VALUES(?,?,?,?)",

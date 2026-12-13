@@ -100,7 +100,7 @@ async function refresh(older = false, quiet = false) {
 /** Выводит только публичные role/text/time; произвольный HTML и скрытые метаданные игнорируются. */
 function renderMessages() {
   const list = [...messages.values()].sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
-  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt,item.origin]));
+  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt,item.origin,item.previews?.map(p => p.id)]));
   if (signature === renderedSignature) return;
   renderedSignature = signature;
   $('messages').replaceChildren();
@@ -118,6 +118,15 @@ function renderMessages() {
     const body = node('div','message-body' + (user ? '' : ' markdown-body'));
     if (user) body.textContent = item.text;
     else body.append(renderMarkdown(item.text));
+    if (user && getContext().windowsPanel) {
+      for (const preview of item.previews || []) {
+        if (typeof preview.jpeg !== 'string' || preview.jpeg.length > 180000 || !preview.jpeg.startsWith('/9j/')) continue;
+        const picture = document.createElement('img');
+        picture.alt = 'Снимок экрана'; picture.loading = 'lazy'; picture.decoding = 'async';
+        picture.width = 720; picture.style.maxWidth = '100%'; picture.style.height = 'auto'; picture.src = 'data:image/jpeg;base64,' + preview.jpeg;
+        body.append(document.createElement('br'),picture);
+      }
+    }
     article.append(heading,body);
     $('messages').append(article);
   }

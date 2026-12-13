@@ -8,7 +8,8 @@ from desktop_transport import DesktopError
 from windows_catalog import Catalog, source_name
 from windows_events import EventHistory
 from windows_live_catalog import LiveCatalog
-from windows_messages import present
+from windows_previews import decorate
+from windows_image_parts import fill
 import windows_pending
 from windows_package import require_cli_version
 from windows_workspaces import Workspaces
@@ -86,11 +87,12 @@ class WindowsPanel:
                     else self.known(thread_id, source))
             if kind == "thread":
                 if self.proxy and source == "codex":
-                    return present(self.proxy.history(card, payload.get("cursor")))
+                    return decorate(self.proxy.history(card, payload.get("cursor")), self.catalog.root)
                 page = self.events.page(card, payload.get("cursor"))
                 if source == "codex" and not payload.get("cursor"):
                     page["pendingInputs"] = windows_pending.inputs(self.events, card)
-                return present(page)
+                fill(self.events, page)
+                return decorate(page, self.catalog.root)
             if self.send_enabled and source == "codex" and not payload.get("attachmentIds"):
                 if self.proxy:
                     return self.proxy.message(card["id"], payload.get("text"))
