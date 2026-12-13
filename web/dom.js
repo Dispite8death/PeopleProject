@@ -62,3 +62,45 @@ export function renderEfforts(options,previous) {
   for (const value of levels) select.append(new Option(value,value));
   select.value = levels.includes(previous) ? previous : '';
 }
+
+/** Добавляет миниатюры только в тело сообщения пользователя в Windows-панели. */
+export function appendPreviews(body,previews) {
+  for (const preview of previews || []) {
+    if (typeof preview.jpeg !== 'string' || preview.jpeg.length > 180000 || !preview.jpeg.startsWith('/9j/')) continue;
+    const picture = document.createElement('img');
+    picture.alt = 'Снимок экрана'; picture.loading = 'lazy'; picture.decoding = 'async';
+    picture.width = 720; picture.style.maxWidth = '100%'; picture.style.height = 'auto'; picture.src = 'data:image/jpeg;base64,' + preview.jpeg;
+    body.append(document.createElement('br'),picture);
+  }
+}
+
+/** Выводит подсказку, когда пользователь ещё не выбрал чат. */
+export function emptyHistory() {
+  const empty = node('div','empty-state');
+  empty.append(node('span','empty-icon','↗'),node('h2','','Выберите чат'),node('p','','История появится после ответа домашнего компьютера.'));
+  $('messages').append(empty);
+}
+
+const levels = new Map([
+  ['none','Без размышления'], ['minimal','Минимальное'], ['low','Низкое'],
+  ['medium','Среднее'], ['high','Высокое'], ['xhigh','Очень высокое'], ['ultra','Ultra']
+]);
+
+/** Показывает последнюю сохранённую настройку выбранного чата отдельно от выбора на следующую отправку. */
+export function renderSavedMode(context,mode) {
+  const line = $('chat-mode');
+  if (!line) return;
+  line.hidden = !context?.windowsPanel || context.source !== 'codex' || !context.threadId;
+  let label = '';
+  if (!line.hidden) {
+    if (!context.host?.online) label = 'Режим неизвестен · ПК не на связи';
+    else if (mode === undefined) label = 'Проверяем режим чата…';
+    else if (!mode?.model && !mode?.effort) label = 'Режим чата неизвестен';
+    else {
+      const model = mode.model?.replace(/^gpt-/i,'GPT-').replace(/-astra$/i,' Astra').replace(/-sol$/i,' Sol');
+      const effort = levels.get(mode.effort) || mode.effort || 'Уровень неизвестен';
+      label = 'Сохранено в Codex · ' + (model || 'Модель неизвестна') + ' · ' + effort;
+    }
+  }
+  if (line.textContent !== label) line.textContent = label;
+}

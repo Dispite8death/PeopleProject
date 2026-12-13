@@ -196,6 +196,10 @@
     "sha256": "cf789134ce202e17a74e0011fd7884a78477cdf4101f03edddbf9f22801ebc65"
   },
   {
+    "path": "host/test_windows_mode.py",
+    "sha256": "72e0da60bba3864e2bced363bc556f6e4a209282814b591d1ef78b24e2fdc9ae"
+  },
+  {
     "path": "host/test_windows_package.py",
     "sha256": "05807b91cf5fd51cb1135d9ea08678e3b8e538307ed8ecf825be97e717d26a36"
   },
@@ -241,7 +245,7 @@
   },
   {
     "path": "host/windows_history_delivery.py",
-    "sha256": "f9b867e5a4e7bce01e2a799142011b0f86de358adfddb16bde4518bd84ce0576"
+    "sha256": "ea74bda9391a919a9a688333d39fea36d44a791e86f58f381da61cf5f9df3cfd"
   },
   {
     "path": "host/windows_image_parts.py",
@@ -254,6 +258,10 @@
   {
     "path": "host/windows_messages.py",
     "sha256": "5c534647f5f1b035d6bc370dca6a5cd82f4c29b6bb85e35dbf52b7c8b360799f"
+  },
+  {
+    "path": "host/windows_mode.py",
+    "sha256": "dfd3d75e12c4556af49f0c18934794be161251f20bb364572c78bbca8bbfdfdd"
   },
   {
     "path": "host/windows_package.py",
@@ -281,7 +289,7 @@
   },
   {
     "path": "host/windows_proxy.py",
-    "sha256": "f086be25d58cd1be25e542d04f6ad2386ca632145dc9cbc5822e4f19a1720305"
+    "sha256": "4491b343f8ca209934ab99193c2b165ebd86bfc0fb5779df5e8c0ea1e8bfb4b8"
   },
   {
     "path": "host/windows_queue.py",
@@ -477,7 +485,7 @@
   },
   {
     "path": "tests/test_windows_chat.mjs",
-    "sha256": "a790cbd49093cdb747c3846147416055b369d4184c8d1f99b2c93ae5d33c65e0"
+    "sha256": "e820da6ccf45c643ba17092608d3b98ecdc9d01222600181a0cf93cc948cb61e"
   },
   {
     "path": "tests/test_windows_navigation.mjs",
@@ -509,15 +517,15 @@
   },
   {
     "path": "web/chat.css",
-    "sha256": "eae4a3793ec0338e617e1a1e097d8b3143dee73c059112fb066b425ceeb0da06"
+    "sha256": "74758867da7e23c69e3c083aac16a224cd9c75c7bf8a7633f54d2a2f2a8f4ca8"
   },
   {
     "path": "web/chat.js",
-    "sha256": "dd95be740db68ad248907c489b18fb069c7ce5c07de9acf45373bc5adf11e4c6"
+    "sha256": "55ca14382f6074ce436b1612f726f64b504cf1c95492a5d25018a1531739c3d3"
   },
   {
     "path": "web/dom.js",
-    "sha256": "974eeda351548f347a73a9bf6f33ee0e3adc51fc9c61cda7f5636b9db5b02f2b"
+    "sha256": "386b03ac924d851906a2400a914a8f9e60511f605f415223ba28d4c21b3996d6"
   },
   {
     "path": "web/files.js",
@@ -525,7 +533,7 @@
   },
   {
     "path": "web/index.html",
-    "sha256": "461f2668f30866bfcfb6fa26aa8d044ad79557498e3b891aee2b1f1b46f3b388"
+    "sha256": "c872e0a2d8e05164f91141826de60de81d535648642b21b1fc38d9cc7b9e6e22"
   },
   {
     "path": "web/jobs.js",
@@ -557,7 +565,7 @@
   },
   {
     "path": "web/navigation.js",
-    "sha256": "38735551f756be1ec332bf8cc83aaebfcfa3bef0d930e9a47775d5f9c5ec31a3"
+    "sha256": "bce0c979460b852f95633441dfee71c3cda5f7e40723464742adec62ad370b3d"
   },
   {
     "path": "web/panels.css",
@@ -569,7 +577,7 @@
   },
   {
     "path": "web/responsive.css",
-    "sha256": "392fac67c682e5b92e4716a7e9b9f029435b3ad7829f93438f3131e393ca86eb"
+    "sha256": "a808c606daa093026fb9d1b5483cd0b0c19c6656526e9c27bedce9372f178dca"
   },
   {
     "path": "web/styles.css",
@@ -585,7 +593,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "5668918d1145cfbd8f207b9e46f92a296505eee65cdf099282e0147cee44cc1d"
+    "sha256": "09e607a2414d38b7b7cfbdb8d023c2bf53a298b989dbd7db7ed1f8a9b764af67"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

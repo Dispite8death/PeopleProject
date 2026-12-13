@@ -146,7 +146,7 @@ async function refreshWindowsLists() {
       const selected = merged.find(row => row.id === state.threadId);
       if (selected) {
         state.threadTitle = selected.title || 'Без названия';
-        $('thread-title').textContent = state.threadTitle;
+        $('thread-title').title = $('thread-title').textContent = state.threadTitle;
       } else if (state.threadId && !result.nextCursor) {
         state.threadId = ''; chat.clear();
       }

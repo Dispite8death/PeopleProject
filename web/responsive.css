@@ -186,21 +186,40 @@
   }
 }
 
+.app[data-windows-panel] .conversation-head > div {
+  flex:1 1 0;
+  min-width:0
+}
+.app[data-windows-panel] .conversation-head h1,
+.app[data-windows-panel] .conversation-head .eyebrow {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
 @media (max-width:700px), (max-width:1100px) and (max-height:540px) {
-  .app[data-windows-panel] .conversation-head > div {
-    flex:1 1 0;
-    min-width:0
-  }
-  .app[data-windows-panel] .conversation-head h1,
-  .app[data-windows-panel] .conversation-head .eyebrow {
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap
-  }
   .app[data-windows-panel] .thread-list {
     grid-template-columns:minmax(0,1fr)
   }
   .app[data-windows-panel] .thread-button strong {
     overflow-wrap:anywhere
+  }
+}
+
+@media (max-height:540px) {
+  .app[data-windows-panel] .conversation-head {
+    padding:5px 12px;
+    align-items:center
+  }
+  .app[data-windows-panel] .composer {
+    padding:6px 9px;
+    margin:0 9px max(5px,env(safe-area-inset-bottom))
+  }
+  .app[data-windows-panel] .composer textarea {
+    height:38px;
+    min-height:38px
+  }
+  .app[data-windows-panel] .history {
+    padding:10px 14px
   }
 }

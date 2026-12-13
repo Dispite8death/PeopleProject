@@ -6,6 +6,7 @@ import subprocess
 from app_server_check import check_proxy, read_reply, send
 from desktop_adapter import DesktopAdapter
 from desktop_transport import DesktopError
+from windows_mode import public_mode
 from windows_turns import deliver, effort_choices
 
 
@@ -66,7 +67,9 @@ class SharedDesktop:
                     options = await effort_choices(call, thread)
                 except (OSError, KeyError, ValueError):
                     pass
-            return {"effortChoices": options, "thread": card, "messages": messages, "nextCursor": page.get("nextCursor"),
+            mode = public_mode(thread.get("model"), thread.get("reasoningEffort")) if not cursor else {}
+            return {"savedMode": mode, "effortChoices": options, "thread": card,
+                    "messages": messages, "nextCursor": page.get("nextCursor"),
                     "hasMore": bool(page.get("nextCursor")), "pendingInputs": [], "approvalsSupported": False}
         return self.request(read)
 

@@ -6,6 +6,7 @@ import re
 import windows_pending
 
 from windows_image_parts import fill
+from windows_mode import saved_mode
 from windows_previews import decorate
 
 
@@ -17,6 +18,7 @@ def history(events, card, cursor):
     page = events.page(card, actual)
     if card["source"] == "codex" and not actual:
         page["pendingInputs"] = windows_pending.inputs(events, card)
+        page["savedMode"] = saved_mode(events, card)
     if first_text:
         from windows_previews import references
         has_images = any(m["role"] == "user" and references(m["text"]) for m in page["messages"])

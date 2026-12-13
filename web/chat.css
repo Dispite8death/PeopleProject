@@ -137,6 +137,14 @@
 .composer textarea:focus-visible {
   outline:none
 }
+#chat-mode {
+  padding:2px 3px 6px;
+  color:#265c49;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+  overflow-wrap:anywhere
+}
 #effort-field:not([hidden]) {
   display:flex;
   align-items:center;

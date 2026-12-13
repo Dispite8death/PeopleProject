@@ -1,5 +1,5 @@
 import {query} from './api.js';
-import {$,node,date,notice,toast,renderEfforts} from './dom.js';
+import {$,node,date,notice,toast,renderEfforts,renderSavedMode,appendPreviews,emptyHistory} from './dom.js';
 import * as jobs from './jobs.js';
 import {renderMarkdown} from './markdown.js';
 
@@ -14,15 +14,11 @@ let attached = [];
 const operations = new Map();
 let renderedSignature = '';
 let effortModel = '';
+let savedMode;
 let uploading = false;
 let sessionId = 0;
 const drafts = new Map();
 const latestPages = new Map();
-
-function rememberPage(id,page) {
-  latestPages.delete(id); latestPages.set(id,page);
-  if (latestPages.size > 4) latestPages.delete(latestPages.keys().next().value);
-}
 
 /** Ключ черновика существует только в памяти текущей страницы. */
 function key(context) { return [context.hostId,context.source,context.threadId || 'new:' + context.projectId].join(':'); }
@@ -48,12 +44,12 @@ function saveDraft() {
 /** Пустая лента не выдаётся за загруженную историю существующего чата. */
 export function clear() {
   renderedSignature = '';
+  savedMode = undefined;
+  renderSavedMode();
   saveDraft(); showEfforts(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
   $('messages').replaceChildren();
-  const empty = node('div','empty-state');
-  empty.append(node('span','empty-icon','↗'),node('h2','','Выберите чат'),node('p','','История появится после ответа домашнего компьютера.'));
-  $('messages').append(empty);
-  $('thread-title').textContent = 'Выберите чат';
+  emptyHistory();
+  $('thread-title').title = $('thread-title').textContent = 'Выберите чат';
   $('load-older').hidden = true;
   $('message-text').value = '';
   $('message-text').disabled = true; $('send').disabled = true;
@@ -69,7 +65,7 @@ export async function open() {
   const draft = drafts.get(activeKey);
   $('message-text').value = draft?.text || '';
   attached = draft?.files || [];
-  $('thread-title').textContent = context.threadTitle;
+  $('thread-title').title = $('thread-title').textContent = context.threadTitle;
   $('project-caption').textContent = context.source === 'chatgpt' ? 'ChatGPT' : 'Codex · ' + (context.projects.find(p => (p.id || p.cwd) === context.projectId)?.name || 'Проект');
   $('message-text').disabled = false; $('send').disabled = false;
   $('attachment-input').disabled = context.source === 'chatgpt';
@@ -106,7 +102,12 @@ async function refresh(older = false, quiet = false) {
     const cursor = older ? nextCursor : context.fastHistory ? (cached ? cached.revision || null : 'w-text') : null;
     const result = await jobs.remote(query('/api/thread',{hostId:context.hostId,threadId:context.threadId,source:context.source,cursor}),'История · ' + context.threadTitle);
     if (version !== generation) return;
-    if (result?.unchanged && cached && result.revision === cached.revision) {
+    const unchanged = result?.unchanged && cached && result.revision === cached.revision;
+    if (!older && context.windowsPanel) {
+      savedMode = (unchanged ? cached : result)?.savedMode || null;
+      renderSavedMode(getContext(),savedMode);
+    }
+    if (unchanged) {
       if (!quiet) notice('chat-notice','');
       return;
     }
@@ -119,7 +120,9 @@ async function refresh(older = false, quiet = false) {
       }
     }
     if (context.fastHistory && !older) {
-      rememberPage(pageKey,{messages:incoming,revision:result?.revision,nextCursor:result?.nextCursor});
+      latestPages.delete(pageKey);
+      latestPages.set(pageKey,{messages:incoming,savedMode,revision:result?.revision,nextCursor:result?.nextCursor});
+      if (latestPages.size > 4) latestPages.delete(latestPages.keys().next().value);
       if (result?.previewsFollow) setTimeout(() => { if (generation === version) refresh(false,true); },0);
     }
     const ordered = older ? [...incoming,...messages.values()] : [...messages.values(),...incoming];
@@ -131,8 +134,11 @@ async function refresh(older = false, quiet = false) {
     notice('chat-notice',warning || ((result?.pendingInputs?.length || 0) ? 'В чате есть сообщение, ожидающее обработки.' : ''));
     if (older) $('history').scrollTop += $('history').scrollHeight - previousHeight;
     else if (nearBottom || messages.size === incoming.length) $('history').scrollTop = $('history').scrollHeight;
-  } catch (error) { if (version === generation && !quiet) notice('chat-notice',error.message,true); }
-  finally { reads.delete(readKey); if (version === generation) $('load-older').disabled = false; }
+  } catch (error) {
+    if (version !== generation) return;
+    if (!older) { savedMode = null; renderSavedMode(getContext(),savedMode); }
+    if (!quiet) notice('chat-notice',error.message,true);
+  } finally { reads.delete(readKey); if (version === generation) $('load-older').disabled = false; }
 }
 
 /** Выводит только публичные role/text/time; произвольный HTML и скрытые метаданные игнорируются. */
@@ -156,15 +162,7 @@ function renderMessages() {
     const body = node('div','message-body' + (user ? '' : ' markdown-body'));
     if (user) body.textContent = item.text;
     else body.append(renderMarkdown(item.text));
-    if (user && getContext().windowsPanel) {
-      for (const preview of item.previews || []) {
-        if (typeof preview.jpeg !== 'string' || preview.jpeg.length > 180000 || !preview.jpeg.startsWith('/9j/')) continue;
-        const picture = document.createElement('img');
-        picture.alt = 'Снимок экрана'; picture.loading = 'lazy'; picture.decoding = 'async';
-        picture.width = 720; picture.style.maxWidth = '100%'; picture.style.height = 'auto'; picture.src = 'data:image/jpeg;base64,' + preview.jpeg;
-        body.append(document.createElement('br'),picture);
-      }
-    }
+    if (user && getContext().windowsPanel) appendPreviews(body,item.previews);
     article.append(heading,body);
     $('messages').append(article);
   }
@@ -269,6 +267,8 @@ export function hostChanged() {
   const context = getContext();
   const sending = Boolean(operations.get(activeKey)?.posting);
   if (context.windowsPanel) {
+    if (!context.host?.online) savedMode = null;
+    renderSavedMode(activeKey ? context : null,savedMode);
     const caps = context.host?.capabilities || [];
     const writable = context.source === 'codex' ? caps.includes('message') : caps.includes('chatgpt_message');
     $('attachment-input').disabled = true;
