@@ -10,7 +10,7 @@ try {
     $image.CacheOption = [Windows.Media.Imaging.BitmapCacheOption]::OnLoad
     $width = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,16))
     $height = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,20))
-    $scale = [Math]::Min(1, [Math]::Min(960.0 / $width, 720.0 / $height))
+    $scale = [Math]::Min(1.0, [Math]::Min(960.0 / $width, 720.0 / $height))
     $image.DecodePixelWidth = [Math]::Max(1, [Math]::Floor($width * $scale))
     $image.StreamSource = $source
     $image.EndInit()

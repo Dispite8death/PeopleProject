@@ -33,6 +33,12 @@ def thumbnail(png):
     jpeg = result.stdout.decode("ascii").strip()
     if not jpeg.startswith("/9j/") or len(jpeg) > 170000:
         raise ValueError("invalid_preview_jpeg")
+    data = base64.b64decode(jpeg, validate=True)
+    start = data.index(b"\xff\xc0")
+    h, w = struct.unpack(">HH", data[start+5:start+9])
+    scale = min(1.0, 960 / width, 720 / height)
+    if abs(w - max(1, int(width * scale))) > 1 or abs(h - max(1, int(height * scale))) > 1:
+        raise ValueError("incorrect_thumbnail_dimensions")
     return jpeg
 
 
@@ -56,6 +62,15 @@ def attached_images(raw, wanted):
         return
 
 
+def needs_preview(path):
+    """Исправляет старую однопиксельную копию при следующем чтении её страницы."""
+    if not path.exists():
+        return True
+    if path.stat().st_size >= 1600:
+        return False
+    return read_private_json(path).get("version") != 2
+
+
 def fill(history, page):
     """Готовит недостающие миниатюры открытой страницы только при отдельном разрешении на этот UUID."""
     card = page["thread"]
@@ -65,7 +80,7 @@ def fill(history, page):
     if card["id"] not in policy.get("previewThreadIds", []) or not history.in_scope(card):
         return
     wanted = {ref for m in page["messages"] if m["role"] == "user" for ref in references(m["text"])
-              if not cache_file(history.catalog.root, card["id"], ref).exists()}
+              if needs_preview(cache_file(history.catalog.root, card["id"], ref))}
     if not wanted:
         return
     try:
@@ -82,7 +97,7 @@ def fill(history, page):
                 if not line.endswith(b"\n"):
                     continue
                 for ref, png in attached_images(line, wanted):
-                    atomic_private_json(cache_file(history.catalog.root, card["id"], ref), {"jpeg": thumbnail(png)})
+                    atomic_private_json(cache_file(history.catalog.root, card["id"], ref), {"version": 2, "jpeg": thumbnail(png)})
                     wanted.discard(ref)
     except (OSError, ValueError, subprocess.SubprocessError):
         return

@@ -100,7 +100,7 @@ async function refresh(older = false, quiet = false) {
 /** Выводит только публичные role/text/time; произвольный HTML и скрытые метаданные игнорируются. */
 function renderMessages() {
   const list = [...messages.values()].sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
-  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt,item.origin,item.previews?.map(p => p.id)]));
+  const signature = JSON.stringify(list.map(item => [item.id,item.role,item.text,item.createdAt,item.origin,item.previews?.map(p => [p.id,p.jpeg?.length])]));
   if (signature === renderedSignature) return;
   renderedSignature = signature;
   $('messages').replaceChildren();

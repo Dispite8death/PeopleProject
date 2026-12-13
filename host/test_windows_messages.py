@@ -1,9 +1,12 @@
 """Проверяет представление старых и новых сообщений Windows и границы импорта выбранного чата."""
 
 import io
-from windows_image_parts import attached_images
+from windows_image_parts import attached_images, thumbnail
 from windows_previews import stored_prompt, references
 import json
+import os
+import struct
+import zlib
 import unittest
 from unittest.mock import patch
 
@@ -49,6 +52,17 @@ class MessageTests(unittest.TestCase):
         f = io.BytesIO(raw)
         self.assertEqual([r[1] for r in records(f, 0, len(raw))], ["проверяю"])
         self.assertEqual(f.tell(), len(public))
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows Imaging Component")
+    def test_real_windows_encoder_preserves_preview_dimensions(self):
+        import base64
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 2000, 800, 8, 0, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(bytes(2001 * 800))) + chunk(b"IEND", b""))
+        jpeg = base64.b64decode(thumbnail(png))
+        pos = jpeg.index(b"\xff\xc0")
+        self.assertEqual(struct.unpack(">HH", jpeg[pos+5:pos+9]), (384, 960))
 
     def test_queued_text_acknowledgement_in_both_orders(self):
         fixtures.EventTests.setUp(self)

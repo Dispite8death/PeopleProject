@@ -51,7 +51,7 @@ def register(history, card, ref):
                 else:
                     db.execute("INSERT OR IGNORE INTO events(source,thread,turn,role,text,created) VALUES(?,?,?,?,?,?)",
                                ("codex", card["id"], "attachment/" + ref, "user", label, when))
-        atomic_private_json(path, {"jpeg": jpeg})
+        atomic_private_json(path, {"version": 2, "jpeg": jpeg})
     return len(jpeg)
 
 
