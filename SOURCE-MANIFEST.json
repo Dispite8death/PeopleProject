@@ -465,7 +465,7 @@
   },
   {
     "path": "tests/test_windows_navigation.mjs",
-    "sha256": "09f251501c2dce6a9444fdb2fecc52dc019145a2b93aba3f6daec7fbc09add61"
+    "sha256": "0619e728d0201d626c8efe67a192da6f4659c4556374c0f2b5bb5339820d0825"
   },
   {
     "path": "tests/windows_panel_fixture.py",
@@ -541,7 +541,7 @@
   },
   {
     "path": "web/navigation.js",
-    "sha256": "71a4260c3e6ad69b23d287de945a669079d88689f91f1e4628f9359d9da4eff5"
+    "sha256": "38735551f756be1ec332bf8cc83aaebfcfa3bef0d930e9a47775d5f9c5ec31a3"
   },
   {
     "path": "web/panels.css",
@@ -553,7 +553,7 @@
   },
   {
     "path": "web/responsive.css",
-    "sha256": "98fef0cc7408ea10e9967da05f2009994188313d9a2f5e857eae44e030596ba6"
+    "sha256": "392fac67c682e5b92e4716a7e9b9f029435b3ad7829f93438f3131e393ca86eb"
   },
   {
     "path": "web/styles.css",

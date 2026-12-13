@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
 class Element {
-  constructor(text='',value='') { this.textContent=text; this.value=value; this.children=[]; this.handlers={}; }
+  constructor(text='',value='') { this.textContent=text; this.value=value; this.children=[]; this.handlers={}; this.dataset={}; }
   replaceChildren(...items) { this.children=items; this.value=items[0]?.value || ''; }
   append(...items) { this.children.push(...items); if (!this.value) this.value=this.children[0]?.value || ''; }
   addEventListener(type,fn) { this.handlers[type]=fn; }
@@ -38,6 +38,7 @@ await module.link(async name=>{
 await module.evaluate();
 const nav=module.namespace;
 await nav.initialize();
+assert.equal(element('app').dataset.windowsPanel,'true');
 element('project-select').value='p';
 element('project-select').handlers.change();
 await new Promise(resolve=>setImmediate(resolve));
@@ -55,6 +56,7 @@ assert.equal(element('project-select').children.length,3);
 assert.equal(clears,before);
 windows=false;
 await nav.initialize();
+assert.equal(element('app').dataset.windowsPanel,undefined);
 const calls=listing;
 interval();
 await new Promise(resolve=>setImmediate(resolve));

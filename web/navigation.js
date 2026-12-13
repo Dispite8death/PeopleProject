@@ -26,6 +26,7 @@ export function context() { return {...state,host:state.hosts.find(item => item.
 async function loadProjects(preferredId = '') {
   const version = ++generation;
   state.windowsPanel = false; state.fastHistory = false; threadIndex = null;
+  delete $('app').dataset.windowsPanel;
   state.projects = []; state.projectId = ''; state.threads = []; state.threadId = ''; state.newThread = false;
   chat.clear(); renderThreads();
   $('project-select').replaceChildren(node('option','','Загрузка проектов…'));
@@ -36,6 +37,7 @@ async function loadProjects(preferredId = '') {
     const value = await jobs.remote(query('/api/projects',{hostId:state.hostId,source:state.source}),'Загрузить проекты');
     if (version !== generation) return;
     state.windowsPanel = value?.windowsPanel === true;
+    if (state.windowsPanel) $('app').dataset.windowsPanel = 'true';
     state.fastHistory = state.windowsPanel && value.fastHistory === true;
     threadIndex = state.windowsPanel ? value.threadIndex : null;
     try {
