@@ -146,16 +146,32 @@
   overflow-wrap:anywhere
 }
 #effort-field:not([hidden]) {
-  display:flex;
-  align-items:center;
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
   gap:8px;
-  margin:6px 0;
-  font-size:13px
+  margin:0 2px 5px;
+  font-size:11px;
+  color:#455e50
 }
-#reasoning-effort {
-  width:auto;
-  max-width:55%;
-  min-width:0
+#effort-field select {
+  display:block;
+  width:100%;
+  min-width:0;
+  font:inherit;
+  font-size:13px;
+  padding:6px;
+  margin-top:2px;
+  border:1px solid #d5dfd1;
+  border-radius:8px;
+  background:#fff;
+  color:#184b39;
+  text-overflow:ellipsis
+}
+#effort-field label { min-width:0 }
+@media (max-height:540px) {
+  #effort-field:not([hidden]) { margin-bottom:1px }
+  #effort-field label { font-size:0 }
+  #effort-field select { font-size:12px; padding:4px }
 }
 .composer-actions {
   display:flex;

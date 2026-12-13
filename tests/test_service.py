@@ -99,6 +99,19 @@ class ServiceTest(unittest.TestCase):
         with self.store.connect() as db:
             self.assertEqual(db.execute('SELECT username FROM owner').fetchone()[0],'owner')
 
+    def test_model_choice_does_not_require_direct_turns(self):
+        self.enroll()
+        agent = {'Authorization':'Bearer '+self.host_token}
+        heartbeat = {'hostId':'test-host','name':'Windows','capabilities':['message','model_choice']}
+        self.assertEqual(self.call('/agent/heartbeat',heartbeat,headers=agent)[0],200)
+        body = {'hostId':'test-host','threadId':'chosen','text':'example','requestId':'choose-model',
+                'source':'codex','reasoning':{'model':'fixture','effort':'high'}}
+        for invalid in ({'source':'chatgpt'}, {'reasoning':{'model':'fixture'}}, {'attachmentIds':['f']}):
+            self.assertEqual(self.call('/api/messages',{**body,**invalid})[0],400)
+        self.assertEqual(self.call('/api/messages',body)[0],202)
+        job = self.call('/agent/poll?hostId=test-host',headers=agent)[1]['jobs'][0]
+        self.assertEqual(job['payload']['reasoning'],body['reasoning'])
+
     def test_effort_requires_capability_and_survives_delivery(self):
         self.enroll()
         body = {'hostId':'test-host','threadId':'chosen','text':'hello','requestId':'effort-test',

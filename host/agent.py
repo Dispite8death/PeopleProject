@@ -106,7 +106,8 @@ class Agent:
         writing = kind in ("message", "new_thread", "register_project")
         try:
             self.validate(kind, payload, identity)
-            if "reasoning" in payload and ("direct_turns" not in self.capabilities or payload.get("source") != "codex"):
+            if "reasoning" in payload and (payload.get("source") != "codex" or kind != "message"
+                    or not {"direct_turns", "model_choice"}.intersection(self.capabilities)):
                 raise DesktopError("thread_effort_unavailable")
             panel_project = kind == "register_project" and hasattr(self.adapter, "panel_capabilities")
             if writing and not self.allow_writes and not panel_project:

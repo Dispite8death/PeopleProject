@@ -77,7 +77,7 @@
   },
   {
     "path": "host/agent.py",
-    "sha256": "c39b9c283024e756b3017d08fc83231cafeedfb9c4ca9fa4f74aad8557b4f280"
+    "sha256": "997122b30c7d0a9331ed10aee0dd34b46ab3577e3e84201cb0ffffa606b74c4a"
   },
   {
     "path": "host/app_server_check.py",
@@ -200,6 +200,10 @@
     "sha256": "72e0da60bba3864e2bced363bc556f6e4a209282814b591d1ef78b24e2fdc9ae"
   },
   {
+    "path": "host/test_windows_models.py",
+    "sha256": "6bd7bea548fae4c73019710e211475db918819d2ab097864be038b88f3e0a64d"
+  },
+  {
     "path": "host/test_windows_package.py",
     "sha256": "05807b91cf5fd51cb1135d9ea08678e3b8e538307ed8ecf825be97e717d26a36"
   },
@@ -245,7 +249,7 @@
   },
   {
     "path": "host/windows_history_delivery.py",
-    "sha256": "ea74bda9391a919a9a688333d39fea36d44a791e86f58f381da61cf5f9df3cfd"
+    "sha256": "2e0ff162e43a79c6ac489b1b13356309f32c3d2ff8dd5f9ca8e23c26cb78e0f1"
   },
   {
     "path": "host/windows_image_parts.py",
@@ -264,12 +268,16 @@
     "sha256": "dfd3d75e12c4556af49f0c18934794be161251f20bb364572c78bbca8bbfdfdd"
   },
   {
+    "path": "host/windows_models.py",
+    "sha256": "050c69f744d0b450abfee142475db5473488182b90372546721cd4336ca38108"
+  },
+  {
     "path": "host/windows_package.py",
     "sha256": "09cb17df4f787de1345d9cfbaf60ea5a8209c1437f07b674e10a2ae17c597cb1"
   },
   {
     "path": "host/windows_panel.py",
-    "sha256": "c06d5184936f4bcab016a6a78140e97163198389a48bde4606d643ce25cebf3d"
+    "sha256": "fd0ed83874c02f50c4cf2a51ea8b407459ea75e49f69ede4ae27574caec9ff8f"
   },
   {
     "path": "host/windows_pending.py",
@@ -396,6 +404,10 @@
     "sha256": "f60c533d9c579acda047057e51a225de55a382945b1692966cb7cca4f6f87d25"
   },
   {
+    "path": "operator/windows_model_setup.py",
+    "sha256": "e26cf8f61e964085dc101d75e04d87497d39c6f0fd972dd059b4e98cc2f59d12"
+  },
+  {
     "path": "operator/windows_panel_setup.py",
     "sha256": "465960ff0511b1afbc5e154d13aeb0ab35536c973daa2ee63be251fed51ad0da"
   },
@@ -413,7 +425,7 @@
   },
   {
     "path": "server/api.py",
-    "sha256": "8470bc913f299262dee0f7dc872e97d2a01b9896c503fd52ad63c77af1ff4c60"
+    "sha256": "a4740b6984365908144ddd24d99d8afc5715998d8c249518bf5f6475f5dafa54"
   },
   {
     "path": "server/auth.py",
@@ -421,7 +433,7 @@
   },
   {
     "path": "server/broker.py",
-    "sha256": "e16df567ba8e9ff6e1835eb7114534fd5be0ae8d5bce96e6e86c6f957e590342"
+    "sha256": "cbce29e3fcc580b3a9bc8cbf9647876fc2b56925ed8bca628bf13992b535434a"
   },
   {
     "path": "server/config.py",
@@ -481,11 +493,11 @@
   },
   {
     "path": "tests/test_service.py",
-    "sha256": "f0995c6e6f3b9fadfca89616fcdb45eb6857284ea7bdb900bbb003106141cfad"
+    "sha256": "10c52936de6bb1d1b20b44f37f5ef342dae9d51fa8fcbf053a746d4db372e4a8"
   },
   {
     "path": "tests/test_windows_chat.mjs",
-    "sha256": "e820da6ccf45c643ba17092608d3b98ecdc9d01222600181a0cf93cc948cb61e"
+    "sha256": "f3ff35aec0e046ed39fcaab9be51570e2b3362a3b67fa9743872f2d0f12b131e"
   },
   {
     "path": "tests/test_windows_navigation.mjs",
@@ -501,7 +513,7 @@
   },
   {
     "path": "web/api.js",
-    "sha256": "271da6dc1426b2e1890de57ba21e090d1edf86476de5d98c426cf1ecf6d541ec"
+    "sha256": "0dfc695ede1de0a4a97758e71268489bf54e58bb2b0b93d444ad6452f58b0ade"
   },
   {
     "path": "web/auth.css",
@@ -517,15 +529,15 @@
   },
   {
     "path": "web/chat.css",
-    "sha256": "74758867da7e23c69e3c083aac16a224cd9c75c7bf8a7633f54d2a2f2a8f4ca8"
+    "sha256": "65411f7f9be9ce55aabe6421573481d17e83ccd861eaf121787004a34f0ac58f"
   },
   {
     "path": "web/chat.js",
-    "sha256": "55ca14382f6074ce436b1612f726f64b504cf1c95492a5d25018a1531739c3d3"
+    "sha256": "2ceb65c481fbc00c29a4d84aa4c2c4dec6f7f9669c8535a41a85173e9a00b625"
   },
   {
     "path": "web/dom.js",
-    "sha256": "386b03ac924d851906a2400a914a8f9e60511f605f415223ba28d4c21b3996d6"
+    "sha256": "29ac33f0a1c5270a03d559ac1f5d8ca5fe6acc8cdae57107bd4e3e4bc0621d6e"
   },
   {
     "path": "web/files.js",
@@ -533,11 +545,11 @@
   },
   {
     "path": "web/index.html",
-    "sha256": "c872e0a2d8e05164f91141826de60de81d535648642b21b1fc38d9cc7b9e6e22"
+    "sha256": "95164d573abe6377a0b216758e41ca4cc4e41f2875dcad3233154e002399b83d"
   },
   {
     "path": "web/jobs.js",
-    "sha256": "d9d1cbdb266cd8bf5b952a714f33816d7434e8d0a04a06b066c98a797c06815f"
+    "sha256": "3ffed3c617cf73dee1f3489ba4825fc14ef3936ecbe3ddfe5c5445167bc4c1d5"
   },
   {
     "path": "web/layout.css",
@@ -577,7 +589,7 @@
   },
   {
     "path": "web/responsive.css",
-    "sha256": "a808c606daa093026fb9d1b5483cd0b0c19c6656526e9c27bedce9372f178dca"
+    "sha256": "3a20078e4c1dd073ad6ec6ac8af5da1d7ee203df3a53a192f0f729859f9986c6"
   },
   {
     "path": "web/styles.css",
@@ -593,7 +605,7 @@
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
-    "sha256": "09e607a2414d38b7b7cfbdb8d023c2bf53a298b989dbd7db7ed1f8a9b764af67"
+    "sha256": "d40f12deafff20242aadd154048f174154b0ac0b2ae4010bfe37aeff5576bb3a"
   },
   {
     "path": "СНАЧАЛА ПРОЧИТАТЬ.txt",

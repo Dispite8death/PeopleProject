@@ -1,5 +1,5 @@
 import {query} from './api.js';
-import {$,node,date,notice,toast,renderEfforts,renderSavedMode,appendPreviews,emptyHistory} from './dom.js';
+import {$,node,date,notice,toast,ModePicker,renderSavedMode,appendPreviews,emptyHistory} from './dom.js';
 import * as jobs from './jobs.js';
 import {renderMarkdown} from './markdown.js';
 
@@ -13,7 +13,7 @@ const reads = new Set();
 let attached = [];
 const operations = new Map();
 let renderedSignature = '';
-let effortModel = '';
+const picker = new ModePicker();
 let savedMode;
 let uploading = false;
 let sessionId = 0;
@@ -23,21 +23,10 @@ const latestPages = new Map();
 /** Ключ черновика существует только в памяти текущей страницы. */
 function key(context) { return [context.hostId,context.source,context.threadId || 'new:' + context.projectId].join(':'); }
 
-/** Восстанавливает уровень черновика только для той же модели. */
-function showEfforts(options) {
-  const model = options?.model || '';
-  const saved = drafts.get(activeKey)?.reasoning;
-  const previous = model === effortModel ? $('reasoning-effort')?.value : saved?.model === model ? saved.effort : '';
-  effortModel = model;
-  renderEfforts(options,previous);
-}
-
 /** Сохраняет незавершённый ввод при переключении чатов, не записывая его в localStorage. */
 function saveDraft() {
   if (activeKey) {
-    const effort = $('reasoning-effort')?.value;
-    const reasoning = effortModel ? {model:effortModel,effort} : drafts.get(activeKey)?.reasoning;
-    drafts.set(activeKey,{text:$('message-text').value,files:attached,reasoning});
+    drafts.set(activeKey,{text:$('message-text').value,files:attached});
   }
 }
 
@@ -46,7 +35,7 @@ export function clear() {
   renderedSignature = '';
   savedMode = undefined;
   renderSavedMode();
-  saveDraft(); showEfforts(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
+  saveDraft(); picker.reset(); generation++; activeKey = ''; messages.clear(); nextCursor = null; attached = [];
   $('messages').replaceChildren();
   emptyHistory();
   $('thread-title').title = $('thread-title').textContent = 'Выберите чат';
@@ -104,14 +93,13 @@ async function refresh(older = false, quiet = false) {
     if (version !== generation) return;
     const unchanged = result?.unchanged && cached && result.revision === cached.revision;
     if (!older && context.windowsPanel) {
-      savedMode = (unchanged ? cached : result)?.savedMode || null;
+      const page = unchanged ? cached : result;
+      savedMode = page?.savedMode || null;
+      if (context.source === 'codex') picker.show(pageKey,page);
       renderSavedMode(getContext(),savedMode);
     }
-    if (unchanged) {
-      if (!quiet) notice('chat-notice','');
-      return;
-    }
-    if (!older && context.host?.capabilities?.includes('direct_turns')) showEfforts(result?.effortChoices);
+    if (unchanged && !quiet) notice('chat-notice','');
+    if (unchanged) return;
     const incoming = [...(result?.messages || [])];
     if (context.windowsPanel && !older) {
       for (const [id,item] of messages) if (item.origin === 'windows_queue') messages.delete(id);
@@ -121,7 +109,8 @@ async function refresh(older = false, quiet = false) {
     }
     if (context.fastHistory && !older) {
       latestPages.delete(pageKey);
-      latestPages.set(pageKey,{messages:incoming,savedMode,revision:result?.revision,nextCursor:result?.nextCursor});
+      latestPages.set(pageKey,{messages:incoming,savedMode,modelChoices:result?.modelChoices,
+        effortChoices:result?.effortChoices,revision:result?.revision,nextCursor:result?.nextCursor});
       if (latestPages.size > 4) latestPages.delete(latestPages.keys().next().value);
       if (result?.previewsFollow) setTimeout(() => { if (generation === version) refresh(false,true); },0);
     }
@@ -136,7 +125,7 @@ async function refresh(older = false, quiet = false) {
     else if (nearBottom || messages.size === incoming.length) $('history').scrollTop = $('history').scrollHeight;
   } catch (error) {
     if (version !== generation) return;
-    if (!older) { savedMode = null; renderSavedMode(getContext(),savedMode); }
+    if (!older) { savedMode = null; renderSavedMode(getContext(),savedMode); picker.show(pageKey,null); }
     if (!quiet) notice('chat-notice',error.message,true);
   } finally { reads.delete(readKey); if (version === generation) $('load-older').disabled = false; }
 }
@@ -204,13 +193,14 @@ async function send(event) {
   const payload = {hostId:context.hostId,source:context.source,text,attachmentIds:attached.map(file => file.id)};
   if (context.newThread) payload.projectId = context.projectId;
   else payload.threadId = context.threadId;
-  if (context.host?.capabilities?.includes('direct_turns') && effortModel && $('reasoning-effort')?.value) {
-    payload.reasoning = {model:effortModel,effort:$('reasoning-effort').value};
+  if (!picker.valid(origin,context)) {
+    return notice('chat-notice','Проверьте модель и уровень. Для обычной отправки выберите «Как в чате».',true);
   }
+  if (picker.choices.has(origin)) payload.reasoning = picker.choices.get(origin);
   const signature = JSON.stringify(payload);
   const operation = previous?.signature === signature ? previous : {signature,requestId:crypto.randomUUID(),sessionId};
   if (operation.uncertain) return notice('chat-notice','Результат этой отправки не подтверждён. Проверьте чат; повтор заблокирован.',true);
-  operation.draft = {text:$('message-text').value,files:[...attached],reasoning:payload.reasoning};
+  operation.draft = {text:$('message-text').value,files:[...attached]};
   operations.set(origin,operation);
   operation.posting = true; $('send').disabled = true;
   if (context.windowsPanel) notice('chat-notice','Отправляем сообщение на сервер…');
@@ -241,7 +231,7 @@ async function followSend(job,context,origin,operation) {
     if (operations.get(origin) === operation) operations.delete(origin);
     if (activeKey !== origin) return;
     if (context.windowsPanel && result?.queued) notice('chat-notice','Codex принял сообщение в очередь этого чата.');
-    toast(result?.steered ? 'Дополнение принято в текущую работу.' : context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
+    toast(result?.modelRequested ? 'Desktop принял запрос с выбранными настройками.' : result?.steered ? 'Дополнение принято в текущую работу.' : context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
       'Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
     if (context.newThread) await onCreated(result);
     else await refresh(false,true);
@@ -275,6 +265,7 @@ export function hostChanged() {
     $('message-text').disabled = !activeKey || !writable || sending;
     $('send').disabled = !activeKey || !writable || sending || uploading;
     $('composer-hint').textContent = !writable ? 'Этот раздел доступен для чтения.' :
+      caps.includes('model_choice') ? '«Как в чате» использует очередь. При выборе модели Desktop может попросить подтверждение.' :
       caps.includes('direct_turns') ? 'Дополнение попадёт в текущий ход, если Codex уже работает.' :
       'Если Codex уже отвечает, он возьмёт сообщение из очереди после текущего ответа.';
     return;
@@ -296,5 +287,5 @@ export function initialize(context,created) {
   document.addEventListener?.('visibilitychange',() => {
     if (!document.hidden && !$('app').hidden && getContext().windowsPanel && getContext().host?.online) refresh(false,true);
   });
-  window.addEventListener('remote-session-ended',() => { sessionId++; clear(); drafts.clear(); latestPages.clear(); operations.clear(); });
+  window.addEventListener('remote-session-ended',() => { sessionId++; clear(); picker.choices.clear(); drafts.clear(); latestPages.clear(); operations.clear(); });
 }

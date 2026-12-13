@@ -207,6 +207,12 @@
 }
 
 @media (max-height:540px) {
+  .app[data-windows-panel] .topbar {
+    height:44px
+  }
+  .app[data-windows-panel] .conversation-head .eyebrow {
+    display:none
+  }
   .app[data-windows-panel] .conversation-head {
     padding:5px 12px;
     align-items:center

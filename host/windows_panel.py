@@ -10,6 +10,7 @@ from windows_events import EventHistory
 from windows_live_catalog import LiveCatalog
 from windows_previews import decorate
 from windows_history_delivery import history
+from windows_models import ModelSender
 import windows_pending
 from windows_package import require_cli_version
 from windows_workspaces import Workspaces
@@ -17,6 +18,8 @@ from windows_workspaces import Workspaces
 
 class WindowsPanel:
     """Linux-адаптер не импортирует этот backend; команды приходят только из очереди владельца."""
+
+    model_sender = None
 
     def __init__(self, config):
         try:
@@ -39,6 +42,9 @@ class WindowsPanel:
         self.use_queue = config.get("nativeCodexQueue") is True
         self.send_enabled = (self.proxy is not None or self.use_queue) and config.get("allowWrites") is True
 
+        if self.send_enabled and self.use_queue and not self.proxy:
+            self.model_sender = ModelSender.load(config)
+
     def panel_capabilities(self):
         """Выдаёт возможности работающего транспорта. Права создавать папку и писать в чат независимы."""
         caps = ["projects", "threads", "chatgpt_threads", "project_dirs"]
@@ -53,6 +59,8 @@ class WindowsPanel:
             caps.append("message")
             if self.proxy:
                 caps.append("direct_turns")
+            elif self.model_sender and self.model_sender.choices():
+                caps.append("model_choice")
         return caps
 
     def dispatch(self, kind, payload, request_id):
@@ -98,12 +106,14 @@ class WindowsPanel:
             if kind == "thread":
                 if self.proxy and source == "codex":
                     return decorate(self.proxy.history(card, payload.get("cursor")), self.catalog.root)
-                return history(self.events, card, payload.get("cursor"))
+                return history(self.events, card, payload.get("cursor"), self.model_sender)
             if self.send_enabled and source == "codex" and not payload.get("attachmentIds"):
                 if self.proxy:
                     return self.proxy.message(card["id"], payload.get("text"), payload.get("reasoning"))
                 if "reasoning" in payload:
-                    raise DesktopError("thread_effort_unavailable")
+                    if not self.model_sender or not self.use_queue or not self.events.in_scope(card):
+                        raise DesktopError("model_connection_unavailable")
+                    return self.model_sender.send(card["id"], payload.get("text"), payload["reasoning"], request_id)
                 if self.use_queue and self.events.in_scope(card):
                     return windows_pending.send(self.events, self.cli, card, payload.get("text"), request_id)
         raise DesktopError("windows_live_operation_unavailable")

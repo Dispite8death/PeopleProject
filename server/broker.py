@@ -141,7 +141,7 @@ class Broker:
             raise ClientError('Некорректное подтверждение компьютера.')
         summary = {'threadId':thread,'accepted':accepted}
         if thread and accepted is True:
-            for field in ('queued','wakeRequested','steered'):
+            for field in ('queued','wakeRequested','steered','modelRequested'):
                 if type(result.get(field)) is bool:
                     summary[field] = result[field]
         return summary
