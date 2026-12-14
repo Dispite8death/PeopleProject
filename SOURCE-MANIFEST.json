@@ -8,6 +8,10 @@
     "sha256": "bcc72fd40bd9ead6b4e6152d0948e6ee2fdc579c231ccf5516b5e86c793a7ecc"
   },
   {
+    "path": "LINUX-HANDOFF.md",
+    "sha256": "cad7bacd4018d69f80be2b228f1997a06b67a6b0f258ba9ac7119676080aabfd"
+  },
+  {
     "path": "PASSKEY.md",
     "sha256": "6e8593873af67ac419af78061b53fb3f5b808953a579af6300178a88db115798"
   },
@@ -625,7 +629,7 @@
   },
   {
     "path": "ЗАПУСК НА LINUX.txt",
-    "sha256": "0cbd7e0175381153dcb73024198e318578a3c5d022f2531452fdb50c2b60b9a6"
+    "sha256": "0028a7d7d2dfcfb341743b2f3897feeb3317edb02d93863c0d238f43e6d8d54a"
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",

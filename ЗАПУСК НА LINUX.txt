@@ -1,6 +1,8 @@
 CODEX REMOTE — LINUX
 Подготовлено агентом Codex. 10 декабря 2026.
 
+Для адаптации отправки сообщений сначала прочитайте LINUX-HANDOFF.md.
+
 УЖЕ НАСТРОЕННЫЙ ДОМАШНИЙ LINUX
 Текущая связь установлена как пользовательская служба codex-personal-bridge.service.
 Проверить её:
@@ -14,7 +16,7 @@ CODEX REMOTE — LINUX
 НОВАЯ УСТАНОВКА
 Нужны Python 3.12 или новее, Git и уже установленное, открытое приложение Codex.
 Получить файлы:
-  git clone --single-branch --branch codex/remote-windows-linux https://github.com/Dispite8death/PeopleProject.git CodexRemote
+  git clone --single-branch --branch codex/windows-web-panel https://github.com/Dispite8death/PeopleProject.git CodexRemote
   cd CodexRemote
 При работе из ZIP вместо Git запускать оболочки через sh, если потерялся бит исполнения.
 
