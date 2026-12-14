@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import time
+from threading import Lock
 from collections import OrderedDict
 
 from desktop_adapter import DesktopAdapter, status_value
@@ -26,6 +27,30 @@ def compact(page, cursor):
     return {**page, "revision": revision}
 
 
+class RecentInput:
+    """Короткое окно свежести на чат. Потоки ввода и чтения разделяют только ID и время."""
+
+    def __init__(self):
+        self.until = OrderedDict()
+        self.lock = Lock()
+
+    def mark(self, thread_id):
+        """Сразу после записи запрещает использовать старую версию, пока Desktop будит чат."""
+        with self.lock:
+            self.until[thread_id] = time.monotonic() + 30
+            self.until.move_to_end(thread_id)
+            if len(self.until) > 64:
+                self.until.popitem(last=False)
+
+    def active(self, thread_id):
+        """Снимает ограничение по времени, даже если событие от Desktop пропущено."""
+        with self.lock:
+            if self.until.get(thread_id, 0) > time.monotonic():
+                return True
+            self.until.pop(thread_id, None)
+            return False
+
+
 class LinuxHistory(DesktopAdapter):
     """Хранит краткосрочно только отпечатки страниц. Чтение списка проверяет доступ при каждом запросе."""
 
@@ -33,6 +58,7 @@ class LinuxHistory(DesktopAdapter):
         super().__init__(desktop)
         self.signals = directory()
         self.revisions = OrderedDict()
+        self.recent_input = RecentInput()
 
     def _fragments(self, params, turn):
         """Добавляет ранние элементы одного хода. Другой чат, цикл курсоров или чужой ход отклоняются."""
@@ -96,7 +122,7 @@ class LinuxHistory(DesktopAdapter):
         choices = self.choices()
         key = (marker, known.get("updatedAt"), known.get("model"), known.get("reasoningEffort"), choices)
         cached = self.revisions.pop(thread_id, None)
-        idle = status_value(known.get("status")) == "idle"
+        idle = status_value(known.get("status")) == "idle" and not self.recent_input.active(thread_id)
         if (idle and marker and cached and cached[0] == key and cached[1] == cursor
                 and time.monotonic() < cached[2]):
             self.revisions[thread_id] = cached
@@ -104,7 +130,8 @@ class LinuxHistory(DesktopAdapter):
         page = self._page(known, args, source)
         mode = page["savedMode"] or public_mode(known.get("model"), known.get("reasoningEffort"))
         result = compact({**page, "savedMode": mode, "modelChoices": choices}, cursor)
-        if idle and marker and page["thread"]["status"] == "idle" and not page.get("historyPartial"):
+        if (idle and marker and page["thread"]["status"] == "idle" and not page.get("historyPartial")
+                and not self.recent_input.active(thread_id)):
             self.revisions[thread_id] = (key, result["revision"], time.monotonic() + 20)
             if len(self.revisions) > 32:
                 self.revisions.popitem(last=False)

@@ -135,13 +135,17 @@ class LinuxPanel(LinuxHistory):
             if status_value(known.get("status")) in ("active", "running", "inProgress"):
                 raise DesktopError("effort_requires_new_turn")
             params.update(self.models.validate(preference))
-        if (source == "codex" and known.get("hostId") == "local" and preference is None
-                and self.proxy.available()):
-            direct = self.proxy.message(thread_id, text)
-            if direct is not None:
-                return direct
-        result = self.desktop.call("send_message_to_thread", params, request_id)
-        return receipt(result, thread_id, preference is not None)
+        try:
+            if (source == "codex" and known.get("hostId") == "local" and preference is None
+                    and self.proxy.available()):
+                direct = self.proxy.message(thread_id, text)
+                if direct is not None:
+                    return direct
+            result = self.desktop.call("send_message_to_thread", params, request_id)
+            return receipt(result, thread_id, preference is not None)
+        finally:
+            if source == "codex":
+                self.recent_input.mark(thread_id)
 
     def dispatch(self, kind, payload, request_id=None):
         """Передаёт настройку только с этим сообщением. Файлы к этому моменту уже обработаны Inbox."""

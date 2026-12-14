@@ -28,6 +28,7 @@ class Desktop:
         self.out = []
         self.reads = []
         self.fragment = None
+        self.revealed = []
         self.result = {"accepted": True}
         self.entered = threading.Event()
         self.release = threading.Event()
@@ -63,7 +64,7 @@ class Desktop:
                 {"id": "first", "type": "userMessage", "content": [{"type": "text", "text": "intro"}]}]}
         return {"thread": self.card(thread), "page": {}, "turns": [
             {"id": "turn", "status": "inProgress", "nextItemCursor": "chunk" if self.fragment else None,
-             "items": [{"type": "agentMessage", "phase": "analysis", "text": "HIDDEN"},
+             "items": [*self.revealed, {"type": "agentMessage", "phase": "analysis", "text": "HIDDEN"},
                        {"type": "agentMessage", "channel": "analysis", "text": "HIDDEN"},
                        {"type": "commandExecution", "text": "HIDDEN"},
                        {"type": "agentMessage", "id": "second", "text": "progress", "phase": "commentary"}]}]}
@@ -180,3 +181,33 @@ class LinuxTests(unittest.TestCase):
         self.assertEqual(self.panel.thread(d.active)["savedMode"]["effort"], "high")
         self.assertTrue(self.panel.projects()["fastHistory"])
         self.assertEqual(len(self.panel.projects()["threadIndex"]["threads"]), 3)
+
+    def test_idle_chat_after_write_checks_actual_history_despite_stale_metadata(self):
+        """Первое чтение ещё пусто, следующее уже содержит сообщение. Статус, время и хук прежние."""
+        d, view = self.desktop, self.agent.view
+        page = view.thread(d.idle, "w-text")
+        revision = page["revision"]
+        self.assertTrue(view.thread(d.idle, revision)["unchanged"])
+        self.assertEqual(len(d.reads), 1)
+        self.control.jobs = [job(d.idle, "wake")]
+        self.agent.cycle()
+        self.assertTrue(view.thread(d.idle, revision)["unchanged"])
+        d.revealed.append({"type": "functionCallOutput", "namespace": "codex_app",
+                           "name": "send_message_to_thread", "id": "entry",
+                           "output": {"truncated": False, "text": (
+                               "<codex_delegation>\n  <source_thread_id>" + d.current +
+                               "</source_thread_id>\n  <input>wake</input>\n</codex_delegation>")}})
+        updated = view.thread(d.idle, revision)
+        self.assertFalse(updated.get("unchanged"))
+        self.assertEqual([i["text"] for i in updated["messages"]], ["wake", "progress"])
+        self.assertEqual(len(d.out), 1)
+
+    def test_fresh_window_is_scoped_and_expires_even_without_stop_hook(self):
+        window = self.agent.view.recent_input
+        d = self.desktop
+        with patch("linux_history.time.monotonic", return_value=120):
+            self.panel.recent_input.mark(d.idle)
+            self.assertTrue(window.active(d.idle))
+            self.assertFalse(window.active(d.active))
+        with patch("linux_history.time.monotonic", return_value=151):
+            self.assertFalse(window.active(d.idle))

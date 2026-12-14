@@ -13,7 +13,7 @@
   },
   {
     "path": "LINUX-RESULT.md",
-    "sha256": "8629038dd329eb443871cd33a65b785a18f5e8b8e5ab577ed7f63390e1664960"
+    "sha256": "540f9890424cb0950b770b15739ff308d1b65680ccde0cf68e9014543d7a7e13"
   },
   {
     "path": "PASSKEY.md",
@@ -141,11 +141,11 @@
   },
   {
     "path": "host/linux_history.py",
-    "sha256": "d2b60c40a11083544dbaf11d9cdd983994c2d909d91be04ab40d9927d1d2f283"
+    "sha256": "1c2734a0aefffb97f9dad3ba9a52c7d1cc31dfe39209123288619c161595a203"
   },
   {
     "path": "host/linux_panel.py",
-    "sha256": "9b11e8b8411098b7b128d6125422d0c84b67929306f3fd3dc16525ca3c774493"
+    "sha256": "4292755f8999cb09b10672b89e1f07702267455988213ddc0f1a05564d7d8fbb"
   },
   {
     "path": "host/linux_proxy.py",
@@ -209,7 +209,7 @@
   },
   {
     "path": "host/test_linux_panel.py",
-    "sha256": "187666a80149c6af19eb4a46c874a678acfacd2c6ec45bb4c3b67d091733fd18"
+    "sha256": "cb0d905cf0d7f134f0ca69e6f0725e0e9ee5b9994f9d7a5e2dd7b4a074e202c2"
   },
   {
     "path": "host/test_linux_proxy.py",
@@ -673,7 +673,7 @@
   },
   {
     "path": "ЗАПУСК НА LINUX.txt",
-    "sha256": "e8f4b4574dd15a85e040b0d187a75d84520460c8b2022013c28069111138b335"
+    "sha256": "c5df5b83ffe55eb54ff43049766c6c0aaa08eb7182be2ad6374a35d68e978041"
   },
   {
     "path": "ЗАПУСК НА WINDOWS.txt",
