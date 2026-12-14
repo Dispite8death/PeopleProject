@@ -25,21 +25,26 @@ class ModelDesktop(NativeDesktop):
     WRITE_TOOLS = frozenset((TOOL,))
 
     def supported(self):
-        """Сверяет версию, процесс и схему единственного разрешённого метода записи."""
-        self.verify()
-        listing = self._rpc("tools/list", {"threadStartKind": "all"}, writing=False)
-        matches = [item for item in listing["tools"] if item.get("name") == TOOL]
-        if len(matches) != 1 or matches[0].get("namespace") != "codex_app":
-            raise DesktopError(UNAVAILABLE)
-        schema = matches[0]["inputSchema"]
-        fields = schema["properties"]
-        if (set(schema["required"]) != {"threadId", "prompt"} or
-                any(fields[k]["type"] != "string" for k in ("threadId", "prompt", "model", "thinking"))):
-            raise DesktopError(UNAVAILABLE)
-        levels = fields["thinking"]["enum"]
-        if not isinstance(levels, list) or not any(v in levels for v in LEVELS):
-            raise DesktopError(UNAVAILABLE)
-        return [v for v in LEVELS if v in levels]
+        """Возвращает проверенные уровни текущего Desktop."""
+        return supported_levels(self)
+
+
+def supported_levels(client):
+    """Сверяет версию, процесс и схему единственного разрешённого метода записи."""
+    client.verify()
+    listing = client._rpc("tools/list", {"threadStartKind": "all"}, writing=False)
+    matches = [item for item in listing["tools"] if item.get("name") == TOOL]
+    if len(matches) != 1 or matches[0].get("namespace") != "codex_app":
+        raise DesktopError(UNAVAILABLE)
+    schema = matches[0]["inputSchema"]
+    fields = schema["properties"]
+    if (set(schema["required"]) != {"threadId", "prompt"} or
+            any(fields[k]["type"] != "string" for k in ("threadId", "prompt", "model", "thinking"))):
+        raise DesktopError(UNAVAILABLE)
+    levels = fields["thinking"]["enum"]
+    if not isinstance(levels, list) or not any(v in levels for v in LEVELS):
+        raise DesktopError(UNAVAILABLE)
+    return [v for v in LEVELS if v in levels]
 
 
 def descriptor(config):
@@ -73,9 +78,9 @@ def filter_models(rows, supported):
     return list(result.values())[:64]
 
 
-def catalog(client):
+def catalog(client, levels=None):
     """Получает список из CLI без вызова модели. Сырые инструкции каталога никуда не передаёт."""
-    supported = client.supported()
+    supported = client.supported() if levels is None else levels
     process = subprocess.run([client.context["cliPath"], "debug", "models"], stdin=subprocess.DEVNULL,
                              capture_output=True, timeout=12, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if process.returncode:

@@ -136,7 +136,10 @@ class Smoke:
         self.check(result["messageOrder"] == "oldest_first")
         self.check(result["timestampUnit"] == "seconds")
         self.check(result["pendingInputs"] == [] and result["approvalsSupported"] is False)
-        self.check(all(set(m) == {"id", "role", "text", "createdAt"} for m in messages))
+        required = {"id", "role", "text", "createdAt"}
+        self.check(all(required <= set(m) <= required | {"phase", "origin"} for m in messages))
+        self.check(all(m.get("phase") in (None, "commentary", "final_answer") for m in messages))
+        self.check(all(m.get("origin") in (None, "linked_chat") for m in messages))
         self.check(all(m["role"] in ("user", "assistant") for m in messages))
         times = [m["createdAt"] for m in messages if isinstance(m["createdAt"], int)]
         self.check(times == sorted(times))

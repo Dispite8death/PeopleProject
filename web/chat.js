@@ -109,7 +109,7 @@ async function refresh(older = false, quiet = false) {
     }
     if (context.fastHistory && !older) {
       latestPages.delete(pageKey);
-      latestPages.set(pageKey,{messages:incoming,savedMode,modelChoices:result?.modelChoices,
+      latestPages.set(pageKey,{messages:incoming,savedMode,modelChoices:result?.modelChoices,active:result?.thread?.status === "active",
         effortChoices:result?.effortChoices,revision:result?.revision,nextCursor:result?.nextCursor});
       if (latestPages.size > 4) latestPages.delete(latestPages.keys().next().value);
       if (result?.previewsFollow) setTimeout(() => { if (generation === version) refresh(false,true); },0);
@@ -119,7 +119,8 @@ async function refresh(older = false, quiet = false) {
     if (older || !nextCursor) nextCursor = result?.nextCursor || null;
     $('load-older').hidden = !nextCursor;
     renderMessages();
-    const warning = result?.missingLinkedMessages ? 'Часть сообщений из панели не удалось прочитать: слишком большой фрагмент истории.' : '';
+    const warning = result?.historyPartial ? 'Отображена часть длинного ответа. Полная история доступна в Desktop.' :
+      result?.missingLinkedMessages ? 'Часть сообщений из панели не удалось прочитать: слишком большой фрагмент истории.' : '';
     notice('chat-notice',warning || ((result?.pendingInputs?.length || 0) ? 'В чате есть сообщение, ожидающее обработки.' : ''));
     if (older) $('history').scrollTop += $('history').scrollHeight - previousHeight;
     else if (nearBottom || messages.size === incoming.length) $('history').scrollTop = $('history').scrollHeight;
@@ -161,7 +162,7 @@ function renderMessages() {
 export function attach(files,expectedContext = null) {
   if (expectedContext && key(expectedContext) !== activeKey) return toast('Файлы сохранены в библиотеке. Прикрепите их к нужному чату.');
   if (getContext().windowsPanel && !getContext().host?.capabilities?.includes('uploads')) {
-    return toast('Этот Windows-компьютер принимает текстовые сообщения.');
+    return toast('Этот компьютер принимает только текст.');
   }
   if (!activeKey || getContext().source === 'chatgpt') return toast('Выберите чат Codex для прикрепления файла.');
   attached = [...new Map([...attached,...files].map(file => [file.id,file])).values()];
@@ -197,6 +198,7 @@ async function send(event) {
     return notice('chat-notice','Проверьте модель и уровень. Для обычной отправки выберите «Как в чате».',true);
   }
   if (picker.choices.has(origin)) payload.reasoning = picker.choices.get(origin);
+  if (payload.reasoning && attached.length) return notice('chat-notice','Для отправки файла выберите «Как в чате».',true);
   const signature = JSON.stringify(payload);
   const operation = previous?.signature === signature ? previous : {signature,requestId:crypto.randomUUID(),sessionId};
   if (operation.uncertain) return notice('chat-notice','Результат этой отправки не подтверждён. Проверьте чат; повтор заблокирован.',true);
@@ -212,7 +214,7 @@ async function send(event) {
     drafts.delete(origin);
     if (origin === activeKey) { $('message-text').value = ''; attached = []; renderAttachments(); }
     if (context.windowsPanel && origin === activeKey) notice('chat-notice','Сервер принял сообщение. Ожидаем квитанцию Codex.');
-    toast('Сохранено в очереди доставки.');
+    toast(context.linuxPanel ? 'Сервер принял сообщение для передачи на компьютер.' : 'Сохранено в очереди доставки.');
     followSend(job,context,origin,operation);
   } catch (error) {
     if (activeKey === origin && operations.get(origin) === operation) notice('chat-notice',error.message,true);
@@ -231,7 +233,9 @@ async function followSend(job,context,origin,operation) {
     if (operations.get(origin) === operation) operations.delete(origin);
     if (activeKey !== origin) return;
     if (context.windowsPanel && result?.queued) notice('chat-notice','Codex принял сообщение в очередь этого чата.');
-    toast(result?.modelRequested ? 'Desktop принял запрос с выбранными настройками.' : result?.steered ? 'Дополнение принято в текущую работу.' : context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
+    toast(context.linuxPanel && result?.steered === false && !result?.queued ? 'Codex начал новый ответ.' :
+      context.linuxPanel && !result?.steered && !result?.queued ? 'Desktop принял сообщение. Начало ответа проверяйте в чате.' :
+      result?.modelRequested ? 'Desktop принял запрос с выбранными настройками.' : result?.steered ? 'Дополнение принято в текущую работу.' : context.windowsPanel && result?.queued ? 'Codex принял сообщение в очередь выбранного чата.' :
       'Доставлено в ' + (context.source === 'chatgpt' ? 'ChatGPT' : 'Codex') + '.');
     if (context.newThread) await onCreated(result);
     else await refresh(false,true);
@@ -261,11 +265,13 @@ export function hostChanged() {
     renderSavedMode(activeKey ? context : null,savedMode);
     const caps = context.host?.capabilities || [];
     const writable = context.source === 'codex' ? caps.includes('message') : caps.includes('chatgpt_message');
-    $('attachment-input').disabled = true;
+    $('attachment-input').disabled = !activeKey || !writable || sending || context.source === 'chatgpt' || !caps.includes('uploads');
     $('message-text').disabled = !activeKey || !writable || sending;
     $('send').disabled = !activeKey || !writable || sending || uploading;
     $('composer-hint').textContent = !writable ? 'Этот раздел доступен для чтения.' :
-      caps.includes('model_choice') ? '«Как в чате» использует очередь. При выборе модели Desktop может попросить подтверждение.' :
+      context.linuxPanel && context.source === 'chatgpt' ? 'Только текст в существующий чат.' :
+      context.linuxPanel ? 'Для уточнения во время ответа оставьте «Как в чате». Новый запрос можно отправить в фоновый чат.' :
+      caps.includes('model_choice') ? 'Выбор модели применяется к новому ответу. Desktop может запросить подтверждение.' :
       caps.includes('direct_turns') ? 'Дополнение попадёт в текущий ход, если Codex уже работает.' :
       'Если Codex уже отвечает, он возьмёт сообщение из очереди после текущего ответа.';
     return;
@@ -283,7 +289,9 @@ export function initialize(context,created) {
   window.addEventListener('remote-upload-state',event => { uploading = event.detail.busy; hostChanged(); });
   $('refresh-thread').addEventListener('click',() => refresh());
   $('load-older').addEventListener('click',() => refresh(true));
-  setInterval(() => { if (!$('app').hidden && !document.hidden && getContext().host?.online) refresh(false,true); },12000);
+  const fast = () => getContext().linuxPanel && latestPages.get(activeKey)?.active;
+  setInterval(() => { if (fast() && !$('app').hidden && !document.hidden && getContext().host?.online) refresh(false,true); },3000);
+  setInterval(() => { if (!fast() && !$('app').hidden && !document.hidden && getContext().host?.online) refresh(false,true); },12000);
   document.addEventListener?.('visibilitychange',() => {
     if (!document.hidden && !$('app').hidden && getContext().windowsPanel && getContext().host?.online) refresh(false,true);
   });

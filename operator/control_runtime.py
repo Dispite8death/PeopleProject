@@ -80,6 +80,8 @@ def run(config, run_id):
             delay = min(30, 2 ** min(failures, 5)) if failures else 2
             if not failures and os.name == 'nt' and config.get('windowsBackend') == 'web-panel':
                 delay = 0.15 if count else 0.7
+            if not failures and getattr(agent, 'fast_poll', False):
+                delay = agent.poll_delay(count)
             idle(root, marker, run_id, stopping, delay, error)
     finally:
         agent.close()

@@ -15,7 +15,13 @@ def configured_adapter(config):
         from windows_panel import WindowsPanel
         return WindowsPanel(config)
     from relay_client import private_json
-    return DesktopAdapter(NativeDesktop(private_json(config["contextFile"]), config.get("allowWrites") is True))
+    native = NativeDesktop(private_json(config["contextFile"]), config.get("allowWrites") is True)
+    if sys.platform == "linux":
+        native.verify()
+        if native.version == NativeDesktop.LINUX_VERSION:
+            from linux_panel import LinuxPanel
+            return LinuxPanel(native, config)
+    return DesktopAdapter(native)
 
 
 def text_value(value, limit: int = 200000) -> str:
@@ -120,8 +126,15 @@ class DesktopAdapter:
             params["hostId"] = known["hostId"]
         if cursor is not None:
             params["cursor"] = cursor
+        return self._page(known, params, source)
+
+    def _page(self, known, params, source):
+        """Проверяет принадлежность ответа выбранному чату и возвращает публичные реплики страницы."""
+        thread_id = params["threadId"]
         raw, missing_linked = self._read_thread(params, source)
         item = raw.get("thread", {})
+        if params.get("hostId") and item.get("hostId", params["hostId"]) != params["hostId"]:
+            raise DesktopError("thread_scope_mismatch")
         if item.get("kind") != source or item.get("id") != thread_id:
             raise DesktopError("thread_scope_mismatch")
         page = raw.get("page", {})
@@ -136,10 +149,15 @@ class DesktopAdapter:
             messages.extend(self._messages(turn, caller))
             missing_linked |= any(linked_input_missing(row, caller) for row in turn.get("items", []))
         return {"thread": self._thread({**known, **item}), "messages": messages,
+                **self._history_fields(raw, source),
                 "pendingInputs": [], "nextCursor": text_value(page.get("nextCursor"), 4096) or None,
                 "hasMore": page.get("hasMore") is True,
                 "approvalsSupported": False, "messageOrder": "oldest_first",
                 "timestampUnit": "seconds", "missingLinkedMessages": missing_linked}
+
+    def _history_fields(self, raw, source):
+        """Дополнительные поля адаптера. Базовый контракт не раскрывает настройки Desktop."""
+        return {}
 
     def _read_thread(self, params: dict, source: str) -> tuple[dict, bool]:
         """Повторяет только чтение при доказанном native-size лимите; cursor не меняет.
@@ -165,6 +183,10 @@ class DesktopAdapter:
             kind = item.get("type")
             origin = None
             if kind == "agentMessage":
+                if (item.get("phase") not in (None, "commentary", "final_answer")
+                        or item.get("channel") not in (None, "commentary", "final")
+                        or item.get("recipient") not in (None, "all")):
+                    continue
                 role, text = "assistant", text_value(item.get("text"))
             elif kind == "userMessage":
                 parts = item.get("content", [])
@@ -177,8 +199,10 @@ class DesktopAdapter:
             else:
                 continue
             if text:
+                phase = item.get("phase") if kind == "agentMessage" else None
                 messages.append({"id": text_value(item.get("id"), 512), "role": role,
                                  "text": text[:200000], "createdAt": timestamp(turn.get("startedAt")),
+                                 **({"phase": phase} if phase else {}),
                                  **({"origin": origin} if origin else {})})
         return messages
 

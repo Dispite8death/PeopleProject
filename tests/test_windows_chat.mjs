@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 
 class Element {
   constructor(tag='div',label='') { this.tag=tag; this.textContent=label; this.children=[]; this.style={}; this.scrollTop=0; }
+  setAttribute(name,value) { this[name]=value; }
   append(...items) { this.children.push(...items); }
   replaceChildren(...items) { this.children=items; }
   addEventListener(name,fn) { (this.listeners ||= {})[name]=fn; }
@@ -24,11 +25,11 @@ let source='codex';
 const rows=()=>({messages:[{id:'1',role:'user',text:'Снимок экрана',createdAt:1,previews:[preview]},
   ...waiting ? [] : [{id:'2',role:'user',text:'Мой текст',createdAt:2}]],
   pendingInputs:waiting ? [{id:'req',text:'Мой текст',createdAt:2}] : []});
-let poll;
+let poll,activePoll;
 const cursors=[];
 const posted=[]; const waitingPosts=new Map();
 const context=vm.createContext({Option:class extends Element {},crypto:{randomUUID:()=>String(posted.length+1)},document:{createElement:tag=>new Element(tag)},window:{addEventListener(){}},
-  setInterval:fn=>{poll=fn;}});
+  setInterval:(fn,ms)=>{if(ms===3000) activePoll=fn; else poll=fn;}});
 const dom=new vm.SourceTextModule(await readFile(new URL('../web/dom.js',import.meta.url),'utf8'),{context});
 context.document.getElementById=element;
 await dom.link(()=>{}); await dom.evaluate();
@@ -43,7 +44,7 @@ const libs={'./api.js':{query:(_p,args)=>args},'./dom.js':{$:element,...dom.name
     if (args.threadId==='slow') return new Promise(resolve=>{slowResolve=resolve;});
     if (args.threadId==='t2') return {...rows(),savedMode:{model:'m',effort:'ultra'},effortChoices:{model:'m',levels:['low','ultra']}};
     if (args.threadId==='empty') return rows();
-    if (args.threadId==='custom') return {...rows(),savedMode:{model:'alpha',effort:'high'},modelChoices:[
+    if (args.threadId==='custom') return {...rows(),thread:{status:'active'},savedMode:{model:'alpha',effort:'high'},modelChoices:[
       {model:'alpha',levels:['medium','high'],default:'medium'},
       ...allowOther?[{model:'beta',levels:['low','max','ultra'],default:'low'}]:[]
     ]};
@@ -57,8 +58,9 @@ await module.link(async name=>{
 await module.evaluate();
 const chat=module.namespace;
 let selected='t';
+let linuxPanel=false;
 const caps=['message'];
-chat.initialize(()=>({windowsPanel:true,fastHistory:true,threadId:selected,hostId:'w',source,projects:[],
+chat.initialize(()=>({windowsPanel:true,linuxPanel,fastHistory:true,threadId:selected,hostId:'w',source,projects:[],
   host:{online,capabilities:caps}}),()=>{});
 const mode=()=>element('chat-mode').textContent;
 const firstOpen=chat.open();
@@ -153,6 +155,22 @@ assert.equal(posted[3].reasoning,undefined);
 waitingPosts.get('custom')(); await ordinary;
 source='chatgpt'; await chat.open();
 assert.equal(element('chat-mode').hidden,true);
+linuxPanel=true; caps.push('uploads'); await chat.open();
+assert.equal(element('attachment-input').disabled,true);
+source='codex'; await chat.open();
+assert.equal(element('attachment-input').disabled,false);
+assert.match(element('composer-hint').textContent,/фоновый чат/);
+assert.doesNotMatch(element('composer-hint').textContent,/очеред/);
+const before=cursors.length;
+poll();
+assert.equal(cursors.length,before);
+activePoll();
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(cursors.length,before+1);
+model.value='beta'; model.onchange();
+chat.attach([{id:'synthetic',name:'sample'}]);
+await send('do not drop selected model');
+assert.equal(posted.length,4);
 chat.clear();
 assert.equal(mode(),'');
 console.log('Thumbnails, queue receipts, concurrent submissions, effort and saved mode checks passed');

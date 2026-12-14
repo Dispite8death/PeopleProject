@@ -124,9 +124,9 @@ class OperatorLifecycleTests(unittest.TestCase):
         self.config = self.fixture_config()
         self.outputs = []
 
-    def fixture_config(self):
+    def fixture_config(self, version=VERSION):
         cli = self.root / 'synthetic-cli'
-        cli.write_text('#!/bin/sh\nprintf \'%s\\n\' ' + repr(VERSION) + '\n')
+        cli.write_text('#!/bin/sh\nprintf \'%s\\n\' ' + repr(version) + '\n')
         cli.chmod(0o700)
         context = {'platform': 'linux', 'socketPath': str(self.native.path), 'callerThreadId': CALLER,
                    'socketIdentity': [self.native.path.stat().st_dev, self.native.path.stat().st_ino]}
@@ -141,7 +141,7 @@ class OperatorLifecycleTests(unittest.TestCase):
         private_json(self.root / 'desktop-context.private.json', context)
         config = {'relayOrigin': 'http://127.0.0.1:' + str(self.relay.server_port),
                   'hostId': 'synthetic-linux', 'hostName': 'Synthetic Linux', 'token': TOKEN,
-                  'testMode': True, 'allowWrites': False, 'allowProjectRegistration': False,
+                  'testMode': True, 'sharedDesktopProxy': False, 'allowWrites': False, 'allowProjectRegistration': False,
                   'contextFile': str(self.root / 'desktop-context.private.json'),
                   'stateDirectory': str(self.root / 'state'), 'baseDirectory': str(self.root)}
         path = self.root / 'host-agent.private.json'
@@ -200,6 +200,22 @@ class OperatorLifecycleTests(unittest.TestCase):
         self.assertEqual(self.events, ['session'])
         self.assertEqual(self.native.calls, ['list_projects'])
         self.assert_no_secrets_or_writes()
+
+    def test_modern_linux_desktop_without_shared_daemon(self):
+        self.config = self.fixture_config("codex-cli 0.177.1")
+        status = self.call("doctor")
+        self.assertEqual(status["codexInput"], "off")
+        self.assertFalse(status["sharedServerVerified"])
+        self.assertEqual(status["nativeWriteCalls"], 0)
+        self.assertEqual(status["availableModels"], 0)
+        self.assertTrue(self.call("start")["started"])
+        deadline = time.monotonic() + 6
+        while "heartbeat" not in self.events and time.monotonic() < deadline:
+            time.sleep(.1)
+        self.assertIn("heartbeat", self.events)
+        self.assertTrue(self.call("stop")["stopRequested"])
+        self.wait_stopped()
+        self.assertTrue(all(call in (None, "list_projects") for call in self.native.calls))
 
     def test_detached_start_duplicate_status_marker_stop_and_restart(self):
         first = self.call('start')

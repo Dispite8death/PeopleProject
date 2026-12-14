@@ -7,7 +7,8 @@ CODEX REMOTE — ЗАПУСК НА WINDOWS И LINUX
 
 ЧТО ОТКРЫВАТЬ
 Windows: «ЗАПУСК НА WINDOWS.txt» и operator\windows\Start.cmd.
-Linux: «ЗАПУСК НА LINUX.txt» и operator/linux/start.sh.
+Linux — «ЗАПУСК НА LINUX.txt» и operator/linux/start.sh.
+Для продолжения в Windows и Avalonia прочитать LINUX-RESULT.md.
 Для первой проверки на Windows: «ЗАДАНИЕ CODEX ДЛЯ WINDOWS.txt».
 macOS в этот комплект запуска не входит. Телефон и MacBook могут открывать сайт.
 

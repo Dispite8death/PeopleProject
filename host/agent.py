@@ -75,6 +75,8 @@ class Agent:
             values.append('project_dirs')
         if self.allow_writes:
             values += ["message", "new_thread", "uploads", "chatgpt_message"]
+            if hasattr(self.adapter, "extra_capabilities"):
+                values.extend(self.adapter.extra_capabilities())
             if os.name != 'nt' and self.config.get("allowProjectRegistration") is True:
                 values.append("register_project")
         return values
@@ -103,6 +105,10 @@ class Agent:
             raise RelayError("invalid_job")
         if not self.ledger.claim(job):
             return
+        self.ledger.finish(identity, *self.execute(kind, payload, identity))
+
+    def execute(self, kind, payload, identity, reader=None):
+        """Выполняет проверенное задание без доступа к журналу. Отдельный клиент разрешён только для чтения."""
         writing = kind in ("message", "new_thread", "register_project")
         try:
             self.validate(kind, payload, identity)
@@ -120,16 +126,21 @@ class Agent:
                     raise DesktopError("windows_live_operation_unavailable")
             if kind in ("message", "new_thread"):
                 payload = self.inbox.prompt(self.relay, payload)
-            result = self.dispatch(kind, payload, identity)
+            if reader is not None:
+                if kind not in ("projects", "threads", "thread"):
+                    raise DesktopError("mutation_disabled")
+                result = reader.dispatch(kind, payload, identity)
+            else:
+                result = self.dispatch(kind, payload, identity)
             if len(json.dumps(result, ensure_ascii=False).encode()) > 3 * 1024 * 1024:
                 raise DesktopError("delivery_uncertain" if writing else "result_too_large")
-            self.ledger.finish(identity, "delivered", result)
+            return "delivered", result
         except (DesktopError, RelayError) as error:
             uncertain = error.code == "delivery_uncertain"
-            self.ledger.finish(identity, "uncertain" if uncertain else "failed", {}, error.code)
+            return "uncertain" if uncertain else "failed", {}, error.code
         except Exception:
-            self.ledger.finish(identity, "uncertain" if writing else "failed", {},
-                               "delivery_uncertain" if writing else "local_processing_failed")
+            return ("uncertain" if writing else "failed", {},
+                    "delivery_uncertain" if writing else "local_processing_failed")
 
     @staticmethod
     def validate(kind, payload, request_id):
@@ -179,11 +190,13 @@ class Agent:
         failures = 0
         while not self.stopping:
             try:
-                self.cycle()
+                count = self.cycle()
                 failures = 0
             except (DesktopError, RelayError, OSError):
                 failures += 1
             delay = min(30, 2 ** min(failures, 5)) if failures else random.uniform(1, 3)
+            if not failures and getattr(self, "fast_poll", False):
+                delay = self.poll_delay(count)
             deadline = time.monotonic() + delay
             while not self.stopping and time.monotonic() < deadline:
                 time.sleep(min(0.5, max(0, deadline - time.monotonic())))
@@ -197,11 +210,14 @@ class Agent:
 
 
 def configured_agent(config):
-    """Выбирает постоянный HTTPS-транспорт только для личной панели Windows."""
+    """Подключает постоянный HTTPS для новых панелей Windows и Linux."""
     adapter = configured_adapter(config)
     if os.name == "nt" and config.get("windowsBackend") == "web-panel":
         from windows_agent import WindowsAgent
         return WindowsAgent(config, adapter)
+    if hasattr(adapter, "reading_copy"):
+        from linux_agent import LinuxAgent
+        return LinuxAgent(config, adapter)
     return Agent(config, adapter)
 
 

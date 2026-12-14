@@ -26,6 +26,7 @@ class NativeDesktop:
     """Версионный мост к уже работающему приложению, а не второй app-server."""
 
     VERSION = "codex-cli 0.166.0-alpha.5.1"
+    LINUX_VERSION = "codex-cli 0.177.1"
     MAX_FRAME = 8 * 1024 * 1024
     HISTORY_TOO_LARGE = ("Tool response exceeds the size limit. Request fewer turns or omit outputs. "
                          "A single oversized turn cannot be returned by this tool.")
@@ -88,7 +89,8 @@ class NativeDesktop:
         if platform != sys.platform or platform not in ("linux", "win32"):
             raise DesktopError("desktop_platform_mismatch")
         self._verify_endpoint(platform)
-        labels = ("cli", "plugin", "app", "appAsar") if platform == "win32" else ("cli", "plugin")
+        full_pin = platform == "win32" or "appAsarIdentity" in self.context
+        labels = ("cli", "plugin", "app", "appAsar") if full_pin else ("cli", "plugin")
         for label in labels:
             file = Path(self.context[label + "Path"])
             if self._file_identity(file) != self.context.get(label + "Identity"):
@@ -100,7 +102,13 @@ class NativeDesktop:
         version = subprocess.run([self.context["cliPath"], "--version"], capture_output=True,
                                  text=True, timeout=5, check=False,
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        if version.returncode or version.stdout.strip() != self.VERSION:
+        self.version = version.stdout.strip()
+        allowed = {self.VERSION}
+        if platform == "linux" and type(self) is NativeDesktop:
+            allowed.add(self.LINUX_VERSION)
+        if self.version == self.LINUX_VERSION and not full_pin:
+            raise DesktopError("desktop_app_pin_missing")
+        if version.returncode or self.version not in allowed:
             raise DesktopError("unsupported_desktop_version")
         self.verified = True
 
@@ -116,7 +124,18 @@ class NativeDesktop:
                 raise DesktopError("windows_pipe_peer_pin_missing")
             return
         path = Path(self.context["socketPath"])
-        if not str(path).startswith("/tmp/codex-app-tools/"):
+        if ".." in path.parts or not path.is_absolute() or path.resolve() != path:
+            raise DesktopError("unexpected_socket_path")
+        if path.parent == Path(f"/tmp/codex-app-tools-{os.getuid()}"):
+            directory = path.parent.lstat()
+            if directory.st_uid != os.getuid() or stat.S_IMODE(directory.st_mode) != 0o700:
+                raise DesktopError("unsafe_socket_directory")
+            try:
+                if path.name != f"{uuid.UUID(path.stem)}.sock":
+                    raise ValueError()
+            except ValueError:
+                raise DesktopError("unexpected_socket_path") from None
+        elif not str(path).startswith("/tmp/codex-app-tools/"):
             raise DesktopError("unexpected_socket_path")
         info = path.lstat()
         if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid():
@@ -192,6 +211,11 @@ class NativeDesktop:
             with self._connection() as sock:
                 sock.settimeout(30)
                 sock.connect(self.context["socketPath"])
+                if sys.platform == "linux" and getattr(self, "version", None) == self.LINUX_VERSION:
+                    peer = sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+                    if struct.unpack("3i", peer)[1] != os.getuid():
+                        raise DesktopError("socket_owner_mismatch")
+                    self._verify_endpoint("linux")
                 attempted = True
                 sock.sendall(struct.pack("<I", len(payload)) + payload)
                 size = struct.unpack("<I", self._receive(sock, 4))[0]
@@ -201,11 +225,13 @@ class NativeDesktop:
         except (OSError, ValueError, DesktopError):
             code = "delivery_uncertain" if writing and attempted else "desktop_unavailable"
             raise DesktopError(code) from None
-        if response.get("id") != 1 or response.get("jsonrpc") != "2.0":
+        if not isinstance(response, dict) or response.get("id") != 1 or response.get("jsonrpc") != "2.0":
             raise DesktopError("delivery_uncertain" if writing else "invalid_desktop_response")
         if "error" in response:
-            raise DesktopError("desktop_request_rejected")
-        return response.get("result", {})
+            raise DesktopError("delivery_uncertain" if writing else "desktop_request_rejected")
+        if not isinstance(response.get("result"), dict):
+            raise DesktopError("delivery_uncertain" if writing else "invalid_desktop_response")
+        return response["result"]
 
     def _connection(self):
         """Выбирает только endpoint из приватного descriptor; Linux сокет / Windows named pipe."""

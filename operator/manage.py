@@ -39,7 +39,16 @@ def doctor(config):
     native.verify()
     value = native.call('list_projects', {})
     check_relay(config)
-    return {'desktopConnected': True, 'relayHttpsConnected': True, 'nativeWriteCalls': 0,
+    extra = {}
+    if sys.platform == "linux" and native.version == NativeDesktop.LINUX_VERSION:
+        from linux_panel import Choices
+        from linux_proxy import LinuxProxy
+        shared = config.get("sharedDesktopProxy", True) is True and LinuxProxy(native).check()
+        extra = {"desktopCli": native.version, "sharedServerVerified": shared,
+                 "availableModels": len(Choices(native).read()), "codexInput": "off"}
+        if config.get("allowWrites") is True:
+            extra["codexInput"] = "shared-or-desktop" if shared else "desktop"
+    return {**extra, 'desktopConnected': True, 'relayHttpsConnected': True, 'nativeWriteCalls': 0,
             'projectCount': len(value.get('projects', [])),
             'allowWrites': config.get('allowWrites') is True}
 

@@ -25,6 +25,7 @@ export function context() { return {...state,host:state.hosts.find(item => item.
 /** Полностью обновляет список после смены компьютера/сервиса; старый async-ответ игнорируется. */
 async function loadProjects(preferredId = '') {
   const version = ++generation;
+  state.linuxPanel = false;
   state.windowsPanel = false; state.fastHistory = false; threadIndex = null;
   delete $('app').dataset.windowsPanel;
   state.projects = []; state.projectId = ''; state.threads = []; state.threadId = ''; state.newThread = false;
@@ -36,7 +37,8 @@ async function loadProjects(preferredId = '') {
   try {
     const value = await jobs.remote(query('/api/projects',{hostId:state.hostId,source:state.source}),'Загрузить проекты');
     if (version !== generation) return;
-    state.windowsPanel = value?.windowsPanel === true;
+    state.linuxPanel = value?.linuxPanel === true;
+    state.windowsPanel = value?.windowsPanel === true || state.linuxPanel;
     if (state.windowsPanel) $('app').dataset.windowsPanel = 'true';
     state.fastHistory = state.windowsPanel && value.fastHistory === true;
     threadIndex = state.windowsPanel ? value.threadIndex : null;
@@ -45,7 +47,7 @@ async function loadProjects(preferredId = '') {
       else localStorage.removeItem('codex-panel-last-windows');
     } catch {}
     jobs.scopeHost?.(state.windowsPanel ? state.hostId : '');
-    $('source-select').querySelector('option[value="chatgpt"]').textContent = state.windowsPanel ? 'ChatGPT Work' : 'ChatGPT';
+    $('source-select').querySelector('option[value="chatgpt"]').textContent = state.windowsPanel && !state.linuxPanel ? 'ChatGPT Work' : 'ChatGPT';
     state.projects = value?.projects || [];
     $('project-select').replaceChildren();
     for (const project of state.projects) {

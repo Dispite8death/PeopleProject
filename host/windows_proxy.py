@@ -19,11 +19,15 @@ class SharedDesktop:
     def check(self):
         return check_proxy(self.cli)
 
+    def command(self):
+        """Локальный CLI подключается к существующему серверу без его запуска."""
+        return [self.cli, "app-server", "proxy"]
+
     def request(self, operation):
         """Устанавливает один stdio-proxy на всю операцию, включая проверку владельца разговора."""
         async def connected():
             process = await asyncio.create_subprocess_exec(
-                self.cli, "app-server", "proxy", stdin=-1, stdout=-1, stderr=subprocess.DEVNULL,
+                *self.command(), stdin=-1, stdout=-1, stderr=subprocess.DEVNULL,
                 limit=8 * 1024 * 1024, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             seq = 0
             async def call(method, params):
