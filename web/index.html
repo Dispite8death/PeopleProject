@@ -12,12 +12,19 @@
     <section class="auth-card">
       <div class="brand"><span class="brand-mark">C</span><span>Codex Remote</span></div>
       <h1 id="auth-title">Ваш компьютер — рядом</h1>
-      <p id="auth-intro" class="muted">Откройте рабочий чат с телефона или другого компьютера.</p>
+      <p id="auth-intro" class="muted">Сначала введите логин, пароль и одноразовый код. Затем подтвердите вход ключом доступа.</p>
       <form id="login-form" class="form-stack">
         <label>Логин<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="40"></label>
         <label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
         <label>Код из приложения<input name="totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="6 цифр"></label>
-        <button class="primary" type="submit">Войти</button>
+        <button class="primary" type="submit">Продолжить</button>
+      </form>
+      <form id="passkey-form" class="form-stack" hidden>
+        <label id="pair-label" hidden>Код привязки с домашнего ПК
+          <input type="password" name="code" autocomplete="off" maxlength="32" spellcheck="false">
+        </label>
+        <button id="key-action" class="primary" type="submit">Подтвердить вход</button>
+        <button id="key-cancel" type="button">Вернуться ко входу</button>
       </form>
       <form id="setup-form" class="form-stack" hidden>
         <label>Логин латинскими буквами<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="[A-Za-z0-9_.-]{3,40}" minlength="3" maxlength="40" required></label>

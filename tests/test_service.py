@@ -16,6 +16,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
 from config import Config
 from store import Store
 from auth import Auth
+from passkey_fixture import bind, Device
 from broker import Broker
 from uploads import Uploads
 from api import Api
@@ -75,9 +76,46 @@ class ServiceTest(unittest.TestCase):
         code=_hotp(base64.b32decode(stage['secret']),int(time.time()//30))
         status,session=self.call('/api/setup/finish',{'setupId':stage['setupId'],'totp':code})
         self.assertEqual(status,200)
+        self.device = bind(self,session)
         return stage,code
 
-    def test_no_access_without_two_factors(self):
+    def test_binding_gate(self):
+        '''Без действующего кода ПК и одноразового билета создать ключ нельзя.'''
+        from passkeys import begin
+        step,_ = begin(self.auth)
+        body = dict(ticket=step['ticket'],step='pair',code='EXAMPLE')
+        self.assertEqual(self.call('/api/login',body)[0],401)
+        with self.store.transaction() as db:
+            db.execute('INSERT INTO pairing VALUES(1,?,?)',(hash_token('EXAMPLE'),time.time()+60))
+        self.assertEqual(self.call('/api/login',body)[0],401)
+        body['ticket'] = begin(self.auth)[0]['ticket']
+        with self.store.transaction() as db:
+            db.execute('UPDATE key_steps SET expires=0')
+        self.assertEqual(self.call('/api/login',body)[0],401)
+        self.assertFalse(self.cookie)
+
+    def test_key_checks(self):
+        """Проверяет отсутствие сессии после пароля и TOTP, подпись, домен и проверку владельца."""
+        from passkeys import begin
+        stage,_ = self.enroll()
+        self.call('/api/logout',{})
+        self.cookie = ''
+        with self.store.transaction() as db:
+            db.execute('UPDATE owner SET last_counter=-1')
+        code = _hotp(base64.b32decode(stage['secret']),int(time.time()//30))
+        status,step = self.call('/api/login',dict(username='owner',password='owner-test-password-strong',totp=code))
+        self.assertEqual(status,200)
+        self.assertEqual(step['step'],'get')
+        self.assertFalse(self.cookie)
+        self.assertEqual(self.call('/api/hosts')[0],401)
+        for answer in (self.device.answer(step,flags=1),self.device.answer(begin(self.auth)[0],origin='https://other.example'),
+                       Device().answer(begin(self.auth)[0])):
+            self.assertEqual(self.call('/api/login',answer)[0],401)
+            self.assertFalse(self.cookie)
+        self.assertEqual(self.call('/api/login',self.device.answer(begin(self.auth)[0]))[0],200)
+        self.assertEqual(self.call('/api/hosts')[0],200)
+
+    def test_no_access_without_three_factors(self):
         self.assertEqual(self.call('/api/hosts')[0],401)
         stage,code=self.enroll()
         self.assertEqual(self.call('/api/hosts')[0],200)

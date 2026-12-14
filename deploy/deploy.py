@@ -12,7 +12,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SERVER = ('admin.py', 'api.py', 'auth.py', 'broker.py', 'config.py', 'errors.py',
-          'http_server.py', 'main.py', 'security.py', 'setup_qr.py', 'store.py', 'uploads.py')
+          'http_server.py', 'main.py', 'passkeys.py', 'security.py', 'setup_qr.py', 'store.py', 'uploads.py')
 WEB = ('index.html', 'styles.css', 'main.js', 'api.js', 'dom.js', 'auth.js', 'jobs.js',
        'navigation.js', 'chat.js', 'files.js', 'base.css', 'auth.css', 'layout.css',
        'chat.css', 'panels.css', 'responsive.css', 'projects.js', 'markdown.js',
@@ -50,7 +50,7 @@ if action=='stage':
     assert state.stat().st_uid==user.pw_uid or not any(state.iterdir())
     os.chown(state,user.pw_uid,user.pw_gid)
     files=payload['files']
-    assert len(files)==33 and len(json.dumps(files))<2*1024*1024
+    assert len(files)==34 and len(json.dumps(files))<2*1024*1024
     digest=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
     assert payload['release']==digest
     release=directory(str(releases/digest[:20]))
@@ -69,6 +69,14 @@ if action=='stage':
         if target.exists(): assert target.read_bytes()==raw
         else: target.write_bytes(raw)
         target.chmod(0o644)
+    import io,zipfile
+    data=base64.b64decode(payload['wheel'],validate=True)
+    if hashlib.sha256(data).hexdigest()!='5fccd1751dcee50a27c2d437c5469b92eaaabc85611a7b63eb51e605247014ad':
+        raise ValueError('Invalid WebAuthn dependency')
+    with zipfile.ZipFile(io.BytesIO(data)) as wheel:
+        wheel.extractall(release/'server')
+    command(['runuser','-u','codexremote','--','/usr/bin/python3','-B','-c',
+             'import sys; sys.path.insert(0,sys.argv[1]); import passkeys',str(release/'server')])
     environment='CR_ORIGIN=https://codex.delodrug.ru\nCR_STATE=/var/lib/codex-remote\n'
     env=config/'service.env'
     assert not env.is_symlink()
@@ -189,6 +197,8 @@ def main():
                 if directory == 'server':
                     ast.parse(raw.decode('utf-8'))
                 files[directory + '/' + name] = base64.b64encode(raw).decode('ascii')
+        from passkey_dependency import wheel
+        payload['wheel'] = base64.b64encode(wheel()).decode('ascii')
         payload.update(files=files, start=args.start, unit=(HERE / 'codex-remote.service').read_text())
         payload['release'] = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     else:

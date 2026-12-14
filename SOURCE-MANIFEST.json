@@ -8,6 +8,10 @@
     "sha256": "bcc72fd40bd9ead6b4e6152d0948e6ee2fdc579c231ccf5516b5e86c793a7ecc"
   },
   {
+    "path": "PASSKEY.md",
+    "sha256": "6e8593873af67ac419af78061b53fb3f5b808953a579af6300178a88db115798"
+  },
+  {
     "path": "README.txt",
     "sha256": "78db2b0e02b34e6988b120468e0a7b11556993e377173ae68d4e5545dd7fbc5b"
   },
@@ -33,7 +37,7 @@
   },
   {
     "path": "deploy/deploy.py",
-    "sha256": "4452634774226b561e11941b9c43dfde169b27fd64589b9a698729fc0d1980fd"
+    "sha256": "d36802107c4a84b73b53fd6556599ec04fc525ca42994e0e8752478e2bdd734c"
   },
   {
     "path": "deploy/nginx-http.conf",
@@ -46,6 +50,14 @@
   {
     "path": "deploy/nginx-maintenance.conf",
     "sha256": "b611d26dcccb212943fc928de854af3f125fbeb6eab54e2b907879b1f4f1cf4a"
+  },
+  {
+    "path": "deploy/passkey_dependency.py",
+    "sha256": "4dfbe5c1e3a8a2f6d6478e0a4dddff36b72f9a4792b419ccabbd25485be70432"
+  },
+  {
+    "path": "deploy/passkey_pair.py",
+    "sha256": "623a294ea46acbcad96f46951fd7ea9493ccf02b2e40b37bfe1ab472fc0682e8"
   },
   {
     "path": "deploy/prepare_tls.py",
@@ -372,6 +384,10 @@
     "sha256": "14360c316f10979e6f82f964c647626ed5b279583f9997e987fb2449fc5179cc"
   },
   {
+    "path": "operator/windows/Passkey.cmd",
+    "sha256": "c8c5708e513a4a7c02d5a0af854d47d8b38eaacd99d2ead211f9de9482ce3d73"
+  },
+  {
     "path": "operator/windows/Prepare.cmd",
     "sha256": "52a3605337a3ff5c7ec8993e7b6125e3070c0ef45572d40e75b6ef67a2c50d95"
   },
@@ -429,7 +445,7 @@
   },
   {
     "path": "server/auth.py",
-    "sha256": "234cbcb2a057a8abc7425c3d33231235147e0ef038f87fe544eeb5f5908b4569"
+    "sha256": "2a513e65ac2985883d63fb18b940ce5a7ed8b7b218eaf02233a8c08fd79af492"
   },
   {
     "path": "server/broker.py",
@@ -452,6 +468,10 @@
     "sha256": "202e49415830ea70d2656b00872039eba47aa6e2b0c430be52c23665dba9a56b"
   },
   {
+    "path": "server/passkeys.py",
+    "sha256": "78049c3cfe38dfeee455cdc89d10298afe49f17a91ed3017b9d14f6c6c22d9fe"
+  },
+  {
     "path": "server/security.py",
     "sha256": "1bd6a635d5453cd7946f41f3e6efaaea1d601a560482497f303397a4a8865358"
   },
@@ -461,7 +481,7 @@
   },
   {
     "path": "server/store.py",
-    "sha256": "5856464c4efb316a5232f4a46f69ed8e88c229a878d4ac8fc25e848621927b81"
+    "sha256": "6a7eb2c89fa7b8a990a9d9a986971772738a530b2f7ec2c080b311e1db25f341"
   },
   {
     "path": "server/test_security.py",
@@ -476,8 +496,12 @@
     "sha256": "1d0d92f1f95a097127657474110c525f3cbe9f83a11c7fcf6fe9a8374420e7f1"
   },
   {
+    "path": "tests/passkey_fixture.py",
+    "sha256": "4ca8adf0fa062a58d1b8dbf47a34f96c4044c2e7fd51ff872fb66f6aa916fbbf"
+  },
+  {
     "path": "tests/preview.py",
-    "sha256": "67287407397532b0fd0ede94cf5a57adcedf378efa364fbb08a7782ce0ad2bba"
+    "sha256": "d0fbd45a7dd8b823a09583ea35f5d13fb30b513759e645230a3e7b663f5d8c76"
   },
   {
     "path": "tests/test_markdown.mjs",
@@ -493,7 +517,7 @@
   },
   {
     "path": "tests/test_service.py",
-    "sha256": "10c52936de6bb1d1b20b44f37f5ef342dae9d51fa8fcbf053a746d4db372e4a8"
+    "sha256": "f778af210eb5727a832a9e9c4e8204fa468a341b4473b8fa6ecd770740157ace"
   },
   {
     "path": "tests/test_windows_chat.mjs",
@@ -521,7 +545,7 @@
   },
   {
     "path": "web/auth.js",
-    "sha256": "6fdaa14a33d69c1d8dee2ab09f3241e59f3c2b3aad0ba25b668c9d5a582934b1"
+    "sha256": "627457a608ac80e18080e8d63542aece6b8d92282899468e9af66ddc0e033553"
   },
   {
     "path": "web/base.css",
@@ -545,7 +569,7 @@
   },
   {
     "path": "web/index.html",
-    "sha256": "95164d573abe6377a0b216758e41ca4cc4e41f2875dcad3233154e002399b83d"
+    "sha256": "4f7ce48b0909584de7667c3ae57e411cf67d18a0a5455e0775274f6778c7b922"
   },
   {
     "path": "web/jobs.js",

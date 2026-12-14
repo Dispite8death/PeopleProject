@@ -163,6 +163,9 @@ def serve(directory):
         db.execute("INSERT INTO hosts(id,name,token_hash) VALUES(?,?,?)",
                    ("qa-host", "Тестовый компьютер · только макет", hash_token(host_token)))
     auth, broker, uploads = Auth(store, config), Broker(store), Uploads(store, config)
+    with store.transaction() as db:
+        db.execute("INSERT INTO pairing VALUES(1,?,?)", (hash_token("LOCAL-QA-ONLY"), time.time()+600))
+    print("Loopback test pairing only: LOCAL-QA-ONLY", flush=True)
     http = server(config, store, auth, broker, uploads, Api(store, auth, broker, uploads), 18765)
     stopping = threading.Event()
     http_thread = threading.Thread(target=http.serve_forever, daemon=True)

@@ -1,4 +1,4 @@
-"""Пароль + TOTP, ограничение попыток и непрозрачные HttpOnly-сеансы одного владельца."""
+"""Пароль + TOTP + WebAuthn, ограничение попыток и непрозрачные HttpOnly-сеансы одного владельца."""
 import hashlib
 import hmac
 import json
@@ -78,9 +78,14 @@ class Auth:
                 raise AuthError('Неверный одноразовый код.')
             db.execute('INSERT INTO owner VALUES(1,?,?,?,?)', (row['username'],row['password_hash'],row['totp_secret'],counter))
             db.execute('DELETE FROM setup')
-        return self.new_session(row['username'])
+        from passkeys import begin
+        return begin(self)
 
     def login(self, body, ip):
+        if 'step' in body:
+            self.limited('passkey', ip)
+            from passkeys import finish
+            return finish(self, body)
         self.limited('login',ip)
         with self.store.connect() as db:
             row = db.execute('SELECT * FROM owner WHERE id=1').fetchone()
@@ -95,7 +100,8 @@ class Auth:
             if counter is None:
                 raise AuthError()
             db.execute('UPDATE owner SET last_counter=? WHERE id=1', (counter,))
-        return self.new_session(row['username'])
+        from passkeys import begin
+        return begin(self)
 
     def new_session(self, username):
         token, csrf = new_token(), new_token()
